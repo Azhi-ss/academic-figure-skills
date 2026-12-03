@@ -82,8 +82,13 @@ Execution contract
     revision and inspect it again, rechecking all required edges even outside the
     edited region. Never copy prior image pass statuses. A transient transport retry does not consume the
     semantic edit budget.
-12. Preserve r0 and every edit revision. After one failed text correction, request
-    deterministic SVG/drawio/Typst text or line overlay instead of looping.
+12. Preserve r0 and every edit revision. If exact text is still wrong after one
+    edit, do not regenerate the whole image. Write one surgical text-only edit
+    that lists every string to preserve and the exact glyph appearance to
+    replace. If that still fails, keep the best raster and report residual text
+    defects; after the figure is accepted, real text boxes are the fig-pptx
+    path. Do not switch to SVG, draw.io, or Typst unless the user authorizes a
+    vector backend. Do not split the figure into tiles to repair text.
 13. Do not run project-wide formatters, linters, or test suites. Run only the
     figure-local validator or inspection required by this packet.
 

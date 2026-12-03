@@ -71,11 +71,11 @@ First state “Changed: [allowed deltas]. Preserved: [critical nodes, edges, tex
 ## Edit image: local repair with global preservation
 
 ```text
-Edit the supplied baseline image [revision]. The observed defect is [specific visible defect]. Remove [incorrect item] and replace it with [exact corrected item and route]. Preserve these critical connections: [full endpoint, kind, direction and line list], these labels [inventory], and these authority boundaries [list]. Keep [unaffected composition and style]. Do not introduce [forbidden relation]. Save a new revision; do not recreate unrelated regions.
+Edit the supplied baseline image [revision]. The observed defect is [specific visible defect]. Remove [incorrect item] and replace it with [exact corrected item and route]. If the defect is typography, describe the printed glyph (for example: italic F with subscript θ below the baseline; never a visible underscore or the source spelling F_{\theta}) and list every other required string that must stay unchanged, including exact Chinese characters. Preserve these critical connections: [full endpoint, kind, direction and line list], these labels [full visible-text inventory], and these authority boundaries [list]. Keep [unaffected composition and style]. Do not restyle the figure, and do not introduce [forbidden relation]. Save a new revision; do not recreate unrelated regions.
 ```
 
 Version naming and saving are execution instructions, not canvas text. Reinspect all required edges in the new image; successful repair of the target alone is not a passing audit.
 
 ## Data figures and precise text
 
-For measured curves, heatmaps, tables or mathematical plots, use actual data and a deterministic renderer. Image generation may supply a conceptual illustration, but must not invent numerical results. Request an alternate text/vector backend only within user authorization and active tool policy.
+For measured curves, heatmaps, tables or mathematical plots, use actual data and a deterministic renderer. Image generation may supply a conceptual illustration, but must not invent numerical results. For a few unstable labels on an otherwise accepted schematic, prefer the existing `fig-pptx` text-box path after delivery. Request an alternate text/vector backend only within user authorization and active tool policy.

@@ -1,11 +1,11 @@
 # Academic Figure Skills
 
-![Version](https://img.shields.io/badge/version-4.3.0-blue)
+![Version](https://img.shields.io/badge/version-4.5.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
 **Academic paper figure skills for Claude Code, Cursor, Codex & Gemini CLI.**  
-AI 驱动的学术论文配图技能包：看材料 → 第一次出图前选定风格 → 设计并生图 → 对照原图检查。图交出去之后，会问你要不要把这张示意图做成可编辑 PPT。你同意之后，`fig-pptx` 才做：干净背景、透明框架、透明图标，文字是真文本框。
+AI 驱动的学术论文配图技能包：看材料 → 第一次出图前选定风格 → 设计并生图 → 对照原图检查。图交出去之后，会问你要不要把这张示意图做成可编辑 PPT。你同意之后，`fig-pptx` 才做：干净背景、一张完整的透明框架，文字是真文本框。不把图切成格子再拼回去。
 
 > **是什么？** 3 个可独立安装的 agent skill。`fig-analyze` 看仓库、论文、草稿和参考图。`fig-draw` 定风格、写规格、生图、检查。交付后会问要不要做成可编辑 PPT，你同意之后 `fig-pptx` 才做。第一次出图若还没点名风格、也没有要跟随的参考图，会先展示 6 张预览并停下。「直接画」只跳过提示词展示，不代替选风格。三个画面是 `classic-technical`、`pastel-airy-ui`、`illustrated-modular`；`reference-led` 是照着你给的参考图走，不会自动变成手绘风。互不相关的来源或互不相关的图可以分开做；一张图从设计画到检查仍由同一次流程做完。
 
@@ -119,9 +119,9 @@ python3 fig-draw/scripts/validate_render_audit.py \
 |-----|------|-----------|
 | **fig-draw** | 风格、配色与 prompt 构造/诊断/修订，FigureSpec、原生生图、审图与定向修图；仓库、论文、草稿或参考图先交给 fig-analyze | 设计论文配图、构造画图提示词、完整论文配图工作流、使用 Codex 生图 |
 | **fig-analyze** | 分析仓库、论文草稿与参考图，产出 SemanticArchitecture@1、FigurePlan@1、ReferenceAnalysis@1；不写 prompt、不生图 | 分析代码仓库、分析草稿配图、提取论文架构图 |
-| **fig-pptx** | 接受示意图后，按背景、框架、图标、文本框四层做成可编辑 PPT；不改源 PNG | 把 AI 图做成可编辑 PPTX、fig-pptx |
+| **fig-pptx** | 接受示意图后，用背景、一张完整框架和真文本框做成可编辑 PPT；不切图再拼接；不改源 PNG | 把 AI 图做成可编辑 PPTX、fig-pptx |
 
-`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里。流程、提示词和 `layout.json` 在 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。脚本按这个顺序用：`probe_palette.py` 定抠图底色，`pick_font.py` 按字的样子选字体，`chroma_key.py` 去底，`slice_grid.py` 切图标，`layout_guard.py` 校验坐标，`compose_pptx.py` 合成 pptx。依赖是 `python-pptx`、`pillow`、`numpy`。
+`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里。流程、提示词和 `layout.json` 在 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。脚本按这个顺序用：`probe_palette.py` 定抠图底色，`pick_font.py` 按字的样子选字体（含中文时加 `--cjk`），`chroma_key.py` 去掉整张框架的底，`layout_guard.py` 校验坐标，`compose_pptx.py` 合成 pptx。依赖是 `python-pptx`、`pillow`、`numpy`。
 
 ## 完整工作流
 
@@ -164,15 +164,15 @@ python3 fig-draw/scripts/validate_render_audit.py \
 4. 保存 `r0/r1/r2` 版本，每次编辑后重新查看与审计；
 5. 首图后最多两轮语义返修，瞬态传输重试不占额度。
 
-若密集文字一次定向修复后仍不可靠，改用 SVG、drawio、Typst 或混合文字，不让图像模型无限重画。图交出去之后询问要不要做成可编辑 PPT，你同意后再交给 [fig-pptx](fig-pptx/SKILL.md)。图片层会按源图重画，文字写成文本框。源 PNG 不改。结果图的数据点要保持原样时不要走这一步。
+可见文字按画面上应出现的字形来写（例如“斜体 F 带下标 θ”），不要把 `F_{\theta}` 或可见下划线画进图里；中文必须逐字一致。若文字一次定向修复后仍不稳，再做一轮只改文字、并锁定其余标签的编辑，不要整图重画。若仍不稳，保留最好的栅格图，说明残留文字问题；图交出去并得到同意后，交给 [fig-pptx](fig-pptx/SKILL.md) 用真文本框替换。PPT 的图片层是一张完整示意图，不要切成格子再拼回去。SVG、drawio、Typst 只在你授权改用矢量后端时使用，通常针对密集公式、表格或实测曲线。源 PNG 不改。结果图的数据点要保持原样时不要走 PPT 这一步。
 
 ## 三个 surface profile + reference-led 模式
 
 | profile | 核心视觉特征 | 适用场景 |
 |---|---|---|
-| **classic-technical** | 精确节点/边、克制线条、明确拓扑；可搭配 Okabe-Ito、蓝调或灰度 | 网络、机制、比较图、印刷约束 |
-| **pastel-airy-ui** | 白色或轻色 panel、柔彩 token/pill、较轻的连接与 UI 感 | token flow、界面式系统说明 |
-| **illustrated-modular** | 不等大语义区、深色圆润描边、区内开放线稿；子卡只用于真实的一层分组 | agent 系统、AI4Science 闭环、编辑式科学信息图 |
+| **pastel-airy-ui** | 白底、柔彩卡片、轻阴影或浅分层；色在 token/pill/曲线上 | **推荐默认**：业务方案机制图、克制演示 PPT、token flow。不要收成细黑线框稿 |
+| **classic-technical** | 精确节点/边、克制线条、明确拓扑；可搭配 Okabe-Ito、蓝调或灰度 | 精确张量、网络拓扑、需要印刷线条的顶会正文图；不是业务演示默认 |
+| **illustrated-modular** | 不等大语义区、深色圆润描边、区内开放线稿；子卡只用于真实的一层分组 | 用户明确要求手绘或编辑式叙事时；不是默认 |
 | **reference-led** | 直接保留参考图观察到的构图、表面、笔触与强调语法；可落在前三类任一类或其相干组合 | 用户提供参考图且 preset 不能忠实概括时 |
 
 不知道从哪开始时直接说：
@@ -300,8 +300,8 @@ AI:  [view_image(original) → RenderAudit v2 → 当前最佳图作第一引用
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | 贡献指南 |
 | **[docs/academic-references.md](docs/academic-references.md)** | 学术引用 |
 | **[fig-pptx/SKILL.md](fig-pptx/SKILL.md)** | 可编辑 PPT 的入口 |
-| **[fig-pptx/references/layers.md](fig-pptx/references/layers.md)** | 四层顺序、出图提示词、字体和 layout 字段 |
-| **[fig-pptx/scripts/](fig-pptx/scripts/)** | 探色、选字体、抠图、切片、坐标校验、合成 |
+| **[fig-pptx/references/layers.md](fig-pptx/references/layers.md)** | 背景、整张框架、真文本框；出图提示词、字体和 layout 字段 |
+| **[fig-pptx/scripts/](fig-pptx/scripts/)** | 探色、选字体、抠图、坐标校验、合成 |
 | **[docs/best-practices.md](docs/best-practices.md)** | 参考驱动、可读性与生成后审计实践 |
 | **[examples/](examples/)** | 端到端 handoff 示例 |
 
@@ -314,7 +314,7 @@ A: 给图片模型的 JSON / prompt 用英文；对用户的说明可用中文�
 A: 所有路径都先形成可校验的 FigureSpec/渲染包；`classic-technical` 的拓扑约束更强，`pastel-airy-ui` 和 `illustrated-modular` 额外描述 surface/illustration grammar。prompt 是内部渲染输入，只有用户明确索要时才展示；出图后仍必须执行 RenderAudit。
 
 ### Q: 三个风格 profile 怎么选？
-A: 精确拓扑用 `classic-technical`；轻量 token/card 叙事用 `pastel-airy-ui`；agent-drawn、柔彩语义分区用 `illustrated-modular`。有参考图时先分析其真实语法；只有 preset 无法忠实概括时才用 `reference-led`，且不会自动变成 illustrated modular。
+A: 业务方案机制图、给业务方看的克制演示，推荐 `pastel-airy-ui`（现代柔彩空气风）；用户说「用默认 / 代选」时也先按这条，除非内容明显是精确张量或网络拓扑的顶会正文图，才用 `classic-technical`。`illustrated-modular` 只在明确要求手绘或编辑式叙事时使用。有参考图时先分析其真实语法；只有 preset 无法忠实概括时才用 `reference-led`，且不会自动变成 illustrated modular。六个风格目录都保留，第一次未点名时仍先看预览再选。
 
 ### Q: 可以直接用 Codex 生图而不看 prompt 吗？
 A: 可以跳过 prompt 展示。明确说“直接生成 / 不展示 prompt / 使用本地模型”即可 waive prompt review。若这次请求没有点名风格、也没有给出要跟随的参考图，`fig-draw` 会先展示 6 张风格预览并停下，不调用生图。正式生成前仍会运行 render-ready 校验；缺 `style_selection` 或值为 `pending` 时不能出图。
@@ -322,8 +322,11 @@ A: 可以跳过 prompt 展示。明确说“直接生成 / 不展示 prompt / �
 ### Q: 必须按顺序跑完整流水线吗？
 A: 不需要。不必跑完整流水线，可只做分析（`fig-analyze`）或只做设计、prompt 和生图（`fig-draw`）。
 
+### Q: 4.5.0 有什么变化？
+A: 六个风格都还在。用户说「用默认 / 代选」，或图是业务方案机制图时，推荐现代柔彩空气风；现代前沿技术框线风只用于精确张量或网络拓扑的顶会正文图，不用来把柔彩图收成细黑线框。可见文字按印刷体外观来写。`fig-pptx` 不再把图切成图标格子再拼回去：接受后的可编辑 PPT 是一张完整框架加真文本框。含中文时 `--cjk` 会选到带 CJK 的字体；下标和上标用 DrawingML baseline 写出。
+
 ### Q: 4.4.0 有什么变化？
-A: `fig1-text` 换成 `fig-pptx`。接受示意图并要求可编辑 PPT 之后，按背景、框架、图标、文本框四层重画；文字是唯一的文本，不再用色块盖旧字。源 PNG 不改。
+A: `fig1-text` 换成 `fig-pptx`。接受示意图并要求可编辑 PPT 之后，按背景、框架、图标、文本框四层重画；文字是唯一的文本，不再用色块盖旧字。源 PNG 不改。这是 4.4.0 当时的做法；4.5.0 起不再把图标切出来单放。
 
 ### Q: 4.3.0 有什么变化？
 A: 可编辑 PPT 文字从 `fig-draw` 拆出，单独安装 `fig1-text`。4.4.0 已改为 `fig-pptx`。
@@ -347,7 +350,7 @@ A: 4.0.0 是结构合并、行为不变：原先 5 个 skill 并入现在的 `fi
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.3.0}
+  version = {4.5.0}
 }
 ```
 

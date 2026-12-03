@@ -1,24 +1,19 @@
 #!/usr/bin/env python3
-"""Compose an editable .pptx from background images, cut-out icons, and text.
+"""Compose an editable .pptx from one complete frame and real text boxes.
 
-Final step of Part 2 (and the merge step of Part 1). Reads one layout file
-describing every slide as stacked layers (back to front):
-  background (full-bleed) -> whole-frame PNG -> icon/decoration PNGs (positioned) ->
-  text boxes
-and writes a real PowerPoint file where text stays editable and the frame/icons
-stay as movable pictures. The Image2PPTX workflow defaults to the full-slide
-`frame` field. If the user explicitly asks to split the frame into movable
-parts, the script also accepts `icons[]` entries with `role:"frame_part"`
-generated from `frame_parts/`.
+Reads one layout file describing every slide as stacked layers (back to front):
+  background (full-bleed) -> one whole-frame PNG -> text boxes
+and writes a PowerPoint file where text stays editable. The frame is one
+picture: cards, arrows, charts, and icons stay inside it. `icons[]` is
+rejected. Do not slice a figure into tiles or frame parts and place them back.
 
-Also handles Part 1 "image deck" output: a slide with only `background` and no
-icons/texts becomes a full-bleed image slide.
+A slide with only `background` and no texts is a full-bleed image slide.
 
 Usage:
     python3 scripts/compose_pptx.py deck.json out.pptx
     python3 scripts/compose_pptx.py deck.json out.pptx --preview-dir out/preview
 
-Layout schema: see references/image-to-pptx.md. Quick form:
+Layout schema: see references/layers.md. Quick form:
 {
   "slide_width_in": 13.333, "slide_height_in": 7.5,
   "units": "fraction",            // "fraction" (of slide W/H) or "px"
@@ -28,9 +23,6 @@ Layout schema: see references/image-to-pptx.md. Quick form:
     {
       "background": "01-bg.png",
       "frame": "frame.png",
-      "icons": [
-        {"file": "icons/i_r1c1.png", "x":0.1,"y":0.2,"w":0.08,"h":0.08}
-      ],
       "texts": [{"text":"标题","x":0.08,"y":0.05,"w":0.6,"h":0.12,
                  "size_ratio":0.074,"color":"#1A1A1A","bold":true,"align":"left","valign":"top",
                  "font":"Microsoft YaHei"}]
@@ -130,7 +122,7 @@ def _frac(deck, item, key_xy, axis, ref):
 def _text_size_pt(item, sh_pt: float, ref_h: float, default=None) -> float:
     """Return text size in points.
 
-    Preferred Image2PPTX field is size_ratio/size_pct: source text height as a
+    Preferred field is size_ratio/size_pct: source text height as a
     fraction/percent of the source image height. This scales cleanly to any PPT
     slide height. Legacy size_px and absolute size(pt) remain supported.
     """
@@ -156,6 +148,49 @@ def _set_run_fonts(run, name: str):
             el = rpr.makeelement(qn(tag), {})
             rpr.append(el)
         el.set("typeface", name)
+
+
+def _set_run_script(run, subscript=False, superscript=False, scale_size=False):
+    """Set DrawingML baseline. This python-pptx build has no Font.subscript.
+
+    Baseline is a percentage of the font size in thousandths of a percent.
+    When the run did not set its own size, also shrink it so the glyph reads
+    as a subscript or superscript rather than a full-size shifted letter.
+    """
+    rpr = run._r.get_or_add_rPr()
+    if superscript:
+        rpr.set("baseline", "30000")
+    elif subscript:
+        rpr.set("baseline", "-25000")
+    elif "baseline" in rpr.attrib:
+        del rpr.attrib["baseline"]
+    if scale_size and (subscript or superscript) and run.font.size is not None:
+        from pptx.util import Pt
+
+        run.font.size = Pt(run.font.size.pt * 0.65)
+
+
+def _script_flags(info: dict, parent: dict | None = None) -> tuple[bool, bool]:
+    parent = parent or {}
+    return (
+        bool(info.get("subscript", parent.get("subscript", False))),
+        bool(info.get("superscript", parent.get("superscript", False))),
+    )
+
+
+def _size_was_explicit(info: dict) -> bool:
+    return any(info.get(key) is not None for key in ("size", "size_ratio", "size_pct", "size_px"))
+
+
+def _reject_tiled_icons(deck) -> None:
+    """One frame plus text. Cut-out tiles are not placed back onto the slide."""
+    for idx, slide in enumerate(deck.get("slides") or [], 1):
+        if slide.get("icons"):
+            _die(
+                f"slide {idx}: icons[] is removed. Do not slice a figure into tiles "
+                "or frame parts and place them back. Draw cards, arrows, and icons "
+                "inside the single frame image, and put lettering in texts[]."
+            )
 
 
 def _set_run_alpha(run, opacity: float):
@@ -235,6 +270,7 @@ def _add_outer_shadow(shape, blur_pt=6.0, dist_pt=3.0, alpha=0.35):
 
 
 def build_pptx(deck, out_path: Path):
+    _reject_tiled_icons(deck)
     from pptx import Presentation
     from pptx.util import Emu, Pt
     from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
@@ -333,18 +369,6 @@ def build_pptx(deck, out_path: Path):
             if shp.get("rotation"):
                 shape.rotation = float(shp["rotation"])
 
-        for ic in sl.get("icons", []):
-            ip = _resolve(assets_dir, ic["file"])
-            if not ip.exists():
-                _die(f"slide {idx}: icon not found: {ip}")
-            fx = _frac(deck, ic, "x", "x", ref_w)
-            fy = _frac(deck, ic, "y", "y", ref_h)
-            fw = _frac(deck, ic, "w", "w", ref_w)
-            fh = _frac(deck, ic, "h", "h", ref_h)
-            slide.shapes.add_picture(
-                str(ip), Emu(int(fx * sw_emu)), Emu(int(fy * sh_emu)),
-                width=Emu(int(fw * sw_emu)), height=Emu(int(fh * sh_emu)))
-
         for tx in sl.get("texts", []):
             fx = _frac(deck, tx, "x", "x", ref_w)
             fy = _frac(deck, tx, "y", "y", ref_h)
@@ -392,9 +416,11 @@ def build_pptx(deck, out_path: Path):
                 for rinfo in runs:
                     run = para.add_run()
                     run.text = str(rinfo.get("text", ""))
+                    sub, sup = _script_flags(rinfo, tx)
                     run.font.size = Pt(_text_size_pt(rinfo, sh_pt, ref_h, default=size_pt))
                     run.font.bold = bool(rinfo.get("bold", bold))
                     run.font.italic = bool(rinfo.get("italic", italic))
+                    _set_run_script(run, sub, sup, scale_size=not _size_was_explicit(rinfo))
                     run.font.color.rgb = _hex_to_rgb(rinfo["color"]) if rinfo.get("color") else color
                     _set_run_fonts(run, str(rinfo.get("font", font)))
                     _set_run_alpha(run, float(rinfo.get("opacity", opacity)))
@@ -407,9 +433,11 @@ def build_pptx(deck, out_path: Path):
                         para.line_spacing = float(line_spacing)
                     run = para.add_run()
                     run.text = line
+                    sub, sup = _script_flags(tx)
                     run.font.size = Pt(size_pt)
                     run.font.bold = bold
                     run.font.italic = italic
+                    _set_run_script(run, sub, sup, scale_size=not _size_was_explicit(tx))
                     run.font.color.rgb = color
                     _set_run_fonts(run, font)
                     _set_run_alpha(run, opacity)
@@ -503,6 +531,7 @@ def _wrap_text(draw, text, font, max_w):
 
 
 def render_previews(deck, preview_dir: Path):
+    _reject_tiled_icons(deck)
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -572,19 +601,6 @@ def render_previews(deck, preview_dir: Path):
             else:
                 od.rectangle([x0, y0, x1, y1], fill=fill, outline=line, width=lw)
             canvas.alpha_composite(overlay)
-
-        for ic in sl.get("icons", []):
-            ip = _resolve(assets_dir, ic["file"])
-            if not ip.exists():
-                continue
-            fx = _frac(deck, ic, "x", "x", ref_w)
-            fy = _frac(deck, ic, "y", "y", ref_h)
-            fw = _frac(deck, ic, "w", "w", ref_w)
-            fh = _frac(deck, ic, "h", "h", ref_h)
-            tw, th = max(1, int(fw * CW)), max(1, int(fh * CH))
-            with Image.open(ip) as im:
-                icon = im.convert("RGBA").resize((tw, th))
-            canvas.alpha_composite(icon, (int(fx * CW), int(fy * CH)))
 
         draw = ImageDraw.Draw(canvas)
         for tx in sl.get("texts", []):

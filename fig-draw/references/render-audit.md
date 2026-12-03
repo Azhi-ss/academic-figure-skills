@@ -119,7 +119,13 @@ inspection and OCR when available.
   `300 DPI`, stroke widths), watermarks, or unexplained text are visible.
 - No duplicated, truncated, fused, hallucinated, or illegible labels remain.
 - Mathematical symbols, identifiers, capitalization, and branch labels preserve
-  their specified meaning.
+  their specified meaning and **printed appearance**. A visible underscore,
+  `F_{\theta}` source spelling, or letters jammed on one baseline where a
+  subscript or superscript was required is a text defect, even if the
+  characters are recognizable.
+- Chinese and other required non-Latin strings match the inventory
+  character-for-character: no missing or extra strokes, no pinyin, no
+  paraphrase, and no broken or fused glyphs.
 - Text remains readable at the intended 89 mm or 183 mm publication width, not
   merely when zoomed to the generation resolution.
 

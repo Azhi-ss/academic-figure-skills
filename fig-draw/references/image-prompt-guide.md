@@ -95,10 +95,12 @@ Use a relative hierarchy and final-scale constraint instead of conflicting absol
 - region headings clearly dominant;
 - module labels readable at the intended 89 mm or 183 mm width;
 - caption-only notes omitted before they become sub-7pt equivalent; do not drop a profile-required mechanism line to hit that size;
-- exact visible strings explicitly listed;
+- exact visible strings listed by **on-canvas appearance**, not as LaTeX or markdown source;
+- subscripts and superscripts described as printed math (italic *F* with subscript θ below the baseline). Never instruct the model to paint `F_{\theta}`, `F_θ`, or a visible underscore;
+- Chinese and other non-Latin labels listed character-for-character; no pinyin, paraphrase, or broken strokes;
 - no JSON keys, hex values, `WHITE FILL`, `300 DPI`, or production notes rendered.
 
-An image model cannot guarantee exact text. RenderAudit must inspect it; text-heavy figures should use deterministic vector text or a hybrid overlay.
+An image model cannot guarantee exact text. RenderAudit must inspect glyph appearance, including math subscripts and Chinese. After one failed targeted text edit, prefer a surgical text-lock edit (see `codex-image-workflow.md`); if text is still wrong, keep the best raster and use `fig-pptx` after acceptance, or a user-authorized SVG/Typst backend for dense equations. Do not invent replacement numbers or labels.
 
 ## Common failures
 

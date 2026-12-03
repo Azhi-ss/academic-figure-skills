@@ -2,7 +2,7 @@
 name: fig-draw
 description: Plan, generate, inspect, and refine academic figures from repositories, papers, draft notes, paper URLs, PDFs, or reference images. Design evidence-grounded academic figures and construct, diagnose, or revise scientific image prompts, including semantic palettes, reference-led styles, prompt engineering, information-density feedback, and FigureSpec v1 compilation. Supports fast-track draft-to-figure generation and user passthrough mode.
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   stages: [writing, research, review]
 ---
 
@@ -150,13 +150,13 @@ Do this after the scientific skeleton is clear and before layout or the renderer
 - “直接画图”, “使用 Codex 生图”, or “不用返回 prompt” sets `prompt_review: waived` only. It does not choose a style.
 - The user named a style or profile: record that `style_preset` and its catalog `style_profile`, set `style_selection: confirmed`, and continue without asking again.
 - The user supplied a reference to follow: use `reference-led`, set `style_selection: confirmed`, and do not show the six-style menu.
-- Set `style_selection: waived` and choose a style only when the user explicitly says to pick for them or to use the default. Otherwise do not pick.
+- Set `style_selection: waived` and choose a style only when the user explicitly says to pick for them or to use the default. In that case follow `references/style-catalog.md`: use 现代柔彩空气风 / `pastel-airy-ui` for business-scheme or mechanism briefing figures; use 现代前沿技术框线风 / `classic-technical` only when the content is clearly a precise tensor or network-topology paper figure. Otherwise do not pick.
 - An unrelated reply is not a style choice. Leave `style_selection: pending` until the user picks one.
 
 Record the canonical FigureSpec profile id:
 
 - `classic-technical`: restrained strokes, exact topology, minimal illustration；清晰无衬线文字。
-- `pastel-airy-ui`: white cards, light separation, color on tokens/curves；轻边界，不堆叠卡片。
+- `pastel-airy-ui`: white or very light canvas, soft pastel fills, rounded cards with clear but not exaggerated hierarchy (faint border or subtle elevation; a nested grouping card only for a real information group). Color lives on tokens, pills, and curves. It should read like a restrained business-demo slide: explain the mechanism, and do not pile decoration, loud palettes, or pictorial illustration. Do not flatten this profile into thin black frames, or strip soft shadows and pastel fills.
 - `illustrated-modular`: low-saturation filled regions, darker paired outlines/titles, editorial or hand-drawn line art, asymmetric hero layout. Region interiors are open labeled illustrations; a subcard exists only for a real one-level grouping, not as a frame around every station. Sourced mechanism lines stay in the region prose. A station on the path may be smaller than the hero and still remains. 可选择角色插图，不默认每区同等密度，也不收成等大图标条。
 - `reference-led`: an override mode with at least one local or recent-conversation reference image; preserve the observed grammar whether it is technical, airy, illustrated, or a coherent combination；依据已查看的参考图提取布局、线条、填色、字体、插图和留白语法，不等同于手绘风。
 
@@ -169,13 +169,13 @@ an alias for `illustrated-modular`.
 
 ## 文字与编译
 
-区域标题通常不超过 5 词、标签/边标签通常不超过 3 词；这是缩写建议，不得破坏科学含义，也不得用来删掉所选风格要求的机制行或子卡。只放必要且有来源的公式。先移走的是 caption-only 注释，不是路径上的机制标签。再考虑分图或确定性排版，不通过无限缩小字体增加密度。
+区域标题通常不超过 5 词、标签/边标签通常不超过 3 词；这是缩写建议，不得破坏科学含义，也不得用来删掉所选风格要求的机制行或子卡。只放必要且有来源的公式。先移走的是 caption-only 注释，不是路径上的机制标签。再考虑分图或确定性排版，不通过无限缩小字体增加密度。默认交付是一张完整图。不要把同一张图拆成可拼接的格子、面板或图标表再拼回去。放不下时，分图是另一张完整图，不是碎片。
 
-模型输入用 compact prose，不用 Markdown 标题、加粗、列表或表格包围指令；保留批准的数学符号及精确标签。默认图题放外部 caption，只有用户或设计明确要求时才显示一个短图题。顺序为目的、构图与组件、闭合边清单、精确可见文字、风格配色、缺陷约束及比例，详见编译器。
+模型输入用 compact prose，不用 Markdown 标题、加粗、列表或表格包围指令；保留批准的数学符号及精确标签。可见文字按**画面上应出现的字形**列出，而不是按 LaTeX 源码列出。下标、上标要写成“斜体 F 带下标 θ”这类外观说明；禁止把 `F_{\theta}`、`F_θ` 或可见下划线画进画面。中文必须逐字一致，不得改写、用拼音或拆开笔画。只替换或保留有依据的文字，不编造数据或标签。默认图题放外部 caption，只有用户或设计明确要求时才显示一个短图题。顺序为目的、构图与组件、闭合边清单、精确可见文字、风格配色、缺陷约束及比例，详见编译器。
 
 ## Create the spec
 
-Select one planned figure at a time. This skill compiles FigureSpec v1 and normalized structured rendering briefs across all supported profiles (`classic-technical`, `pastel-airy-ui`, `illustrated-modular`, or `reference-led`). If a supplied reference defines a custom grammar, construct FigureSpec v1 directly from ReferenceAnalysis v1. Never force a reference into white-fill colored-border boxes.
+Select one planned figure at a time and render it as one complete image. Do not generate tiles, panels, or an icon sheet to stitch back into that figure. This skill compiles FigureSpec v1 and normalized structured rendering briefs across all supported profiles (`classic-technical`, `pastel-airy-ui`, `illustrated-modular`, or `reference-led`). If a supplied reference defines a custom grammar, construct FigureSpec v1 directly from ReferenceAnalysis v1. Never force a reference into white-fill colored-border boxes.
 
 Prompt review is conditional and has executable state semantics:
 
@@ -272,9 +272,14 @@ List every critical edge to preserve, including edges outside the edited region.
 Save a new revision and reset its audit statuses to unverified. Re-view and
 recheck the entire required node/edge ledger before any further action. Allow at most
 **two semantic edit rounds** after the initial render. A transient transport retry
-does not consume this budget. If exact text remains unreliable after one edit,
-prefer deterministic SVG/drawio/Typst text or a hybrid overlay over repeated
-full-image regeneration.
+does not consume this budget. If exact text remains unreliable after one edit, do not spend the remaining
+edit on a full-image regeneration. Write one surgical text-only edit that lists
+every string to preserve and the exact glyph appearance to replace. If that
+still fails, keep the best image, report residual text defects, and use the
+existing post-delivery `fig-pptx` offer as the deterministic text path (real
+text boxes) once the figure is otherwise accepted. Switch to SVG, draw.io,
+Typst, or a hybrid overlay only when the user authorizes a backend change for
+dense equations, tables, or measured plots.
 
 An arrow or endpoint defect does not permit a simpler figure. Keep the confirmed
 composition, hero emphasis, required subcards, and mechanism labels. Name the bad
