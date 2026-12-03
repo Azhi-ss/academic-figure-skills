@@ -1,7 +1,7 @@
 {
   "name": "academic-figure-skills",
-  "version": "4.4.0",
-  "description": "Three academic figure skills: fig-draw designs style, palette, and prompts, compiles FigureSpec, and handles native rendering, visual audit, and targeted revision; fig-analyze turns repositories, papers, drafts, and reference figures into SemanticArchitecture, FigurePlan, and ReferenceAnalysis; fig-pptx rebuilds an accepted schematic figure into an editable PPTX of background, frame, icons, and real text boxes.",
+  "version": "4.5.0",
+  "description": "Three academic figure skills: fig-draw designs style, palette, and prompts, compiles FigureSpec, and handles native rendering, visual audit, and targeted revision; fig-analyze turns repositories, papers, drafts, and reference figures into SemanticArchitecture, FigurePlan, and ReferenceAnalysis; fig-pptx rebuilds an accepted schematic into an editable PPTX of one complete frame on a clean background plus real text boxes, without slicing the figure into tiles.",
   "author": "Azhi-ss",
   "repository": "https://github.com/Azhi-ss/academic-figure-skills",
   "license": "MIT",
@@ -9,7 +9,7 @@
     {
       "id": "fig-draw",
       "name": "fig-draw",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "Design evidence-grounded academic figures and construct, diagnose, or revise prompts; semantic palettes, reference-led styles, and FigureSpec v1. Plan, generate, inspect, and refine figures with conditional review and native image-tool routing. Repository, paper, draft, or reference-figure inputs are analyzed by fig-analyze first.",
       "path": "./fig-draw",
       "trigger_phrases": [
@@ -58,8 +58,8 @@
     {
       "id": "fig-pptx",
       "name": "fig-pptx",
-      "version": "1.1.0",
-      "description": "Rebuild an accepted academic schematic into an editable PPTX: clean background, transparent frame, transparent icons, and real text boxes. The text font follows the figure lettering, including comic faces for comic lettering. Use when the user asks for editable text, an editable PPTX, or fig-pptx. Does not edit the source PNG. Do not use it when plotted data marks must stay pixel-identical.",
+      "version": "2.0.0",
+      "description": "Rebuild an accepted academic schematic into an editable PPTX: a clean background, one complete transparent frame, and real text boxes. Does not slice the figure into tiles or an icon sheet. The text font follows the figure lettering, including comic faces for comic lettering, and --cjk selects a CJK family when the text needs it. Use when the user asks for editable text, an editable PPTX, or fig-pptx. Does not edit the source PNG. Do not use it when plotted data marks must stay pixel-identical.",
       "path": "./fig-pptx",
       "trigger_phrases": [
         "把 AI 图做成可编辑 PPTX",

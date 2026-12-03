@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Color-preserving chroma-key removal for infographic assets (frames / icons / decorations).
+"""Color-preserving chroma-key removal for one infographic asset.
+
+fig-pptx keys a single complete frame. Do not build an icon grid, slice it,
+and place the tiles back onto the slide.
 
 Why a dedicated script (instead of a generic green-screen remover):
   Generic removers tend to (a) DESATURATE content — capping the key channel on every
@@ -28,7 +31,7 @@ Usage:
     python3 chroma_key.py --input frame_raw.png --out frame.png            # auto green key
     python3 chroma_key.py --input ic.png --out ic.png --key-color #ff00ff  # magenta key
     python3 chroma_key.py --input f.png --out f.png --t-low 40 --t-high 110 --contract 1
-    python3 chroma_key.py --input icons_raw.png --out icons_t.png --preset icon-safe --scale 2
+    python3 chroma_key.py --input badge_raw.png --out badge.png --preset icon-safe --scale 2
 """
 from __future__ import annotations
 
@@ -204,7 +207,7 @@ def _repair_alpha_gaps(a8: np.ndarray, rounds: int, repair_floor: int) -> np.nda
 
 
 def _apply_preset(args) -> None:
-    """Tune defaults for frame layers vs icon sheets without hiding explicit flags."""
+    """Tune defaults for a full frame vs a single small art asset."""
     if args.preset == "default":
         return
     if args.preset == "icon-safe":

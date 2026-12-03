@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.5.0] - 2026-12-03
+
+### Changed
+
+- 六个风格目录保留。用户说「代选 / 用默认」时：业务方案机制图用现代柔彩空气风（`pastel-airy-ui`）；只有内容明显是精确张量或网络拓扑顶会图时，才用现代前沿技术框线风。编辑手绘模块风不再写成通用推荐。
+- 现代柔彩空气风的说明改为：白底、柔彩、卡片层次清楚（轻阴影或浅分层），按机制来画，不为好看堆装饰。允许为真实信息分组做浅叠卡；禁止把该风格收成细黑线框，或去掉软阴影和柔彩。
+- 可见文字改为按画面字形约定来写和审计（下标写成印刷体，而不是 `F_{\theta}` 或可见下划线；中文逐字一致）。文字不稳时先做一轮锁定其余标签的定向换字；仍不稳则保留栅格，交付后经同意走 `fig-pptx` 真文本框。SVG/Typst 仅在用户授权改用矢量后端时使用。
+- `fig-pptx`：含中文时 `pick_font.py --cjk` 必须选到带 CJK 的字体（Noto Sans CJK、Source Han、WenQuanYi Micro Hei 或 Droid Sans Fallback），不再先落到 Liberation Sans。文本 `runs` 支持 `subscript` / `superscript`，用 DrawingML `baseline` 写出 F 带下标 θ；run 未单独指定字号时缩到约 65%。
+- 版本：包 4.5.0，`fig-draw` 2.4.0，`fig-pptx` 2.0.0。`fig-pptx` 主版本变化是因为不再接受切块再拼回。
+
+### Removed
+
+- 删除把一张图拆成可拼接碎片再拼回去的路径。不再生成图标格子，删除 `fig-pptx/scripts/slice_grid.py`。`layout.json` 的 `icons[]`（含原先的 `frame_part`）会被 `layout_guard.py` 和 `compose_pptx.py` 拒绝。
+- 保留的交付仍是一张完整图。图被接受并同意之后，`fig-pptx` 用干净背景加一张完整框架（卡片、箭头、图标都在这张图里），再用真文本框替换栅格文字。源 PNG 不改。
+- 同一张图内部的比较分栏、手绘模块构图仍然保留。那是版式，不是切片流水线。内容放不下一张时，分图是另一张完整图。
+
 ## [4.4.0] - 2026-10-12
 
 ### Changed

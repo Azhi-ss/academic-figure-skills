@@ -51,7 +51,7 @@ State prohibited shortcuts explicitly where they would change meaning, then “D
 
 ### 4. Visible text
 
-Provide a closed list of exact visible strings, grouped by region. Distinguish plot labels and necessary legends from caption-only parameters, evidence and caveats. Never ask for rendered placeholder text or production instructions. A closed inventory is an intent constraint, not an OCR guarantee.
+Provide a closed list of exact visible strings, grouped by region, written as they must **appear** on the canvas. For math, describe the printed glyph (italic *F* with subscript θ; *x* with subscript *t*+1) instead of pasting `F_{\theta}`, `x_{t+1}`, or other source spellings that the model may draw as a visible underscore, backslash, or braces. For Chinese, list the exact characters; do not paraphrase or switch to pinyin. Distinguish plot labels and necessary legends from caption-only parameters, evidence and caveats. Never ask for rendered placeholder text or production instructions, and never invent a label to fill a gap. A closed inventory is an intent constraint, not an OCR guarantee.
 
 ### 5. Visual grammar and semantic color
 
@@ -71,7 +71,7 @@ For an actual image edit, use a bounded edit prompt with the inspected baseline 
 
 ## Length and backend suitability
 
-Use the shortest lossless brief. About 180–450 English words often works, but never drop essential edges or the selected profile's composition to meet a word target. Hero proportion, nesting, mark language, and sourced mechanism lines stay for every profile. Do not meet that word range by replacing open region interiors with an equal icon strip. An arrow repair copies that composition unchanged. Dense labels, precise equations or fragile topology may warrant deterministic SVG/drawio/Typst or hybrid vector text. Preserve the user's chosen backend and current tool policies; if a switch changes the requested deliverable materially, explain and obtain direction. Never claim that prose guarantees exact geometry or typography.
+Use the shortest lossless brief. About 180–450 English words often works, but never drop essential edges or the selected profile's composition to meet a word target. Hero proportion, nesting, mark language, and sourced mechanism lines stay for every profile. Do not meet that word range by replacing open region interiors with an equal icon strip. An arrow repair copies that composition unchanged. A few unstable labels stay on the raster until the figure is accepted, then use fig-pptx text boxes on one complete frame. Dense equations, tables, or measured plots may use SVG, draw.io, or Typst only when the user authorizes that backend. Do not split one figure into tiles to stabilize text. Preserve the user's chosen backend and current tool policies; if a switch changes the requested deliverable materially, explain and obtain direction. Never claim that prose guarantees exact geometry or typography.
 
 ## Preflight
 

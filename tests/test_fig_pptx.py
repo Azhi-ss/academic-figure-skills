@@ -1,7 +1,12 @@
 """Checks for the fig-pptx script fixes."""
 
+import contextlib
 import importlib.util
+import io
 import json
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -89,6 +94,160 @@ class Fig2PptxFixes(unittest.TestCase):
         self.assertNotIn("effectRef", slide)
         self.assertNotIn("outerShdw", slide)
         self.assertIn("Hi", slide)
+
+    def test_cjk_font_does_not_fall_back_to_latin_sans(self):
+        fonts = load("pick_font.py")
+        self.assertEqual(
+            fonts.choose("technical", ["Liberation Sans", "Noto Sans CJK SC"], require_cjk=True),
+            "Noto Sans CJK SC",
+        )
+        self.assertEqual(
+            fonts.choose("technical", ["Liberation Sans", "WenQuanYi Micro Hei"], require_cjk=True),
+            "WenQuanYi Micro Hei",
+        )
+        with self.assertRaises(SystemExit) as caught:
+            fonts.choose("technical", ["Liberation Sans", "DejaVu Sans"], require_cjk=True)
+        self.assertIn("CJK", str(caught.exception))
+        # Without --cjk the previous Latin preference is unchanged.
+        self.assertEqual(fonts.choose("technical", ["Liberation Sans", "Noto Sans CJK SC"]), "Liberation Sans")
+
+    def test_subscript_run_is_written(self):
+        compose = load("compose_pptx.py")
+        families = compose._installed_families()
+        if not families:
+            self.skipTest("fc-list returned no fonts")
+        font = "liberation sans" if "liberation sans" in families else sorted(families)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout = root / "layout.json"
+            layout.write_text(json.dumps({
+                "ref_width": 96, "ref_height": 96, "units": "fraction",
+                "texts": [{
+                    "x": 0.1, "y": 0.2, "w": 0.5, "h": 0.3,
+                    "source_bbox": [10, 20, 48, 28], "size_px": 18,
+                    "font": font, "color": "#111111",
+                    "runs": [
+                        {"text": "F", "italic": True},
+                        {"text": "θ", "italic": True, "subscript": True},
+                    ],
+                }],
+            }))
+            out = root / "out.pptx"
+            compose.build_pptx(compose._load_deck(layout), out)
+            with zipfile.ZipFile(out) as zf:
+                slide = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+        self.assertIn('baseline="-25000"', slide)
+        self.assertIn("F", slide)
+        self.assertIn("θ", slide)
+        sizes = [int(value) for value in re.findall(r'\bsz="(\d+)"', slide)]
+        self.assertGreaterEqual(len(sizes), 2)
+        self.assertLess(min(sizes), max(sizes))
+
+    def test_superscript_baseline_is_written(self):
+        compose = load("compose_pptx.py")
+        families = compose._installed_families()
+        if not families:
+            self.skipTest("fc-list returned no fonts")
+        font = "liberation sans" if "liberation sans" in families else sorted(families)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout = root / "layout.json"
+            layout.write_text(json.dumps({
+                "ref_width": 96, "ref_height": 96, "units": "fraction",
+                "texts": [{
+                    "x": 0.1, "y": 0.2, "w": 0.5, "h": 0.3,
+                    "source_bbox": [10, 20, 48, 28], "size_px": 18,
+                    "font": font, "color": "#111111",
+                    "runs": [
+                        {"text": "x", "italic": True},
+                        {"text": "2", "superscript": True, "size_px": 12},
+                    ],
+                }],
+            }))
+            out = root / "out.pptx"
+            compose.build_pptx(compose._load_deck(layout), out)
+            with zipfile.ZipFile(out) as zf:
+                slide = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+        self.assertIn('baseline="30000"', slide)
+        # size_px 12 on a 96px-tall slide is 9pt and must not be shrunk again.
+        self.assertIn('sz="900"', slide)
+
+    def test_icon_tiles_are_rejected_and_slice_script_is_gone(self):
+        self.assertFalse((SCRIPTS / "slice_grid.py").exists())
+        compose = load("compose_pptx.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layout = root / "layout.json"
+            layout.write_text(json.dumps({
+                "ref_width": 96, "ref_height": 96, "units": "fraction",
+                "icons": [{"file": "icons/ic.png", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}],
+                "texts": [],
+            }))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit) as caught:
+                    compose.build_pptx(compose._load_deck(layout), root / "out.pptx")
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("icons[]", err.getvalue())
+
+    def test_complete_frame_and_text_still_compose(self):
+        compose = load("compose_pptx.py")
+        families = compose._installed_families()
+        if not families:
+            self.skipTest("fc-list returned no fonts")
+        font = "liberation sans" if "liberation sans" in families else sorted(families)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frame = root / "frame.png"
+            Image.new("RGBA", (96, 96), (255, 255, 255, 0)).save(frame)
+            Image.new("RGB", (96, 96), (255, 255, 255)).save(root / "source.png")
+            layout = root / "layout.json"
+            bbox = [10, 20, 48, 28]
+            layout.write_text(json.dumps({
+                "ref_width": 96, "ref_height": 96, "units": "fraction",
+                "frame": "frame.png",
+                "texts": [{
+                    "text": "机制",
+                    "x": bbox[0] / 96, "y": bbox[1] / 96,
+                    "w": bbox[2] / 96, "h": bbox[3] / 96,
+                    "source_bbox": bbox, "size_px": 18,
+                    "font": font, "color": "#111111",
+                }],
+            }))
+            out = root / "out.pptx"
+            compose.build_pptx(compose._load_deck(layout), out)
+            with zipfile.ZipFile(out) as zf:
+                slide = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+            self.assertIn("机制", slide)
+            self.assertIn("<p:pic>", slide)
+            guard = subprocess.run(
+                [sys.executable, str(SCRIPTS / "layout_guard.py"),
+                 str(root / "source.png"), str(layout), "--strict"],
+                capture_output=True, text=True,
+            )
+        self.assertEqual(guard.returncode, 0, guard.stderr)
+
+    def test_layout_guard_rejects_icon_tiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.png"
+            Image.new("RGB", (96, 96), (255, 255, 255)).save(source)
+            layout = root / "layout.json"
+            layout.write_text(json.dumps({
+                "ref_width": 96, "ref_height": 96, "units": "fraction",
+                "icons": [{
+                    "file": "icons/ic.png", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2,
+                    "source_bbox": [10, 10, 19, 19],
+                }],
+                "texts": [],
+            }))
+            guard = subprocess.run(
+                [sys.executable, str(SCRIPTS / "layout_guard.py"),
+                 str(source), str(layout), "--strict"],
+                capture_output=True, text=True,
+            )
+        self.assertNotEqual(guard.returncode, 0)
+        self.assertIn("icons[]", guard.stderr)
 
 
 if __name__ == "__main__":

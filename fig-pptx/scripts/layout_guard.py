@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Validate Image2PPTX layout coordinate consistency.
+"""Validate fig-pptx layout coordinate consistency.
 
 This guard catches the most common placement failure mode: measuring boxes in a
 downscaled preview coordinate system while declaring ref_width/ref_height as the
 full source image, or vice versa. It also verifies that each source_bbox agrees
 with the final x/y/w/h values used by compose_pptx.py, and flags text styles
 that commonly indicate half-scale font measurements or accidental all-bold text.
+A layout that still lists `icons[]` fails: figures are one complete frame plus
+text boxes, not tiles placed back onto the slide.
 
 Usage:
     python3 scripts/layout_guard.py source.png layout.json --strict
@@ -72,9 +74,18 @@ def _item_label(kind: str, idx: int, item: dict) -> str:
 
 
 def _iter_positioned(slide: dict):
-    for kind in ("icons", "texts"):
+    for kind in ("texts",):
         for idx, item in enumerate(slide.get(kind, []), 1):
             yield kind, idx, item
+
+
+def _tiled_icon_errors(slide_idx: int, slide: dict) -> list[str]:
+    if not slide.get("icons"):
+        return []
+    return [
+        f"slide {slide_idx}: icons[] is removed. Do not slice this figure into tiles "
+        "and place them back. Keep one complete frame image and put lettering in texts[]."
+    ]
 
 
 def _required_box_fields(item: dict) -> bool:
@@ -267,6 +278,7 @@ def main() -> None:
             errors.append(msg + ("; use --fix-ref-to-source if this was a same-aspect measurement scale" if same_aspect else "; aspect ratio also differs"))
 
     for slide_idx, slide in enumerate(deck.get("slides", []), 1):
+        errors.extend(_tiled_icon_errors(slide_idx, slide))
         for kind, idx, item in _iter_positioned(slide):
             label = f"slide {slide_idx} {_item_label(kind, idx, item)}"
             if not _required_box_fields(item):

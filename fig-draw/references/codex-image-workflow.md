@@ -136,8 +136,13 @@ initial generation (r0)
   -> pass: select and deliver
   -> fail, repairable, edits_used < 2:
        edit best current render -> r1/r2 -> reinspect -> new audit
-  -> fail, exact text remains unreliable:
-       deterministic text/line overlay or deterministic renderer
+  -> fail, exact text remains unreliable after one edit:
+       one surgical text-only edit with a full text-lock inventory
+       and exact glyph appearance (no full-image regeneration)
+  -> fail, text still wrong, composition otherwise acceptable:
+       keep best raster, report residual text defects;
+       after acceptance, fig-pptx real text boxes;
+       SVG/drawio/Typst only if the user authorizes a backend switch
   -> fail after limit:
        select best recoverable revision and disclose residual defects
 ```
@@ -146,7 +151,16 @@ Allow at most two semantic edit rounds after the initial image. A transient tran
 
 ## Text-heavy figures
 
-Native image generation does not guarantee exact typography. If required labels remain wrong after one targeted edit, switch to a deterministic SVG/drawio/Typst text overlay or renderer when available. Do not spend repeated image edits on dense prose, formulas, tables, or exact numeric charts.
+Native image generation does not guarantee exact typography. Compile visible text as on-canvas glyph appearance, not as LaTeX source: write “italic F with subscript θ” instead of `F_{\theta}` or `F_θ`. Chinese must be exact characters.
+
+When a label is wrong:
+
+1. Inspect the current render at original detail.
+2. Use one surgical text-only edit. The instruction must list (a) the observed wrong glyph, (b) the exact replacement appearance, and (c) every other required string, including Chinese and math, that must stay unchanged. Do not restyle the figure while fixing a letter.
+3. If that edit still fails, do not spend the remaining semantic edit on a full-image regeneration. Keep the best raster, report residual text defects, and use the existing post-delivery `fig-pptx` path (real text boxes; source PNG unchanged) once the figure is otherwise accepted.
+4. Switch to SVG, draw.io, Typst, or a hybrid overlay only when the user authorizes a backend change, typically for dense equations, tables, or measured plots.
+
+Do not invent replacement numbers or labels. Do not “fix” text by flattening a pastel-airy figure into thin black frames.
 
 ## Files and delivery
 
