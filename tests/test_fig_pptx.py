@@ -12,7 +12,16 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover
+    Image = None
+
+try:
+    import pptx  # noqa: F401
+    HAS_PPTX = True
+except ImportError:  # pragma: no cover
+    HAS_PPTX = False
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "fig-pptx" / "scripts"
@@ -34,6 +43,7 @@ class Fig2PptxFixes(unittest.TestCase):
             fonts.choose("comic", ["Liberation Sans"])
         self.assertIn("Comic Neue", str(caught.exception))
 
+    @unittest.skipIf(Image is None, "Pillow not installed in this Python interpreter")
     def test_probe_reports_original_size(self):
         probe = load("probe_palette.py")
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,6 +80,7 @@ class Fig2PptxFixes(unittest.TestCase):
         self.assertEqual(deck["slide_width_in"], 10)
         self.assertEqual(deck["slide_height_in"], 5)
 
+    @unittest.skipIf(not HAS_PPTX, "python-pptx not installed in this Python interpreter")
     def test_text_box_has_no_theme_shadow(self):
         compose = load("compose_pptx.py")
         families = compose._installed_families()
@@ -105,12 +116,18 @@ class Fig2PptxFixes(unittest.TestCase):
             fonts.choose("technical", ["Liberation Sans", "WenQuanYi Micro Hei"], require_cjk=True),
             "WenQuanYi Micro Hei",
         )
+        self.assertEqual(
+            fonts.choose("technical", ["Helvetica Neue", "PingFang SC"], require_cjk=True),
+            "PingFang SC",
+        )
+        self.assertTrue(fonts.has_cjk("中文测试"))
         with self.assertRaises(SystemExit) as caught:
             fonts.choose("technical", ["Liberation Sans", "DejaVu Sans"], require_cjk=True)
         self.assertIn("CJK", str(caught.exception))
         # Without --cjk the previous Latin preference is unchanged.
         self.assertEqual(fonts.choose("technical", ["Liberation Sans", "Noto Sans CJK SC"]), "Liberation Sans")
 
+    @unittest.skipIf(not HAS_PPTX, "python-pptx not installed in this Python interpreter")
     def test_subscript_run_is_written(self):
         compose = load("compose_pptx.py")
         families = compose._installed_families()
@@ -143,6 +160,7 @@ class Fig2PptxFixes(unittest.TestCase):
         self.assertGreaterEqual(len(sizes), 2)
         self.assertLess(min(sizes), max(sizes))
 
+    @unittest.skipIf(not HAS_PPTX, "python-pptx not installed in this Python interpreter")
     def test_superscript_baseline_is_written(self):
         compose = load("compose_pptx.py")
         families = compose._installed_families()
@@ -190,6 +208,7 @@ class Fig2PptxFixes(unittest.TestCase):
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("icons[]", err.getvalue())
 
+    @unittest.skipIf(Image is None or not HAS_PPTX, "Pillow/python-pptx not installed in this Python interpreter")
     def test_complete_frame_and_text_still_compose(self):
         compose = load("compose_pptx.py")
         families = compose._installed_families()
@@ -227,6 +246,7 @@ class Fig2PptxFixes(unittest.TestCase):
             )
         self.assertEqual(guard.returncode, 0, guard.stderr)
 
+    @unittest.skipIf(Image is None, "Pillow not installed in this Python interpreter")
     def test_layout_guard_rejects_icon_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

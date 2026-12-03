@@ -245,15 +245,10 @@ grammar only; do not copy labels or branded assets.
 
 明确 hero 区的位置和占比、辅助区的关系、输入输出位置、需要留出的箭头通道。空间关系比机械罗列 Box A/Box B 更重要。
 
-### 3. 分区内容
+### 3. 分区内容（自然语言结构化描述，勿输出 `===` 等标记符号）
 
 ```text
-=== ZONE: [name] ===
-Position and relative size: [...]
-Paired colors: fill [...], outline [...], title [...], icon [...]
-Exact short labels: [...]
-Internal structure: [none | one level of subcards]
-Connections: [...]
+Zone [name] occupies [position and relative size], using paired colors (soft fill [...], dark outline [...], title [...], icon [...]). It presents exact short labels [...], internal structure [none | one level of subcards], and outgoing connections [...].
 ```
 
 ### 4. 风格规格

@@ -1,29 +1,30 @@
 ---
 name: fig-pptx
 description: >
-  把已接受的学术示意图做成可编辑 PPTX：干净背景、一张完整的透明框架、真文本框。
+  把已接受的学术示意图做成可编辑 PPTX：干净底图或完整透明框架加真文本框。
   不把图切成格子或碎片再拼回去。用户要求可编辑文字、可编辑 PPT、fig-pptx，
   或点名把 AI 图转成 PPTX 时使用。不改源 PNG。结果图的数据点必须保持原样时不要用。
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # fig-pptx
 
-把一张已经接受的学术示意图做成可编辑 PPTX。文字是文本框。图片层是一张完整示意图：背景加上含卡片、箭头和图标的整张框架。不要生成图标表，不要把框架切成可移动碎片，也不要再把这些碎片贴回去。源 PNG 不修改。
+把一张已经接受的学术示意图做成可编辑 PPTX。文字是真文本框，图形与图标保留在同一张整图里（不生成图标表，不把图切成格子或碎片再拼回去）。源 PNG 不修改。
 
 ## 入口
 
-只在两件事都成立时开始：用户接受了这张图，并且明确要可编辑 PPT。`fig-draw` 交付后的询问得到肯定，也算明确要求。
+只在「用户已接受成图」且「明确要求可编辑 PPT」时开始（`fig-draw` 交付后询问得到肯定也算明确要求）。
 
-- 图还没交付，或用户还没回答要不要做 PPT：停。
-- 用户不满意这张图：停。改图交给 `fig-draw`。改完并再次交付之后，由 `fig-draw` 再问一次。
-- 这是要保住数据点形状的结果图，而不是示意图：停，并说明这条路径会重画整张示意图。
+- 图未交付、用户未回答、或不满意当前成图：停（改图交给 `fig-draw`）。
+- 这是需要像素级保真数据点的定量结果图：停，并说明本流程会重绘图像层。
 
 ## 步骤
 
-1. 读 `references/layers.md`。完成条件：抠图底色、两张图片层的提示词和 `layout.json` 字段都按那一页来。
-2. 在本 skill 目录建一个新的运行目录，把源图复制进去。完成条件：源文件本身没有被改写。
-3. 用图像工具看源图，再生成背景和一张完整框架。框架里保留卡片、箭头、示意图表和图标，不保留普通文字。完成条件：两层都是新生成的整图；没有从源图裁一块下来，没有图标表，没有切片，也没有用形状或代码把卡片、图表、图标画出来。
-4. 按源图里字的样子运行 `scripts/pick_font.py --style`；只要任何一段要写的字含中文，就加上 `--cjk`，把打印出的家族写入每段 `font`。数学下标、上标写成 `runs` 里的 `subscript` / `superscript`（例如斜体 F 加下标 θ），不要用可见下划线或 `F_{\theta}` 源码冒充。再跑 `references/layers.md` 里的抠图、校验和合成命令。完成条件：`pick_font.py` 退出码为 0，`layout_guard.py --strict` 退出码为 0，并写出 `.pptx`。漫画字缺 Comic Neue 时，脚本安装 `fonts-comic-neue` 后再选；其它风格列出已安装字体后退出时，停，不改用另一类字体。含中文时不得先选中只含西文的 Liberation Sans / DejaVu。
-5. 打开合成预览，和源图并排看一次。字压住图形，或同一句话出现两次，就改 `layout.json` 再合成一次。然后停。完成条件：交付 `.pptx` 的路径，并说明和源图还差在哪里。
+1. 读 `references/layers.md`，掌握**纯色底单图快速通道**（白底/纯色底直接擦字保留阴影，免色度抠图）与**三层色度抠图通道**（多色/纹理背景）。
+2. 在**用户工作区**建运行目录 `<workspace>/.fig-pptx/<run-id>/`（不要写进全局安装后的 skill 目录），复制 `source.png` 进去。完成条件：源图未被改写。
+3. 运行 `python3 <fig-pptx>/scripts/probe_palette.py "$RUN/source.png" --json`：
+   - 若 `solid_canvas: true`（如纯白底 `#FFFFFF`）：走**单图快速通道**，只生成一张擦除全部普通文字、原样保留背景/卡片/阴影/连线/图标的 `clean.png`。
+   - 否则：走**三层抠图通道**，生成 `background.png` 与以 `recommended_key` 为纯底的 `frame_raw.png`，再跑 `chroma_key.py` 抠出 `frame.png`。
+4. 运行 `pick_font.py --style <comic|hand|technical|serif>`（含中文必加 `--cjk`）选定字体家族。先跑 `detect_text_boxes.py` 对比 `source.png` 与无字图自动提取精确 `source_bbox` 与前景色生成 `layout.json` 初稿，再核对并补全每段文字（数学上下标写成 `runs` 的 `subscript`/`superscript`）后，执行 `layout_guard.py --strict` 与 `compose_pptx.py`。完成条件：`pick_font.py`、`layout_guard.py --strict` 均退出码 0，并写出 `.pptx`。
+5. 打开合成预览图与 `source.png` 并排目检。若字压住图形或出现双影/重字，修正 `layout.json` 后重合成一次，交付 `.pptx` 路径并诚实说明残余差异后停止。

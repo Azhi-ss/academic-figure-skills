@@ -111,7 +111,10 @@
         "role": "reasoning_state",
         "group_id": "agent_reasoning",
         "visual_anchor": "paper-and-flask doodle",
-        "visible_text": ["Task & State", "intent • hypotheses • gaps"]
+        "visible_text": [
+          "Task & State",
+          "intent • hypotheses • gaps"
+        ]
       },
       {
         "id": "evidence_scope",
@@ -119,7 +122,10 @@
         "role": "scoped_evidence",
         "group_id": "agent_reasoning",
         "visual_anchor": "graph-and-magnifier doodle",
-        "visible_text": ["Evidence Scope", "memory • graph • manifest"]
+        "visible_text": [
+          "Evidence Scope",
+          "memory • graph • manifest"
+        ]
       },
       {
         "id": "optional_council",
@@ -134,7 +140,13 @@
         "role": "decision_policy",
         "group_id": "agent_reasoning",
         "visual_anchor": "four typed decision pills",
-        "visible_text": ["Typed Policy", "KEEP", "CHANGE", "PROBE", "STOP"]
+        "visible_text": [
+          "Typed Policy",
+          "KEEP",
+          "CHANGE",
+          "PROBE",
+          "STOP"
+        ]
       },
       {
         "id": "reflection",
@@ -142,7 +154,10 @@
         "role": "state_update",
         "group_id": "agent_reasoning",
         "visual_anchor": "circular-arrow notebook doodle",
-        "visible_text": ["Reflection", "state update • rule candidate"]
+        "visible_text": [
+          "Reflection",
+          "state update • rule candidate"
+        ]
       },
       {
         "id": "bo_compilation",
@@ -150,7 +165,10 @@
         "role": "deterministic_compilation",
         "group_id": "deterministic_harness",
         "visual_anchor": "gear-and-recipe doodle",
-        "visible_text": ["BO Compilation", "capability gates • BORecipe • OOS diagnostics"]
+        "visible_text": [
+          "BO Compilation",
+          "capability gates • BORecipe • OOS diagnostics"
+        ]
       },
       {
         "id": "dimension_review",
@@ -165,7 +183,12 @@
         "role": "deterministic_selection",
         "group_id": "deterministic_harness",
         "visual_anchor": "four-source grid followed by validation and rank fusion",
-        "visible_text": ["Candidate Decision", "4 sources", "validate", "rank fusion / selected ID"]
+        "visible_text": [
+          "Candidate Decision",
+          "4 sources",
+          "validate",
+          "rank fusion / selected ID"
+        ]
       },
       {
         "id": "oracle_observation",
@@ -173,7 +196,10 @@
         "role": "committed_observation",
         "group_id": "deterministic_harness",
         "visual_anchor": "table-and-database doodle",
-        "visible_text": ["Oracle Observation", "ID lookup • commit result • budget +1"]
+        "visible_text": [
+          "Oracle Observation",
+          "ID lookup • commit result • budget +1"
+        ]
       },
       {
         "id": "report",
@@ -181,14 +207,20 @@
         "role": "direct_exception",
         "group_id": "deterministic_harness",
         "visual_anchor": "small coral exception callout",
-        "visible_text": ["Report", "Direct Exception"]
+        "visible_text": [
+          "Report",
+          "Direct Exception"
+        ]
       },
       {
         "id": "durable_boundary",
         "label": "Durable Boundary",
         "role": "persistence_boundary",
         "group_id": "memory_recovery",
-        "visible_text": ["Durable Boundary", "experiment_results"]
+        "visible_text": [
+          "Durable Boundary",
+          "experiment_results"
+        ]
       },
       {
         "id": "task_memory",
@@ -196,7 +228,10 @@
         "role": "parallel_store",
         "group_id": "memory_recovery",
         "visual_anchor": "paper-stack doodle",
-        "visible_text": ["TaskMemory", "Campaign Local"]
+        "visible_text": [
+          "TaskMemory",
+          "Campaign Local"
+        ]
       },
       {
         "id": "event_graph",
@@ -204,7 +239,10 @@
         "role": "parallel_store",
         "group_id": "memory_recovery",
         "visual_anchor": "node-graph doodle",
-        "visible_text": ["EventGraph", "Round Chain"]
+        "visible_text": [
+          "EventGraph",
+          "Round Chain"
+        ]
       },
       {
         "id": "playbook",
@@ -212,7 +250,10 @@
         "role": "parallel_store",
         "group_id": "memory_recovery",
         "visual_anchor": "ledger doodle",
-        "visible_text": ["Playbook", "Rule Ledger"]
+        "visible_text": [
+          "Playbook",
+          "Rule Ledger"
+        ]
       },
       {
         "id": "checkpoints",
@@ -220,42 +261,185 @@
         "role": "parallel_store",
         "group_id": "memory_recovery",
         "visual_anchor": "save-and-database doodle",
-        "visible_text": ["Checkpoints", "Recovery State"]
+        "visible_text": [
+          "Checkpoints",
+          "Recovery State"
+        ]
       }
     ],
     "connections": [
-      {"id": "c1", "from": "task_state", "to": "evidence_scope", "kind": "executed", "direction": "forward", "line": "solid"},
-      {"id": "c2", "from": "evidence_scope", "to": "typed_policy", "kind": "executed", "direction": "forward", "line": "solid"},
-      {"id": "c3", "from": "optional_council", "to": "typed_policy", "kind": "advisory", "direction": "forward", "line": "dashed", "color_role": "advisory"},
-      {"id": "c4", "from": "typed_policy", "to": "evidence_scope", "kind": "probe", "direction": "backward", "line": "dashed", "label": "No Oracle Budget", "budget_effect": "none", "color_role": "advisory"},
-      {"id": "c5", "from": "typed_policy", "to": "bo_compilation", "kind": "executed", "direction": "forward", "line": "solid", "label": "KEEP / CHANGE"},
-      {"id": "c6", "from": "typed_policy", "to": "report", "kind": "exception", "direction": "forward", "line": "dashed", "label": "STOP", "color_role": "stop"},
-      {"id": "c7", "from": "bo_compilation", "to": "candidate_decision", "kind": "executed", "direction": "forward", "line": "solid"},
-      {"id": "c8", "from": "dimension_review", "to": "candidate_decision", "kind": "advisory", "direction": "forward", "line": "dashed", "color_role": "advisory"},
-      {"id": "c9", "from": "candidate_decision", "to": "oracle_observation", "kind": "executed", "direction": "forward", "line": "solid"},
-      {"id": "c10", "from": "oracle_observation", "to": "reflection", "kind": "executed", "direction": "backward", "line": "solid"},
-      {"id": "c11", "from": "reflection", "to": "task_state", "kind": "feedback", "direction": "backward", "line": "dashed", "color_role": "advisory"},
-      {"id": "c12", "from": "oracle_observation", "to": "durable_boundary", "kind": "persistence", "direction": "forward", "line": "solid", "label": "experiment_results"},
-      {"id": "c13", "from": "durable_boundary", "to": "task_memory", "kind": "persistence", "direction": "forward", "line": "solid"},
-      {"id": "c14", "from": "durable_boundary", "to": "event_graph", "kind": "persistence", "direction": "forward", "line": "solid"},
-      {"id": "c15", "from": "durable_boundary", "to": "playbook", "kind": "persistence", "direction": "forward", "line": "solid"},
-      {"id": "c16", "from": "durable_boundary", "to": "checkpoints", "kind": "persistence", "direction": "forward", "line": "solid"}
+      {
+        "id": "c1",
+        "from": "task_state",
+        "to": "evidence_scope",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c2",
+        "from": "evidence_scope",
+        "to": "typed_policy",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c3",
+        "from": "optional_council",
+        "to": "typed_policy",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "dashed",
+        "color_role": "advisory"
+      },
+      {
+        "id": "c4",
+        "from": "typed_policy",
+        "to": "evidence_scope",
+        "kind": "probe",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "No Oracle Budget",
+        "budget_effect": "none",
+        "color_role": "advisory"
+      },
+      {
+        "id": "c5",
+        "from": "typed_policy",
+        "to": "bo_compilation",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "KEEP / CHANGE"
+      },
+      {
+        "id": "c6",
+        "from": "typed_policy",
+        "to": "report",
+        "kind": "exception",
+        "direction": "forward",
+        "line": "dashed",
+        "label": "STOP",
+        "color_role": "stop"
+      },
+      {
+        "id": "c7",
+        "from": "bo_compilation",
+        "to": "candidate_decision",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c8",
+        "from": "dimension_review",
+        "to": "candidate_decision",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "dashed",
+        "color_role": "advisory"
+      },
+      {
+        "id": "c9",
+        "from": "candidate_decision",
+        "to": "oracle_observation",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c10",
+        "from": "oracle_observation",
+        "to": "reflection",
+        "kind": "executed",
+        "direction": "backward",
+        "line": "solid"
+      },
+      {
+        "id": "c11",
+        "from": "reflection",
+        "to": "task_state",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "color_role": "advisory"
+      },
+      {
+        "id": "c12",
+        "from": "oracle_observation",
+        "to": "durable_boundary",
+        "kind": "persistence",
+        "direction": "forward",
+        "line": "solid",
+        "label": "experiment_results"
+      },
+      {
+        "id": "c13",
+        "from": "durable_boundary",
+        "to": "task_memory",
+        "kind": "persistence",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c14",
+        "from": "durable_boundary",
+        "to": "event_graph",
+        "kind": "persistence",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c15",
+        "from": "durable_boundary",
+        "to": "playbook",
+        "kind": "persistence",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c16",
+        "from": "durable_boundary",
+        "to": "checkpoints",
+        "kind": "persistence",
+        "direction": "forward",
+        "line": "solid"
+      }
     ],
     "groups": [
       {
         "id": "agent_reasoning",
         "label": "Agentic Reasoning",
-        "component_ids": ["task_state", "evidence_scope", "optional_council", "typed_policy", "reflection"]
+        "component_ids": [
+          "task_state",
+          "evidence_scope",
+          "optional_council",
+          "typed_policy",
+          "reflection"
+        ]
       },
       {
         "id": "deterministic_harness",
         "label": "Deterministic BO Harness",
-        "component_ids": ["bo_compilation", "dimension_review", "candidate_decision", "oracle_observation", "report"]
+        "component_ids": [
+          "bo_compilation",
+          "dimension_review",
+          "candidate_decision",
+          "oracle_observation",
+          "report"
+        ]
       },
       {
         "id": "memory_recovery",
         "label": "Memory, Provenance & Recovery",
-        "component_ids": ["durable_boundary", "task_memory", "event_graph", "playbook", "checkpoints"]
+        "component_ids": [
+          "durable_boundary",
+          "task_memory",
+          "event_graph",
+          "playbook",
+          "checkpoints"
+        ]
       }
     ],
     "authority_boundaries": [
@@ -263,7 +447,12 @@
       "Durable Boundary separates a committed Oracle Observation from persistent state; the persistence bus branches independently to four stores"
     ],
     "parallel_groups": [
-      ["task_memory", "event_graph", "playbook", "checkpoints"]
+      [
+        "task_memory",
+        "event_graph",
+        "playbook",
+        "checkpoints"
+      ]
     ]
   },
   "style_profile": "illustrated-modular",
@@ -281,14 +470,38 @@
     "density": "open with 12-15% preserved whitespace"
   },
   "semantic_color_roles": {
-    "canvas": {"fill": "#FFFFFF"},
-    "structural_ink": {"stroke": "#042433", "body_text": "#042433"},
-    "agent_reasoning": {"fill": "#EDF4FA", "title": "#163E64"},
-    "deterministic_harness": {"fill": "#FBE3D6", "title": "#C04E15"},
-    "memory_recovery": {"fill": "#F3FBF0", "title": "#3B7D22"},
-    "advisory_feedback": {"fill": "#FBF0F9", "stroke": "#77206E", "line": "dashed"},
-    "stop_exception": {"fill": "#FA7E6E", "stroke": "#FA7E6E", "line": "dashed"},
-    "neutral": {"fill": "#D9D9D9"}
+    "canvas": {
+      "fill": "#FFFFFF"
+    },
+    "structural_ink": {
+      "stroke": "#042433",
+      "body_text": "#042433"
+    },
+    "agent_reasoning": {
+      "fill": "#EDF4FA",
+      "title": "#163E64"
+    },
+    "deterministic_harness": {
+      "fill": "#FBE3D6",
+      "title": "#C04E15"
+    },
+    "memory_recovery": {
+      "fill": "#F3FBF0",
+      "title": "#3B7D22"
+    },
+    "advisory_feedback": {
+      "fill": "#FBF0F9",
+      "stroke": "#77206E",
+      "line": "dashed"
+    },
+    "stop_exception": {
+      "fill": "#FA7E6E",
+      "stroke": "#FA7E6E",
+      "line": "dashed"
+    },
+    "neutral": {
+      "fill": "#D9D9D9"
+    }
   },
   "reference_images": [],
   "must_not_claim": [
@@ -321,5 +534,6 @@
     "MLEvolve Figures 1-2 are cited only as an observable visual-style reference.",
     "Scientific content, labels, and topology are Agentic-MatriBO-specific.",
     "This archived FigureSpec documents the already selected image and does not request regeneration."
-  ]
+  ],
+  "style_selection": "confirmed"
 }

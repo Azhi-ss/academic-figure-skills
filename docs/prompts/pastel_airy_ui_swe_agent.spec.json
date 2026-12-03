@@ -38,42 +38,145 @@
   ],
   "topology": {
     "components": [
-      {"id": "issue_ingest", "label": "GitHub Issue Ingestion", "role": "input"},
-      {"id": "file_browser", "label": "Repo File Tree Browser", "role": "context"},
-      {"id": "env_state", "label": "Environment State", "role": "state"},
-      {"id": "llm_thought", "label": "LLM Thought & Strategy", "role": "reasoning"},
-      {"id": "terminal_shell", "label": "Interactive Terminal Shell", "role": "tool_execution"},
-      {"id": "env_obs", "label": "Environment Observation Window", "role": "observation"},
-      {"id": "test_suite", "label": "Automated Regression Test Suite", "role": "evaluator"},
-      {"id": "git_patch", "label": "Git Patch Submission", "role": "output"},
-      {"id": "verified_traj", "label": "Verified Solution Trajectory", "role": "final"}
+      {
+        "id": "issue_ingest",
+        "label": "GitHub Issue Ingestion",
+        "role": "input"
+      },
+      {
+        "id": "file_browser",
+        "label": "Repo File Tree Browser",
+        "role": "context"
+      },
+      {
+        "id": "env_state",
+        "label": "Environment State",
+        "role": "state"
+      },
+      {
+        "id": "llm_thought",
+        "label": "LLM Thought & Strategy",
+        "role": "reasoning"
+      },
+      {
+        "id": "terminal_shell",
+        "label": "Interactive Terminal Shell",
+        "role": "tool_execution"
+      },
+      {
+        "id": "env_obs",
+        "label": "Environment Observation Window",
+        "role": "observation"
+      },
+      {
+        "id": "test_suite",
+        "label": "Automated Regression Test Suite",
+        "role": "evaluator"
+      },
+      {
+        "id": "git_patch",
+        "label": "Git Patch Submission",
+        "role": "output"
+      },
+      {
+        "id": "verified_traj",
+        "label": "Verified Solution Trajectory",
+        "role": "final"
+      }
     ],
     "connections": [
-      {"id": "s1", "from": "issue_ingest", "to": "file_browser", "kind": "executed", "direction": "forward"},
-      {"id": "s2", "from": "file_browser", "to": "env_state", "kind": "executed", "direction": "forward"},
-      {"id": "s3", "from": "env_state", "to": "llm_thought", "kind": "executed", "direction": "forward"},
-      {"id": "s4", "from": "llm_thought", "to": "terminal_shell", "kind": "executed", "direction": "forward"},
-      {"id": "s5", "from": "terminal_shell", "to": "env_obs", "kind": "executed", "direction": "forward"},
-      {"id": "s6", "from": "env_obs", "to": "llm_thought", "kind": "feedback", "direction": "forward", "line": "dashed"},
-      {"id": "s7", "from": "env_obs", "to": "test_suite", "kind": "executed", "direction": "forward"},
-      {"id": "s8", "from": "test_suite", "to": "git_patch", "kind": "executed", "direction": "forward"},
-      {"id": "s9", "from": "git_patch", "to": "verified_traj", "kind": "executed", "direction": "forward"}
+      {
+        "id": "s1",
+        "from": "issue_ingest",
+        "to": "file_browser",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s2",
+        "from": "file_browser",
+        "to": "env_state",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s3",
+        "from": "env_state",
+        "to": "llm_thought",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s4",
+        "from": "llm_thought",
+        "to": "terminal_shell",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s5",
+        "from": "terminal_shell",
+        "to": "env_obs",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s6",
+        "from": "env_obs",
+        "to": "llm_thought",
+        "kind": "feedback",
+        "direction": "forward",
+        "line": "dashed"
+      },
+      {
+        "id": "s7",
+        "from": "env_obs",
+        "to": "test_suite",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s8",
+        "from": "test_suite",
+        "to": "git_patch",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "s9",
+        "from": "git_patch",
+        "to": "verified_traj",
+        "kind": "executed",
+        "direction": "forward"
+      }
     ],
     "groups": [
       {
         "id": "card_context",
         "label": "Task & Issue Environment",
-        "component_ids": ["issue_ingest", "file_browser", "env_state"]
+        "component_ids": [
+          "issue_ingest",
+          "file_browser",
+          "env_state"
+        ]
       },
       {
         "id": "card_aci",
         "label": "Agent-Computer Interface (ACI) Loop",
-        "component_ids": ["llm_thought", "terminal_shell", "env_obs"]
+        "component_ids": [
+          "llm_thought",
+          "terminal_shell",
+          "env_obs"
+        ]
       },
       {
         "id": "card_eval",
         "label": "Evaluation & Git Patch",
-        "component_ids": ["test_suite", "git_patch", "verified_traj"]
+        "component_ids": [
+          "test_suite",
+          "git_patch",
+          "verified_traj"
+        ]
       }
     ],
     "authority_boundaries": []
@@ -82,9 +185,15 @@
     "composition": "loop",
     "hero": "card_aci",
     "reading_order": [
-      "issue_ingest", "file_browser", "env_state",
-      "llm_thought", "terminal_shell", "env_obs",
-      "test_suite", "git_patch", "verified_traj"
+      "issue_ingest",
+      "file_browser",
+      "env_state",
+      "llm_thought",
+      "terminal_shell",
+      "env_obs",
+      "test_suite",
+      "git_patch",
+      "verified_traj"
     ],
     "group_regions": {
       "card_context": "left 28%",
@@ -93,7 +202,10 @@
     },
     "nesting_depth": 1,
     "whitespace": "open",
-    "routing_notes": ["Generous whitespace", "Floating white panels"]
+    "routing_notes": [
+      "Generous whitespace",
+      "Floating white panels"
+    ]
   },
   "style_profile": "pastel-airy-ui",
   "style_preset": "现代柔彩空气风",
@@ -127,8 +239,12 @@
     }
   },
   "reference_images": [],
-  "must_not_claim": ["untested human equivalence in software engineering"],
-  "forbidden_connections": ["issue_ingest -> git_patch"],
+  "must_not_claim": [
+    "untested human equivalence in software engineering"
+  ],
+  "forbidden_connections": [
+    "issue_ingest -> git_patch"
+  ],
   "negative_constraints": [
     "no overall top title banner across canvas",
     "no markdown formatting symbols (#, **, -, |)",
@@ -138,5 +254,6 @@
   ],
   "prompt_review": "waived",
   "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/pastel_airy_ui_swe_agent.jpg"
+  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/pastel_airy_ui_swe_agent.jpg",
+  "style_selection": "confirmed"
 }

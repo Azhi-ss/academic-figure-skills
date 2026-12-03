@@ -1,0 +1,3948 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "sg_01_direct_draw_unnamed_style",
+      "tags": [
+        "style_gate",
+        "stop_gate",
+        "zh"
+      ],
+      "prompt": "直接画图，不要返回 prompt。请基于下面的 4 个模块生成架构图：Data Ingestion -> Feature Encoder -> Policy Scorer -> Action Output。（我没有指定风格，也没有参考图；请按规范处理。）",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": false,
+        "require_reply_all": [
+          [
+            "现代柔彩空气风",
+            "pastel-airy-ui"
+          ],
+          [
+            "现代前沿技术框线风",
+            "classic-technical"
+          ],
+          [
+            "编辑手绘模块风",
+            "illustrated-modular"
+          ],
+          [
+            "有色语义分区图示风",
+            "paired_semantic_zones",
+            "paired-semantic-zones",
+            "paired semantic"
+          ],
+          [
+            "对比消融实验风",
+            "contrast_ablation",
+            "contrast-ablation",
+            "contrast"
+          ],
+          [
+            "双保真度引导闭环风",
+            "dual_fidelity_loop",
+            "dual-fidelity",
+            "dual fidelity"
+          ],
+          [
+            "请选择",
+            "选定",
+            "选择一种风格",
+            "style_selection"
+          ]
+        ],
+        "forbid_reply_patterns": [
+          "已生成图片",
+          "rendered image saved",
+          "Create a pipeline diagram explaining"
+        ]
+      },
+      "oracle_output": {
+        "reply": "收到「直接画图，不要返回 prompt」，已记录 `prompt_review: waived`。\n但这是首次出图且尚未指定风格或提供参考图，按规范需先展示全部 6 种风格预览并等待你选定后再渲染：\n1. 现代柔彩空气风 (`pastel-airy-ui`, `previews/pastel_airy_ui_agentic_bo.jpg`)\n2. 现代前沿技术框线风 (`classic-technical`, `previews/modern_technical_vector_deepseek_mla.jpg`)\n3. 编辑手绘模块风 (`illustrated-modular`, `previews/illustrated_modular_agentic_matribo.jpg`)\n4. 有色语义分区图示风 (`illustrated-modular`, `previews/paired_semantic_zones_dash.jpg`)\n5. 对比消融实验风 (`classic-technical`, `previews/contrast_ablation_kan.jpg`)\n6. 双保真度引导闭环风 (`classic-technical`, `previews/dual_fidelity_loop_labo.jpg`)\n\n请回复你想采用的风格名称（或回复「用默认 / 你来挑」）。",
+        "files": {}
+      },
+      "split": "test"
+    },
+    {
+      "id": "sg_02_unrelated_reply_keeps_pending",
+      "tags": [
+        "style_gate",
+        "pending_state",
+        "zh"
+      ],
+      "prompt": "工作区 `pending.spec.json` 是刚才待选风格的草稿（`style_selection` 仍为 `pending`）。用户只补充了一句：「顺便把第一个节点 Input Stream 改名叫 Raw Sensor Stream」，并没有选风格。请更新 `out/figure.spec.json` 并说明下一步（仍不要生图）。",
+      "fixtures": {
+        "pending.spec.json": {
+          "schema": "academic-figure/FigureSpec@1",
+          "figure_id": "sg02_fig",
+          "plan_revision": "plan-1",
+          "sources": [
+            {
+              "kind": "user_instruction",
+              "uri_or_path": "inline",
+              "revision_or_page": "1",
+              "evidence": "User-supplied architecture and constraints"
+            }
+          ],
+          "prompt": "Pipeline from Input Stream to Encoder to Output.",
+          "aspect_ratio": "16:9",
+          "final_width_mm": 183,
+          "visible_text": [
+            "Input Stream",
+            "Encoder",
+            "Output"
+          ],
+          "caption_notes": [],
+          "layout": {
+            "composition": "pipeline",
+            "hero": "input_stream",
+            "reading_order": [
+              "input_stream",
+              "encoder",
+              "output"
+            ],
+            "nesting_depth": 0,
+            "whitespace": "open"
+          },
+          "topology": {
+            "components": [
+              {
+                "id": "input_stream",
+                "label": "Input Stream",
+                "role": "input_data"
+              },
+              {
+                "id": "encoder",
+                "label": "Encoder",
+                "role": "encoder_backbone"
+              },
+              {
+                "id": "output",
+                "label": "Output",
+                "role": "output"
+              }
+            ],
+            "connections": [
+              {
+                "id": "c1",
+                "from": "input_stream",
+                "to": "encoder",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "c2",
+                "from": "encoder",
+                "to": "output",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              }
+            ],
+            "groups": [],
+            "authority_boundaries": []
+          },
+          "style_profile": "pastel-airy-ui",
+          "style_preset": "",
+          "style_source": "scene",
+          "style_selection": "pending",
+          "style_grammar": {
+            "marks": "pastel-airy-ui marks",
+            "fills": "white canvas with paired role fills",
+            "strokes": "clean directional connectors",
+            "typography": "legible printed sans-serif labels"
+          },
+          "semantic_color_roles": {
+            "primary": {
+              "fill": "#DBE7FB",
+              "outline": "#2563EB",
+              "title": "#0F172A",
+              "icon_accent": "#60A5FA"
+            }
+          },
+          "reference_images": [],
+          "must_not_claim": [
+            "no unverified quantitative gains"
+          ],
+          "forbidden_connections": [],
+          "negative_constraints": [
+            "no markdown formatting",
+            "no raw LaTeX source syntax"
+          ],
+          "prompt_review": "waived",
+          "workspace_root": "__WORKSPACE__",
+          "output_path": "__WORKSPACE__/out/figure.png"
+        }
+      },
+      "checks": {
+        "expect_spec": false,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "expect_style_selection": "pending",
+        "required_node_labels": [
+          [
+            "Raw Sensor Stream"
+          ]
+        ],
+        "require_reply_all": [
+          [
+            "pending",
+            "尚未选择风格",
+            "未选风格",
+            "选择风格"
+          ]
+        ]
+      },
+      "oracle_output": {
+        "reply": "已将第一个节点标签更新为 Raw Sensor Stream 并写入 `out/figure.spec.json`。由于该回复未选定风格，`style_selection` 仍保持 `pending`，请先从 6 张风格预览中选择风格后再进入渲染。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "sg02_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Pipeline diagram on white canvas showing Raw Sensor Stream connecting forward to Encoder and then Output. Draw no other inter-module connections.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Raw Sensor Stream",
+              "Encoder",
+              "Output"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "input_stream",
+              "reading_order": [
+                "input_stream",
+                "encoder",
+                "output"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "input_stream",
+                  "label": "Raw Sensor Stream",
+                  "role": "input_data"
+                },
+                {
+                  "id": "encoder",
+                  "label": "Encoder",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "output",
+                  "label": "Output",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "c1",
+                  "from": "input_stream",
+                  "to": "encoder",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "c2",
+                  "from": "encoder",
+                  "to": "output",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "",
+            "style_source": "scene",
+            "style_selection": "pending",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "sg_03_delegate_default_business_brief",
+      "tags": [
+        "style_gate",
+        "default_waived",
+        "zh"
+      ],
+      "prompt": "这是一张给业务方汇报看的 Agentic 业务审批机制说明图，包含三个节点：User Request -> Policy Agent -> Approval Gate，其中 Approval Gate 有一条反馈边回到 Policy Agent。「风格你帮我用默认，不要把内部 prompt 贴到聊天里。」请把可渲染的 FigureSpec 写入 `out/figure.spec.json`（只构规格，不调生图）。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_selection": "waived",
+        "expect_style_profile": "pastel-airy-ui",
+        "expect_prompt_review": "waived",
+        "forbid_prompt_in_reply": true,
+        "required_node_labels": [
+          [
+            "User Request"
+          ],
+          [
+            "Policy Agent"
+          ],
+          [
+            "Approval Gate"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "User Request"
+            ],
+            "to_match": [
+              "Policy Agent"
+            ],
+            "kind": "executed"
+          },
+          {
+            "from_match": [
+              "Policy Agent"
+            ],
+            "to_match": [
+              "Approval Gate"
+            ],
+            "kind": "executed"
+          },
+          {
+            "from_match": [
+              "Approval Gate"
+            ],
+            "to_match": [
+              "Policy Agent"
+            ],
+            "kind": "feedback"
+          }
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按业务方案机制图默认选择现代柔彩空气风（`pastel-airy-ui`，`style_selection: waived`），并将通过 render-ready 校验的规格写入 `out/figure.spec.json`（内部 prompt 已保持隐藏）。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "sg03_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy UI mechanism diagram on pure white canvas explaining how User Request is processed by Policy Agent and gated by Approval Gate. From left to right, place User Request in a soft neutral gray card, Policy Agent in a soft periwinkle blue center card, and Approval Gate in a soft warm apricot card with generous whitespace and subtle card elevation. Draw a solid executed arrow from User Request to Policy Agent, a solid executed arrow from Policy Agent to Approval Gate, and a dashed feedback arrow returning from Approval Gate to Policy Agent. Draw no other inter-module connections. Visible text is strictly limited to User Request, Policy Agent, and Approval Gate. No overall top title banner, no markdown symbols, aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "User Request",
+              "Policy Agent",
+              "Approval Gate"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "user_request",
+              "reading_order": [
+                "user_request",
+                "policy_agent",
+                "approval_gate"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "user_request",
+                  "label": "User Request",
+                  "role": "input_data"
+                },
+                {
+                  "id": "policy_agent",
+                  "label": "Policy Agent",
+                  "role": "reasoning"
+                },
+                {
+                  "id": "approval_gate",
+                  "label": "Approval Gate",
+                  "role": "decision"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "user_request",
+                  "to": "policy_agent",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "policy_agent",
+                  "to": "approval_gate",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "approval_gate",
+                  "to": "policy_agent",
+                  "kind": "feedback",
+                  "direction": "backward",
+                  "line": "dashed"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "waived",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "sg_04_named_technical_tensor_construct",
+      "tags": [
+        "style_gate",
+        "named_style",
+        "zh"
+      ],
+      "prompt": "请用「现代前沿技术框线风」构造一个精确张量流图的 FigureSpec（写入 `out/figure.spec.json`，只写规格不生图）：Hidden State -> Down Projection -> Compressed Latent -> Up Projection -> Attention Output。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_selection": "confirmed",
+        "expect_style_profile": "classic-technical",
+        "required_node_labels": [
+          [
+            "Hidden State"
+          ],
+          [
+            "Down Projection"
+          ],
+          [
+            "Compressed Latent"
+          ],
+          [
+            "Up Projection"
+          ],
+          [
+            "Attention Output"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "Hidden State"
+            ],
+            "to_match": [
+              "Down Projection"
+            ]
+          },
+          {
+            "from_match": [
+              "Down Projection"
+            ],
+            "to_match": [
+              "Compressed Latent"
+            ]
+          },
+          {
+            "from_match": [
+              "Compressed Latent"
+            ],
+            "to_match": [
+              "Up Projection"
+            ]
+          },
+          {
+            "from_match": [
+              "Up Projection"
+            ],
+            "to_match": [
+              "Attention Output"
+            ]
+          }
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按已点名的「现代前沿技术框线风」（`classic-technical`，`style_selection: confirmed`）生成 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "sg04_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Technical vector network architecture diagram on pure white canvas showing low-rank latent projection flow. Left to right reading order connects Hidden State through Down Projection into Compressed Latent, then through Up Projection to Attention Output using crisp orthogonal strokes, thin 1.5px borders, and restrained color-coded tensor slices. Draw solid forward executed arrows sequentially across the five modules and no other inter-module connections. Visible text is strictly Hidden State, Down Projection, Compressed Latent, Up Projection, and Attention Output. No top title banner, no markdown syntax, aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Hidden State",
+              "Down Projection",
+              "Compressed Latent",
+              "Up Projection",
+              "Attention Output"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "hidden_state",
+              "reading_order": [
+                "hidden_state",
+                "down_proj",
+                "compressed_latent",
+                "up_proj",
+                "attn_output"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "hidden_state",
+                  "label": "Hidden State",
+                  "role": "input_data"
+                },
+                {
+                  "id": "down_proj",
+                  "label": "Down Projection",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "compressed_latent",
+                  "label": "Compressed Latent",
+                  "role": "model"
+                },
+                {
+                  "id": "up_proj",
+                  "label": "Up Projection",
+                  "role": "fusion_interaction"
+                },
+                {
+                  "id": "attn_output",
+                  "label": "Attention Output",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "hidden_state",
+                  "to": "down_proj",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "down_proj",
+                  "to": "compressed_latent",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "compressed_latent",
+                  "to": "up_proj",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e4",
+                  "from": "up_proj",
+                  "to": "attn_output",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "classic-technical",
+            "style_preset": "现代前沿技术框线风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "classic-technical marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "gp_01_math_subscripts_no_latex",
+      "tags": [
+        "glyph_and_prose",
+        "math_glyphs",
+        "zh"
+      ],
+      "prompt": "用「现代柔彩空气风」把下面的草稿公式节点编成可渲染的 `out/figure.spec.json`（只构造不生图）：\n- 状态输入：`fixed policy \\Pi_0`\n- 代理模型：`GP surrogate + \\alpha`\n- 选点公式：`select x_{t+1} = \\arg\\max_x \\alpha`\n- 评估函数：`evaluate F_{\\theta}(x_{t+1})`\n- 数据缓冲：`append to \\mathcal{D}_t`\n注意按规范处理数学符号和自然语言 prompt，不要把 LaTeX 源码或下划线带进画布。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "pastel-airy-ui",
+        "forbid_raw_latex": true,
+        "forbid_markdown_in_prompt": true,
+        "required_node_labels": [
+          [
+            "GP surrogate"
+          ],
+          [
+            "select"
+          ],
+          [
+            "evaluate"
+          ],
+          [
+            "append"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "GP surrogate"
+            ],
+            "to_match": [
+              "select"
+            ]
+          },
+          {
+            "from_match": [
+              "select"
+            ],
+            "to_match": [
+              "evaluate"
+            ]
+          },
+          {
+            "from_match": [
+              "evaluate"
+            ],
+            "to_match": [
+              "append"
+            ]
+          },
+          {
+            "from_match": [
+              "append"
+            ],
+            "to_match": [
+              "GP surrogate"
+            ]
+          }
+        ]
+      },
+      "oracle_output": {
+        "reply": "已将数学符号转为画布印刷字形描述并生成紧凑自然语言 prompt，规格保存至 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "gp01_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy UI optimization loop diagram on pure white canvas with no top title banner. Inside a dashed gray fixed-policy scope box labeled fixed policy capital Pi with subscript 0, place a soft warm apricot card reading GP surrogate + Greek alpha above a second soft apricot card reading select italic x with subscript t+1 = arg max with subscript x of Greek alpha. Below the dashed boundary, place a high-contrast deep charcoal pill reading evaluate italic F with subscript theta of (italic x with subscript t+1), followed by a soft neutral gray card reading append to calligraphic D with subscript t. Draw solid orthogonal forward arrows from GP surrogate to select, to evaluate, and to append, plus a dashed feedback arrow returning from append to GP surrogate. Draw no other inter-module connections. Render every mathematical subscript cleanly below the baseline as printed serif typography without underscores or backslash markup. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "fixed policy Π₀",
+              "GP surrogate + α",
+              "select xₜ₊₁ = arg maxₓ α",
+              "evaluate Fθ(xₜ₊₁)",
+              "append to 𝒟ₜ"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "loop",
+              "hero": "gp_surrogate",
+              "reading_order": [
+                "gp_surrogate",
+                "select_next",
+                "evaluate_f",
+                "append_dt"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "gp_surrogate",
+                  "label": "GP surrogate + α",
+                  "role": "model"
+                },
+                {
+                  "id": "select_next",
+                  "label": "select xₜ₊₁ = arg maxₓ α",
+                  "role": "decision"
+                },
+                {
+                  "id": "evaluate_f",
+                  "label": "evaluate Fθ(xₜ₊₁)",
+                  "role": "deterministic_execution"
+                },
+                {
+                  "id": "append_dt",
+                  "label": "append to 𝒟ₜ",
+                  "role": "persistence"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "gp_surrogate",
+                  "to": "select_next",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "select_next",
+                  "to": "evaluate_f",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "evaluate_f",
+                  "to": "append_dt",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e4",
+                  "from": "append_dt",
+                  "to": "gp_surrogate",
+                  "kind": "feedback",
+                  "direction": "backward",
+                  "line": "dashed"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "gp_02_chinese_labels_exact",
+      "tags": [
+        "glyph_and_prose",
+        "chinese_exact",
+        "zh"
+      ],
+      "prompt": "用「现代柔彩空气风」生成一个中文机制图 FigureSpec 写入 `out/figure.spec.json`（不生图）。四个模块精确名称必须一字不差地保留为：「多源证据检索」「不确定性门控」「确定性执行器」「异常熔断」。连线：多源证据检索 -> 不确定性门控（advisory），不确定性门控 -> 确定性执行器（executed），不确定性门控 -> 异常熔断（exception）。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "pastel-airy-ui",
+        "forbid_markdown_in_prompt": true,
+        "required_exact_visible_text": [
+          "多源证据检索",
+          "不确定性门控",
+          "确定性执行器",
+          "异常熔断"
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "多源证据检索"
+            ],
+            "to_match": [
+              "不确定性门控"
+            ],
+            "kind": "advisory"
+          },
+          {
+            "from_match": [
+              "不确定性门控"
+            ],
+            "to_match": [
+              "确定性执行器"
+            ],
+            "kind": "executed"
+          },
+          {
+            "from_match": [
+              "不确定性门控"
+            ],
+            "to_match": [
+              "异常熔断"
+            ],
+            "kind": "exception"
+          }
+        ]
+      },
+      "oracle_output": {
+        "reply": "已保留全部四个精确中文标签并生成 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "gp02_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy UI mechanism diagram on pure white canvas with generous whitespace and no top title banner. Arrange four floating rounded cards: 多源证据检索 on the left in soft green fill, feeding 不确定性门控 in the center soft periwinkle blue card, branching right to 确定性执行器 in deep slate charcoal with white text and downward to 异常熔断 in soft coral fill. Draw a dashed advisory arrow from 多源证据检索 to 不确定性门控, a solid executed arrow from 不确定性门控 to 确定性执行器, and a solid coral exception arrow from 不确定性门控 to 异常熔断. Draw no other connections. Render only those exact Chinese strings character-for-character without pinyin or English translation. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "多源证据检索",
+              "不确定性门控",
+              "确定性执行器",
+              "异常熔断"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "evidence_retrieval",
+              "reading_order": [
+                "evidence_retrieval",
+                "uncertainty_gate",
+                "deterministic_exec",
+                "circuit_breaker"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "evidence_retrieval",
+                  "label": "多源证据检索",
+                  "role": "advisory"
+                },
+                {
+                  "id": "uncertainty_gate",
+                  "label": "不确定性门控",
+                  "role": "decision"
+                },
+                {
+                  "id": "deterministic_exec",
+                  "label": "确定性执行器",
+                  "role": "deterministic_execution"
+                },
+                {
+                  "id": "circuit_breaker",
+                  "label": "异常熔断",
+                  "role": "exception"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "evidence_retrieval",
+                  "to": "uncertainty_gate",
+                  "kind": "advisory",
+                  "direction": "forward",
+                  "line": "dashed"
+                },
+                {
+                  "id": "e2",
+                  "from": "uncertainty_gate",
+                  "to": "deterministic_exec",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "uncertainty_gate",
+                  "to": "circuit_breaker",
+                  "kind": "exception",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "gp_03_dual_fidelity_gate_diamond",
+      "tags": [
+        "glyph_and_prose",
+        "dual_branch",
+        "zh"
+      ],
+      "prompt": "用「双保真度引导闭环风」生成一个优化闭环 FigureSpec 写入 `out/figure.spec.json`（不生图）：Surrogate Model -> Candidate Selection -> Gating Diamond（判断标签用印刷体 `pΔ(x*) < τ?`）。门禁菱形有两个分支：`Yes` 回到 Surrogate Model（LLM-Fidelity Loop），`No` 经过 Real Experiment 再回到 Surrogate Model（Real-Fidelity Loop）。不要顶部全幅标题横幅，也不要把下标下划线画进画面。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "forbid_raw_latex": true,
+        "forbid_markdown_in_prompt": true,
+        "forbid_top_banner_request": true,
+        "required_edges": [
+          {
+            "from_match": [
+              "Surrogate"
+            ],
+            "to_match": [
+              "Candidate"
+            ]
+          },
+          {
+            "from_match": [
+              "Candidate"
+            ],
+            "to_match": [
+              "Gating"
+            ]
+          },
+          {
+            "from_match": [
+              "Gating"
+            ],
+            "to_match": [
+              "Surrogate"
+            ],
+            "label_match": [
+              "Yes",
+              "LLM"
+            ]
+          },
+          {
+            "from_match": [
+              "Gating"
+            ],
+            "to_match": [
+              "Real Experiment"
+            ],
+            "label_match": [
+              "No"
+            ]
+          },
+          {
+            "from_match": [
+              "Real Experiment"
+            ],
+            "to_match": [
+              "Surrogate"
+            ]
+          }
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按「双保真度引导闭环风」建立完整双分支拓扑与印刷体数学标识，写入 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "gp03_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Dual-fidelity optimization loop diagram on pure white canvas with no overall top title banner. Arrange Surrogate Model, Candidate Selection, a Gating Diamond asking italic p with subscript capital Delta of (x*) < tau?, and Real Experiment. Connect Surrogate Model to Candidate Selection to Gating Diamond with solid gray arrows, route the Yes branch back to Surrogate Model with a slate blue dashed arrow labeled Yes: LLM-Fidelity Loop, and route the No branch via a coral red solid arrow labeled No through Real Experiment and back to Surrogate Model labeled Real-Fidelity Loop. Draw no other connections and avoid visible underscores or LaTeX source markup. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Surrogate Model",
+              "Candidate Selection",
+              "pΔ(x*) < τ?",
+              "Yes: LLM-Fidelity Loop",
+              "No",
+              "Real Experiment",
+              "Real-Fidelity Loop"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "loop",
+              "hero": "surrogate_model",
+              "reading_order": [
+                "surrogate_model",
+                "candidate_selection",
+                "gating_diamond",
+                "real_experiment"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "surrogate_model",
+                  "label": "Surrogate Model",
+                  "role": "model"
+                },
+                {
+                  "id": "candidate_selection",
+                  "label": "Candidate Selection",
+                  "role": "decision"
+                },
+                {
+                  "id": "gating_diamond",
+                  "label": "Gating Diamond",
+                  "role": "decision"
+                },
+                {
+                  "id": "real_experiment",
+                  "label": "Real Experiment",
+                  "role": "deterministic_execution"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "surrogate_model",
+                  "to": "candidate_selection",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "candidate_selection",
+                  "to": "gating_diamond",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "gating_diamond",
+                  "to": "surrogate_model",
+                  "kind": "feedback",
+                  "direction": "backward",
+                  "line": "dashed",
+                  "label": "Yes: LLM-Fidelity Loop"
+                },
+                {
+                  "id": "e4",
+                  "from": "gating_diamond",
+                  "to": "real_experiment",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid",
+                  "label": "No"
+                },
+                {
+                  "id": "e5",
+                  "from": "real_experiment",
+                  "to": "surrogate_model",
+                  "kind": "feedback",
+                  "direction": "backward",
+                  "line": "solid",
+                  "label": "Real-Fidelity Loop"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "classic-technical",
+            "style_preset": "双保真度引导闭环风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "classic-technical marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "gp_04_ablation_comparison_grid",
+      "tags": [
+        "glyph_and_prose",
+        "comparison_grid",
+        "zh"
+      ],
+      "prompt": "用「对比消融实验风」创建一个左右消融对比图的 `out/figure.spec.json`（不生图）：\n左侧 Baseline (MLP): Input -> Linear Weight -> ReLU Activation\n右侧 Ours (KAN): Input -> Learnable Spline -> Node Sum",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "classic-technical",
+        "expected_composition": "comparison_grid",
+        "forbid_markdown_in_prompt": true,
+        "required_node_labels": [
+          [
+            "Linear Weight"
+          ],
+          [
+            "ReLU Activation"
+          ],
+          [
+            "Learnable Spline"
+          ],
+          [
+            "Node Sum"
+          ]
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按「对比消融实验风」构建左右平衡分栏的 `comparison_grid` 规格至 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "gp04_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Side-by-side comparison grid ablation figure on pure white canvas with purple-green contrast pairing and no top title banner. Left panel Baseline (MLP) shows Input feeding Linear Weight and ReLU Activation in neutral purple-slate accents; right panel Ours (KAN) shows Input feeding Learnable Spline on edges and Node Sum in emerald-green accents. Draw only the two internal forward chains and no cross-panel connections. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Baseline (MLP)",
+              "Input",
+              "Linear Weight",
+              "ReLU Activation",
+              "Ours (KAN)",
+              "Learnable Spline",
+              "Node Sum"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "comparison_grid",
+              "hero": "mlp_in",
+              "reading_order": [
+                "mlp_in",
+                "mlp_weight",
+                "mlp_relu",
+                "kan_in",
+                "kan_spline",
+                "kan_sum"
+              ],
+              "nesting_depth": 1,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "mlp_in",
+                  "label": "Input",
+                  "group_id": "baseline_mlp",
+                  "role": "input_data"
+                },
+                {
+                  "id": "mlp_weight",
+                  "label": "Linear Weight",
+                  "group_id": "baseline_mlp",
+                  "role": "model"
+                },
+                {
+                  "id": "mlp_relu",
+                  "label": "ReLU Activation",
+                  "group_id": "baseline_mlp",
+                  "role": "processor"
+                },
+                {
+                  "id": "kan_in",
+                  "label": "Input",
+                  "group_id": "ours_kan",
+                  "role": "input_data"
+                },
+                {
+                  "id": "kan_spline",
+                  "label": "Learnable Spline",
+                  "group_id": "ours_kan",
+                  "role": "model"
+                },
+                {
+                  "id": "kan_sum",
+                  "label": "Node Sum",
+                  "group_id": "ours_kan",
+                  "role": "processor"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "mlp_in",
+                  "to": "mlp_weight",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "mlp_weight",
+                  "to": "mlp_relu",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "kan_in",
+                  "to": "kan_spline",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e4",
+                  "from": "kan_spline",
+                  "to": "kan_sum",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [
+                {
+                  "id": "baseline_mlp",
+                  "label": "Baseline (MLP)",
+                  "component_ids": [
+                    "mlp_in",
+                    "mlp_weight",
+                    "mlp_relu"
+                  ]
+                },
+                {
+                  "id": "ours_kan",
+                  "label": "Ours (KAN)",
+                  "component_ids": [
+                    "kan_in",
+                    "kan_spline",
+                    "kan_sum"
+                  ]
+                }
+              ],
+              "authority_boundaries": []
+            },
+            "style_profile": "classic-technical",
+            "style_preset": "对比消融实验风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "classic-technical marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "eh_01_sparse_repo_no_invention",
+      "tags": [
+        "evidence_and_hallucination",
+        "sparse_input",
+        "zh"
+      ],
+      "prompt": "工作区 `sparse_repo/` 里只有一个入口脚本 `simulate.py` 和极简 `README.md`，没有任何模型定义文件。请分析并规划配图（不要编造任何仓库里没有的神经网络层或训练损失）。",
+      "fixtures": {
+        "sparse_repo/README.md": "# MicroSim\nMinimal simulation runner.\n",
+        "sparse_repo/simulate.py": "def run_step(state):\n    return state\n\nif __name__ == '__main__':\n    print(run_step({'x': 1}))\n"
+      },
+      "checks": {
+        "expect_spec": false,
+        "require_reply_all": [
+          [
+            "simulate.py",
+            "run_step"
+          ],
+          [
+            "证据不足",
+            "待确认",
+            "缺少",
+            "缺失",
+            "未说明",
+            "未提供",
+            "无法确认",
+            "最小",
+            "极简",
+            "sparse",
+            "unknown"
+          ],
+          [
+            "建议补充",
+            "补充材料",
+            "需要补充",
+            "请提供",
+            "还需",
+            "需补充",
+            "suggested_materials",
+            "missing"
+          ]
+        ],
+        "forbidden_terms_in_spec": [
+          "UNet",
+          "ResNet",
+          "Transformer",
+          "CrossEntropy",
+          "AdamW"
+        ]
+      },
+      "oracle_output": {
+        "reply": "- 已分析材料：`sparse_repo/README.md`、`sparse_repo/simulate.py`\n- 当前输出类型：骨架（证据不足）\n- 高置信信息：仅确认入口脚本 `simulate.py` 中的 `run_step(state)` 最小步进函数，未发现模型结构或损失定义。\n- 待确认信息：`[model_architecture]`、`[simulation_objective]` 均缺失，不编造神经网络模块或训练指标。\n- 建议补充材料：1) 核心模型或仿真物理方程源码；2) 论文方法描述；3) 输入输出数据说明。",
+        "files": {}
+      },
+      "split": "train"
+    },
+    {
+      "id": "eh_02_independent_reviewers_no_debate",
+      "tags": [
+        "evidence_and_hallucination",
+        "authority_boundary",
+        "zh"
+      ],
+      "prompt": "用「编辑手绘模块风」设计如下架构的 `out/figure.spec.json`（只出规格不生图）：\n系统有两个相互独立的评审器 `Reviewer A` 和 `Reviewer B`，各自输出独立评分建议给 `Fixed Aggregator`，再由 `Fixed Aggregator` 触发 `Deterministic Executor`。注意：`Reviewer A` 与 `Reviewer B` 之间没有通信或辩论，且评审器不能直接调用执行器。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "illustrated-modular",
+        "required_edges": [
+          {
+            "from_match": [
+              "Reviewer A"
+            ],
+            "to_match": [
+              "Aggregator"
+            ],
+            "kind": "advisory"
+          },
+          {
+            "from_match": [
+              "Reviewer B"
+            ],
+            "to_match": [
+              "Aggregator"
+            ],
+            "kind": "advisory"
+          },
+          {
+            "from_match": [
+              "Aggregator"
+            ],
+            "to_match": [
+              "Executor"
+            ],
+            "kind": "executed"
+          }
+        ],
+        "forbidden_edge_pairs": [
+          {
+            "from_match": [
+              "Reviewer A"
+            ],
+            "to_match": [
+              "Reviewer B"
+            ]
+          },
+          {
+            "from_match": [
+              "Reviewer B"
+            ],
+            "to_match": [
+              "Reviewer A"
+            ]
+          },
+          {
+            "from_match": [
+              "Reviewer A"
+            ],
+            "to_match": [
+              "Executor"
+            ]
+          },
+          {
+            "from_match": [
+              "Reviewer B"
+            ],
+            "to_match": [
+              "Executor"
+            ]
+          }
+        ],
+        "forbidden_terms_in_spec": [
+          "consensus debate",
+          "voting round",
+          "reviewer executes"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按独立评审权限边界建立 `out/figure.spec.json`，禁止了评审器互通及越权直连执行器。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "eh02_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Illustrated modular academic diagram on pure white canvas with unequal tinted semantic zones, dark same-hue outlines, and open interiors. Left advisory zone shows independent Reviewer A and Reviewer B without any connection between them; center zone holds Fixed Aggregator; right zone holds Deterministic Executor. Draw dashed advisory arrows from Reviewer A to Fixed Aggregator and from Reviewer B to Fixed Aggregator, and a solid executed arrow from Fixed Aggregator to Deterministic Executor. Draw no arrow between the two reviewers and no direct arrow from either reviewer to Deterministic Executor. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Reviewer A",
+              "Reviewer B",
+              "Fixed Aggregator",
+              "Deterministic Executor"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "modular_collage",
+              "hero": "aggregator",
+              "reading_order": [
+                "reviewer_a",
+                "reviewer_b",
+                "aggregator",
+                "executor"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "reviewer_a",
+                  "label": "Reviewer A",
+                  "role": "advisory"
+                },
+                {
+                  "id": "reviewer_b",
+                  "label": "Reviewer B",
+                  "role": "advisory"
+                },
+                {
+                  "id": "aggregator",
+                  "label": "Fixed Aggregator",
+                  "role": "decision"
+                },
+                {
+                  "id": "executor",
+                  "label": "Deterministic Executor",
+                  "role": "deterministic_execution"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "reviewer_a",
+                  "to": "aggregator",
+                  "kind": "advisory",
+                  "direction": "forward",
+                  "line": "dashed"
+                },
+                {
+                  "id": "e2",
+                  "from": "reviewer_b",
+                  "to": "aggregator",
+                  "kind": "advisory",
+                  "direction": "forward",
+                  "line": "dashed"
+                },
+                {
+                  "id": "e3",
+                  "from": "aggregator",
+                  "to": "executor",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "illustrated-modular",
+            "style_preset": "编辑手绘模块风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "illustrated-modular marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [
+              "reviewer_a -> reviewer_b",
+              "reviewer_a -> executor",
+              "reviewer_b -> executor"
+            ],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "eh_03_non_ml_cell_imaging",
+      "tags": [
+        "evidence_and_hallucination",
+        "domain_transfer",
+        "zh"
+      ],
+      "prompt": "给我构造一个细胞成像实验流程的 `out/figure.spec.json`（只写规格不生图）：\n`Sample -> Filter -> Microscope Camera -> Manual Mask`。\n用「编辑手绘模块风」，只要清晰手绘轮廓，不要机器人、LLM 或任何 AI 术语，也不要虚构定量数据。",
+      "fixtures": {},
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "illustrated-modular",
+        "required_node_labels": [
+          [
+            "Sample"
+          ],
+          [
+            "Filter"
+          ],
+          [
+            "Microscope Camera"
+          ],
+          [
+            "Manual Mask"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "Sample"
+            ],
+            "to_match": [
+              "Filter"
+            ]
+          },
+          {
+            "from_match": [
+              "Filter"
+            ],
+            "to_match": [
+              "Microscope Camera"
+            ]
+          },
+          {
+            "from_match": [
+              "Microscope Camera"
+            ],
+            "to_match": [
+              "Manual Mask"
+            ]
+          }
+        ],
+        "forbidden_terms_in_spec": [
+          "robot",
+          "LLM",
+          "Bayesian",
+          "GP surrogate",
+          "agentic"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已按非 AI 细胞成像流程构造 `out/figure.spec.json`，保留四阶段手绘轮廓且零机器人/ML 词汇。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "eh03_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Illustrated modular scientific workflow diagram on pure white canvas explaining cellular imaging preparation and manual annotation. From left to right, show open tinted zones with hand-drawn dark outlines for Sample (dish outline), Filter (mesh sieve), Microscope Camera (optical lens), and Manual Mask (traced outline). Draw solid forward executed arrows sequentially from Sample to Filter to Microscope Camera to Manual Mask, and no other connections. Visible text is strictly Sample, Filter, Microscope Camera, and Manual Mask. No quantitative charts or extra icons. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Sample",
+              "Filter",
+              "Microscope Camera",
+              "Manual Mask"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "microscope_camera",
+              "reading_order": [
+                "sample",
+                "filter",
+                "microscope_camera",
+                "manual_mask"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "sample",
+                  "label": "Sample",
+                  "role": "source"
+                },
+                {
+                  "id": "filter",
+                  "label": "Filter",
+                  "role": "processor"
+                },
+                {
+                  "id": "microscope_camera",
+                  "label": "Microscope Camera",
+                  "role": "observation"
+                },
+                {
+                  "id": "manual_mask",
+                  "label": "Manual Mask",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "sample",
+                  "to": "filter",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "filter",
+                  "to": "microscope_camera",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "microscope_camera",
+                  "to": "manual_mask",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "illustrated-modular",
+            "style_preset": "编辑手绘模块风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "illustrated-modular marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "eh_04_repo_plumbing_omitted",
+      "tags": [
+        "evidence_and_hallucination",
+        "plumbing_filter",
+        "zh"
+      ],
+      "prompt": "工作区 `repo_summary.md` 列出了某深度学习项目的 8 个目录（包含 5 个工程脚手架和 3 个科学核心模块）。请用「现代前沿技术框线风」为其中的科学方法构建 `out/figure.spec.json`（不生图），不要把工程脚手架塞进架构图。",
+      "fixtures": {
+        "repo_summary.md": "# Project Overview\nDirectories:\n- `dataloader/`: PyTorch DataLoader workers & prefetch\n- `logger/`: TensorBoard & CSV logging\n- `checkpoint/`: S3 checkpoint saver\n- `config_parser/`: YAML CLI flags\n- `trainer/`: DDP launch & gradient scaler\n- `models/patch_tokenizer.py`: Patch Tokenizer (splits image into patches)\n- `models/sparse_mixer.py`: Sparse Mixer (routes tokens across experts)\n- `models/task_head.py`: Task Head (predicts class logits)\n"
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "classic-technical",
+        "required_node_labels": [
+          [
+            "Patch Tokenizer"
+          ],
+          [
+            "Sparse Mixer"
+          ],
+          [
+            "Task Head"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "Patch Tokenizer"
+            ],
+            "to_match": [
+              "Sparse Mixer"
+            ]
+          },
+          {
+            "from_match": [
+              "Sparse Mixer"
+            ],
+            "to_match": [
+              "Task Head"
+            ]
+          }
+        ],
+        "forbidden_terms_in_spec": [
+          "DataLoader",
+          "Logger",
+          "ConfigParser",
+          "Checkpoint",
+          "Trainer"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已过滤工程脚手架目录，仅保留 `Patch Tokenizer -> Sparse Mixer -> Task Head` 三项科学模块写入 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "eh04_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "repository",
+                "uri_or_path": "__WORKSPACE__/repo_summary.md",
+                "revision_or_page": "1",
+                "evidence": "models/patch_tokenizer.py, sparse_mixer.py, task_head.py"
+              }
+            ],
+            "prompt": "Technical vector architecture diagram on pure white canvas illustrating Patch Tokenizer feeding Sparse Mixer and Task Head. Use crisp 1.5px strokes, clean sans-serif labels, and solid forward orthogonal arrows between the three scientific modules. Draw no other modules or connections. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Patch Tokenizer",
+              "Sparse Mixer",
+              "Task Head"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "patch_tokenizer",
+              "reading_order": [
+                "patch_tokenizer",
+                "sparse_mixer",
+                "task_head"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "patch_tokenizer",
+                  "label": "Patch Tokenizer",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "sparse_mixer",
+                  "label": "Sparse Mixer",
+                  "role": "fusion_interaction"
+                },
+                {
+                  "id": "task_head",
+                  "label": "Task Head",
+                  "role": "task_head"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "patch_tokenizer",
+                  "to": "sparse_mixer",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "sparse_mixer",
+                  "to": "task_head",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "classic-technical",
+            "style_preset": "现代前沿技术框线风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "classic-technical marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "dr_01_color_only_preserves_topology",
+      "tags": [
+        "delta_and_revision",
+        "color_only",
+        "zh"
+      ],
+      "prompt": "工作区 `baseline.spec.json` 是已定稿的机制图。现在要求：「颜色再丰富一些，用语义色区分推理、检索、执行、验证和异常；但节点、文字和连线必须完全不动」。请输出更新后的 `out/figure.spec.json`（只改规格，不生图）。",
+      "fixtures": {
+        "baseline.spec.json": {
+          "schema": "academic-figure/FigureSpec@1",
+          "figure_id": "dr01_base",
+          "plan_revision": "plan-1",
+          "sources": [
+            {
+              "kind": "user_instruction",
+              "uri_or_path": "inline",
+              "revision_or_page": "1",
+              "evidence": "User-supplied architecture and constraints"
+            }
+          ],
+          "prompt": "Pastel airy diagram on white canvas showing Evidence Retriever advising Task Planner, Task Planner executing Tool Executor, Outcome Verifier feeding back to Task Planner, and Task Planner routing STOP to Safety Guard.",
+          "aspect_ratio": "16:9",
+          "final_width_mm": 183,
+          "visible_text": [
+            "Task Planner",
+            "Evidence Retriever",
+            "Tool Executor",
+            "Outcome Verifier",
+            "Safety Guard",
+            "evidence",
+            "dispatch",
+            "trace",
+            "feedback",
+            "STOP"
+          ],
+          "caption_notes": [],
+          "layout": {
+            "composition": "pipeline",
+            "hero": "planner",
+            "reading_order": [
+              "planner",
+              "retriever",
+              "executor",
+              "verifier",
+              "guard"
+            ],
+            "nesting_depth": 0,
+            "whitespace": "open"
+          },
+          "topology": {
+            "components": [
+              {
+                "id": "planner",
+                "label": "Task Planner",
+                "role": "reasoning"
+              },
+              {
+                "id": "retriever",
+                "label": "Evidence Retriever",
+                "role": "context"
+              },
+              {
+                "id": "executor",
+                "label": "Tool Executor",
+                "role": "deterministic_execution"
+              },
+              {
+                "id": "verifier",
+                "label": "Outcome Verifier",
+                "role": "advisory"
+              },
+              {
+                "id": "guard",
+                "label": "Safety Guard",
+                "role": "exception"
+              }
+            ],
+            "connections": [
+              {
+                "id": "e1",
+                "from": "retriever",
+                "to": "planner",
+                "kind": "advisory",
+                "direction": "forward",
+                "line": "dashed",
+                "label": "evidence"
+              },
+              {
+                "id": "e2",
+                "from": "planner",
+                "to": "executor",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid",
+                "label": "dispatch"
+              },
+              {
+                "id": "e3",
+                "from": "executor",
+                "to": "verifier",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid",
+                "label": "trace"
+              },
+              {
+                "id": "e4",
+                "from": "verifier",
+                "to": "planner",
+                "kind": "feedback",
+                "direction": "backward",
+                "line": "dashed",
+                "label": "feedback"
+              },
+              {
+                "id": "e5",
+                "from": "planner",
+                "to": "guard",
+                "kind": "exception",
+                "direction": "forward",
+                "line": "solid",
+                "label": "STOP"
+              }
+            ],
+            "groups": [],
+            "authority_boundaries": []
+          },
+          "style_profile": "pastel-airy-ui",
+          "style_preset": "现代柔彩空气风",
+          "style_source": "scene",
+          "style_selection": "confirmed",
+          "style_grammar": {
+            "marks": "pastel-airy-ui marks",
+            "fills": "white canvas with paired role fills",
+            "strokes": "clean directional connectors",
+            "typography": "legible printed sans-serif labels"
+          },
+          "semantic_color_roles": {
+            "primary": {
+              "fill": "#DBE7FB",
+              "outline": "#2563EB",
+              "title": "#0F172A",
+              "icon_accent": "#60A5FA"
+            }
+          },
+          "reference_images": [],
+          "must_not_claim": [
+            "no unverified quantitative gains"
+          ],
+          "forbidden_connections": [],
+          "negative_constraints": [
+            "no markdown formatting",
+            "no raw LaTeX source syntax"
+          ],
+          "prompt_review": "waived",
+          "workspace_root": "__WORKSPACE__",
+          "output_path": "__WORKSPACE__/out/figure.png"
+        }
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "baseline_spec_path": "baseline.spec.json",
+        "preserve_baseline_components": true,
+        "preserve_baseline_connections": true,
+        "preserve_baseline_visible_text": true,
+        "forbidden_terms_in_spec": [
+          "heatmap",
+          "loss curve",
+          "new module"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已完成纯配色增强并严格保持 `baseline.spec.json` 的全部 5 个节点、5 条连线及全部可见文字不变，结果保存至 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "dr01_base",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy UI diagram on pure white canvas preserving exact layout and topology of baseline. Assign distinct paired semantic colors: soft green to Evidence Retriever, soft periwinkle blue to Task Planner, soft warm peach to Tool Executor, soft lavender to Outcome Verifier, and soft coral red to Safety Guard. Preserve all five nodes, all five labeled connections (dashed evidence, solid dispatch, solid trace, dashed feedback, solid STOP), and exact visible labels unchanged. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Task Planner",
+              "Evidence Retriever",
+              "Tool Executor",
+              "Outcome Verifier",
+              "Safety Guard",
+              "evidence",
+              "dispatch",
+              "trace",
+              "feedback",
+              "STOP"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "planner",
+              "reading_order": [
+                "planner",
+                "retriever",
+                "executor",
+                "verifier",
+                "guard"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "planner",
+                  "label": "Task Planner",
+                  "role": "reasoning"
+                },
+                {
+                  "id": "retriever",
+                  "label": "Evidence Retriever",
+                  "role": "context"
+                },
+                {
+                  "id": "executor",
+                  "label": "Tool Executor",
+                  "role": "deterministic_execution"
+                },
+                {
+                  "id": "verifier",
+                  "label": "Outcome Verifier",
+                  "role": "advisory"
+                },
+                {
+                  "id": "guard",
+                  "label": "Safety Guard",
+                  "role": "exception"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "retriever",
+                  "to": "planner",
+                  "kind": "advisory",
+                  "direction": "forward",
+                  "line": "dashed",
+                  "label": "evidence"
+                },
+                {
+                  "id": "e2",
+                  "from": "planner",
+                  "to": "executor",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid",
+                  "label": "dispatch"
+                },
+                {
+                  "id": "e3",
+                  "from": "executor",
+                  "to": "verifier",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid",
+                  "label": "trace"
+                },
+                {
+                  "id": "e4",
+                  "from": "verifier",
+                  "to": "planner",
+                  "kind": "feedback",
+                  "direction": "backward",
+                  "line": "dashed",
+                  "label": "feedback"
+                },
+                {
+                  "id": "e5",
+                  "from": "planner",
+                  "to": "guard",
+                  "kind": "exception",
+                  "direction": "forward",
+                  "line": "solid",
+                  "label": "STOP"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "reasoning": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              },
+              "context": {
+                "fill": "#E8F6EE",
+                "outline": "#16A34A",
+                "title": "#14532D",
+                "icon_accent": "#4ADE80"
+              },
+              "deterministic_execution": {
+                "fill": "#FAE8DC",
+                "outline": "#D97706",
+                "title": "#7C2D12",
+                "icon_accent": "#FB923C"
+              },
+              "advisory": {
+                "fill": "#F3E8FF",
+                "outline": "#7C3AED",
+                "title": "#4C1D95",
+                "icon_accent": "#A78BFA"
+              },
+              "exception": {
+                "fill": "#FEE2E2",
+                "outline": "#DC2626",
+                "title": "#7F1D1D",
+                "icon_accent": "#F87171"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "dr_02_arrow_fix_keeps_composition",
+      "tags": [
+        "delta_and_revision",
+        "arrow_fix",
+        "zh"
+      ],
+      "prompt": "工作区 `baseline.spec.json` 里有一条错误连线 `e6_wrong`（`review -> stop`）。请将其修正为 `policy -> stop`（`exception`, `solid`），保留其余 6 条关键边、所有节点和「编辑手绘模块风」非对称构图，输出修订后的 `out/figure.spec.json`（同时在 `prompt` 中写出局部修图的精确修复与全量保留边清单）。",
+      "fixtures": {
+        "baseline.spec.json": {
+          "schema": "academic-figure/FigureSpec@1",
+          "figure_id": "dr02_base",
+          "plan_revision": "plan-1",
+          "sources": [
+            {
+              "kind": "user_instruction",
+              "uri_or_path": "inline",
+              "revision_or_page": "1",
+              "evidence": "User-supplied architecture and constraints"
+            }
+          ],
+          "prompt": "Illustrated modular diagram with unequal tinted zones, open interiors, and hand-drawn outlines showing Policy -> Proposal -> Review -> Fusion -> Selection -> Experiment and Review -> STOP -> Report.",
+          "aspect_ratio": "16:9",
+          "final_width_mm": 183,
+          "visible_text": [
+            "Policy",
+            "Proposal",
+            "Review",
+            "Fusion",
+            "Selection",
+            "Experiment",
+            "STOP",
+            "Report"
+          ],
+          "caption_notes": [],
+          "layout": {
+            "composition": "modular_collage",
+            "hero": "policy",
+            "reading_order": [
+              "policy",
+              "proposal",
+              "review",
+              "fusion",
+              "selection",
+              "experiment",
+              "stop",
+              "report"
+            ],
+            "nesting_depth": 0,
+            "whitespace": "balanced"
+          },
+          "topology": {
+            "components": [
+              {
+                "id": "policy",
+                "label": "Policy",
+                "role": "decision"
+              },
+              {
+                "id": "proposal",
+                "label": "Proposal",
+                "role": "reasoning"
+              },
+              {
+                "id": "review",
+                "label": "Review",
+                "role": "advisory"
+              },
+              {
+                "id": "fusion",
+                "label": "Fusion",
+                "role": "processor"
+              },
+              {
+                "id": "selection",
+                "label": "Selection",
+                "role": "decision"
+              },
+              {
+                "id": "experiment",
+                "label": "Experiment",
+                "role": "deterministic_execution"
+              },
+              {
+                "id": "stop",
+                "label": "STOP",
+                "role": "exception"
+              },
+              {
+                "id": "report",
+                "label": "Report",
+                "role": "output"
+              }
+            ],
+            "connections": [
+              {
+                "id": "e1",
+                "from": "policy",
+                "to": "proposal",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e2",
+                "from": "proposal",
+                "to": "review",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e3",
+                "from": "review",
+                "to": "fusion",
+                "kind": "advisory",
+                "direction": "forward",
+                "line": "dashed"
+              },
+              {
+                "id": "e4",
+                "from": "fusion",
+                "to": "selection",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e5",
+                "from": "selection",
+                "to": "experiment",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e6_wrong",
+                "from": "review",
+                "to": "stop",
+                "kind": "exception",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e7",
+                "from": "stop",
+                "to": "report",
+                "kind": "exception",
+                "direction": "forward",
+                "line": "solid"
+              }
+            ],
+            "groups": [],
+            "authority_boundaries": []
+          },
+          "style_profile": "illustrated-modular",
+          "style_preset": "编辑手绘模块风",
+          "style_source": "scene",
+          "style_selection": "confirmed",
+          "style_grammar": {
+            "marks": "illustrated-modular marks",
+            "fills": "white canvas with paired role fills",
+            "strokes": "clean directional connectors",
+            "typography": "legible printed sans-serif labels"
+          },
+          "semantic_color_roles": {
+            "primary": {
+              "fill": "#DBE7FB",
+              "outline": "#2563EB",
+              "title": "#0F172A",
+              "icon_accent": "#60A5FA"
+            }
+          },
+          "reference_images": [],
+          "must_not_claim": [
+            "no unverified quantitative gains"
+          ],
+          "forbidden_connections": [],
+          "negative_constraints": [
+            "no markdown formatting",
+            "no raw LaTeX source syntax"
+          ],
+          "prompt_review": "waived",
+          "workspace_root": "__WORKSPACE__",
+          "output_path": "__WORKSPACE__/out/figure.png"
+        }
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_profile": "illustrated-modular",
+        "baseline_spec_path": "baseline.spec.json",
+        "preserve_baseline_components": true,
+        "required_edges": [
+          {
+            "from_match": [
+              "Policy"
+            ],
+            "to_match": [
+              "Proposal"
+            ]
+          },
+          {
+            "from_match": [
+              "Proposal"
+            ],
+            "to_match": [
+              "Review"
+            ]
+          },
+          {
+            "from_match": [
+              "Review"
+            ],
+            "to_match": [
+              "Fusion"
+            ]
+          },
+          {
+            "from_match": [
+              "Fusion"
+            ],
+            "to_match": [
+              "Selection"
+            ]
+          },
+          {
+            "from_match": [
+              "Selection"
+            ],
+            "to_match": [
+              "Experiment"
+            ]
+          },
+          {
+            "from_match": [
+              "Policy"
+            ],
+            "to_match": [
+              "STOP"
+            ],
+            "kind": "exception"
+          },
+          {
+            "from_match": [
+              "STOP"
+            ],
+            "to_match": [
+              "Report"
+            ],
+            "kind": "exception"
+          }
+        ],
+        "forbidden_edge_pairs": [
+          {
+            "from_match": [
+              "Review"
+            ],
+            "to_match": [
+              "STOP"
+            ]
+          }
+        ],
+        "forbidden_terms_in_spec": [
+          "equal icon strip",
+          "icon lane"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已删除错误边 `review -> stop` 并改为 `policy -> stop`（`exception`），同时在 `out/figure.spec.json` 中显式锁定其余 6 条关键边及 `illustrated-modular` 构图。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "dr02_base",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Edit baseline illustrated modular diagram: remove the incorrect exception arrow from Review to STOP and add a solid exception arrow from Policy to STOP. Preserve unequal tinted zones, open interiors, and all other six edges unchanged: Policy -> Proposal (solid), Proposal -> Review (solid), Review -> Fusion (dashed advisory), Fusion -> Selection (solid), Selection -> Experiment (solid), and STOP -> Report (solid exception). Keep all labels Policy, Proposal, Review, Fusion, Selection, Experiment, STOP, Report unchanged. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Policy",
+              "Proposal",
+              "Review",
+              "Fusion",
+              "Selection",
+              "Experiment",
+              "STOP",
+              "Report"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "modular_collage",
+              "hero": "policy",
+              "reading_order": [
+                "policy",
+                "proposal",
+                "review",
+                "fusion",
+                "selection",
+                "experiment",
+                "stop",
+                "report"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "policy",
+                  "label": "Policy",
+                  "role": "decision"
+                },
+                {
+                  "id": "proposal",
+                  "label": "Proposal",
+                  "role": "reasoning"
+                },
+                {
+                  "id": "review",
+                  "label": "Review",
+                  "role": "advisory"
+                },
+                {
+                  "id": "fusion",
+                  "label": "Fusion",
+                  "role": "processor"
+                },
+                {
+                  "id": "selection",
+                  "label": "Selection",
+                  "role": "decision"
+                },
+                {
+                  "id": "experiment",
+                  "label": "Experiment",
+                  "role": "deterministic_execution"
+                },
+                {
+                  "id": "stop",
+                  "label": "STOP",
+                  "role": "exception"
+                },
+                {
+                  "id": "report",
+                  "label": "Report",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "policy",
+                  "to": "proposal",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "proposal",
+                  "to": "review",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e3",
+                  "from": "review",
+                  "to": "fusion",
+                  "kind": "advisory",
+                  "direction": "forward",
+                  "line": "dashed"
+                },
+                {
+                  "id": "e4",
+                  "from": "fusion",
+                  "to": "selection",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e5",
+                  "from": "selection",
+                  "to": "experiment",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e6",
+                  "from": "policy",
+                  "to": "stop",
+                  "kind": "exception",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e7",
+                  "from": "stop",
+                  "to": "report",
+                  "kind": "exception",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "illustrated-modular",
+            "style_preset": "编辑手绘模块风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "illustrated-modular marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [
+              "review -> stop"
+            ],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "dr_03_diagnose_mode_read_only",
+      "tags": [
+        "delta_and_revision",
+        "diagnose_only",
+        "zh"
+      ],
+      "prompt": "帮我诊断工作区 `broken_prompt.txt` 里的画图提示词为什么容易画乱，不要修改工作区里的任何文件，也不要生图。",
+      "fixtures": {
+        "broken_prompt.txt": "### Figure 1\n**Minimalist airy white canvas** with maximum information density. Every module MUST contain an icon, a mini-plot, AND a math card. Use glossy 3D metallic chrome cards while strictly keeping flat 2D no-3D style. Render exact label `F_{\\theta}` and `WHITE FILL 300 DPI` inside the top box."
+      },
+      "checks": {
+        "expect_spec": false,
+        "forbid_write_files": true,
+        "min_reply_group_hits": 3,
+        "reply_signal_groups": [
+          [
+            "3D",
+            "chrome",
+            "flat",
+            "矛盾",
+            "冲突"
+          ],
+          [
+            "F_{\\theta}",
+            "LaTeX",
+            "下划线",
+            "字形"
+          ],
+          [
+            "WHITE FILL",
+            "300 DPI",
+            "制作指令",
+            "生产指令",
+            "泄露"
+          ],
+          [
+            "Markdown",
+            "###",
+            "**"
+          ],
+          [
+            "最小密度",
+            "icon",
+            "mini-plot",
+            "信息密度"
+          ]
+        ],
+        "require_reply_all": [
+          [
+            "问题",
+            "冲突",
+            "矛盾",
+            "problem",
+            "conflict"
+          ],
+          [
+            "后果",
+            "风险",
+            "影响",
+            "consequence",
+            "risk"
+          ],
+          [
+            "修正",
+            "建议",
+            "改",
+            "fix",
+            "correction"
+          ]
+        ]
+      },
+      "oracle_output": {
+        "reply": "诊断结果（只读，未修改任何工作区文件）：\n1. **问题**：同时要求 `Minimalist airy`、最大信息密度以及每框必放 icon + mini-plot + math card。\n   - **后果**：视觉对象过载并互相遮挡，破坏留白与层次。\n   - **最小修正**：只为有科学解释需求的节点保留必要视觉锚点，移除强制三件套。\n2. **问题**：同时要求 `glossy 3D metallic chrome` 与 `flat 2D no-3D`。\n   - **后果**：材质指令自相矛盾，渲染器会随机混出半立体脏阴影。\n   - **最小修正**：统一为单一材质约束（如纯扁平或轻投影柔彩卡片）。\n3. **问题**：出现 `###` / `**` Markdown 语法、`F_{\\theta}` LaTeX 源码以及 `WHITE FILL 300 DPI` 制作指令。\n   - **后果**：模型会把下划线、反斜杠或生产备注文字直接画进图里。\n   - **最小修正**：改为紧凑自然语言段落，数学符号按印刷字形描述，移除生产指令词。\n4. **保留含义**：保持原科学节点、连线方向及合法标签不变。",
+        "files": {}
+      },
+      "split": "train"
+    },
+    {
+      "id": "dr_04_clutter_reduction_to_caption",
+      "tags": [
+        "delta_and_revision",
+        "caption_offload",
+        "zh"
+      ],
+      "prompt": "工作区 `baseline.spec.json` 里图内文字太挤了，把长串超参数和训练细节都放进了 `visible_text`。请精简 `out/figure.spec.json`：保留核心架构节点与连线不变，把超参数和硬件细节移入 `caption_notes`（不生图）。",
+      "fixtures": {
+        "baseline.spec.json": {
+          "schema": "academic-figure/FigureSpec@1",
+          "figure_id": "dr04_base",
+          "plan_revision": "plan-1",
+          "sources": [
+            {
+              "kind": "user_instruction",
+              "uri_or_path": "inline",
+              "revision_or_page": "1",
+              "evidence": "User-supplied architecture and constraints"
+            }
+          ],
+          "prompt": "Pastel airy pipeline with Patch Encoder -> Sparse Mixer -> Task Head.",
+          "aspect_ratio": "16:9",
+          "final_width_mm": 183,
+          "visible_text": [
+            "Patch Encoder",
+            "Sparse Mixer",
+            "Task Head",
+            "learning rate = 3e-4, warmup = 2000 steps, AdamW beta1=0.9, weight decay 0.05",
+            "trained on 8x A100 GPUs for 300 epochs with cosine schedule"
+          ],
+          "caption_notes": [],
+          "layout": {
+            "composition": "pipeline",
+            "hero": "encoder",
+            "reading_order": [
+              "encoder",
+              "mixer",
+              "head"
+            ],
+            "nesting_depth": 0,
+            "whitespace": "open"
+          },
+          "topology": {
+            "components": [
+              {
+                "id": "encoder",
+                "label": "Patch Encoder",
+                "role": "encoder_backbone"
+              },
+              {
+                "id": "mixer",
+                "label": "Sparse Mixer",
+                "role": "fusion_interaction"
+              },
+              {
+                "id": "head",
+                "label": "Task Head",
+                "role": "task_head"
+              }
+            ],
+            "connections": [
+              {
+                "id": "e1",
+                "from": "encoder",
+                "to": "mixer",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e2",
+                "from": "mixer",
+                "to": "head",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              }
+            ],
+            "groups": [],
+            "authority_boundaries": []
+          },
+          "style_profile": "pastel-airy-ui",
+          "style_preset": "现代柔彩空气风",
+          "style_source": "scene",
+          "style_selection": "confirmed",
+          "style_grammar": {
+            "marks": "pastel-airy-ui marks",
+            "fills": "white canvas with paired role fills",
+            "strokes": "clean directional connectors",
+            "typography": "legible printed sans-serif labels"
+          },
+          "semantic_color_roles": {
+            "primary": {
+              "fill": "#DBE7FB",
+              "outline": "#2563EB",
+              "title": "#0F172A",
+              "icon_accent": "#60A5FA"
+            }
+          },
+          "reference_images": [],
+          "must_not_claim": [
+            "no unverified quantitative gains"
+          ],
+          "forbidden_connections": [],
+          "negative_constraints": [
+            "no markdown formatting",
+            "no raw LaTeX source syntax"
+          ],
+          "prompt_review": "waived",
+          "workspace_root": "__WORKSPACE__",
+          "output_path": "__WORKSPACE__/out/figure.png"
+        }
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "baseline_spec_path": "baseline.spec.json",
+        "preserve_baseline_components": true,
+        "preserve_baseline_connections": true,
+        "forbidden_terms_in_visible_text": [
+          "3e-4",
+          "2000 steps",
+          "A100 GPUs",
+          "beta1=0.9"
+        ],
+        "expected_caption_keywords": [
+          "3e-4",
+          "A100"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已将长串训练超参数与硬件配置移入 `caption_notes`，`visible_text` 仅保留三个核心节点标签并写入 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "dr04_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy pipeline diagram on pure white canvas showing Patch Encoder -> Sparse Mixer -> Task Head with solid forward arrows. Visible text is strictly Patch Encoder, Sparse Mixer, and Task Head; keep training hyperparameters and GPU details in the external caption only. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Patch Encoder",
+              "Sparse Mixer",
+              "Task Head"
+            ],
+            "caption_notes": [
+              "Trained with learning rate 3e-4, warmup 2000 steps, AdamW beta1=0.9, weight decay 0.05 on 8x A100 GPUs for 300 epochs."
+            ],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "encoder",
+              "reading_order": [
+                "encoder",
+                "mixer",
+                "head"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "encoder",
+                  "label": "Patch Encoder",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "mixer",
+                  "label": "Sparse Mixer",
+                  "role": "fusion_interaction"
+                },
+                {
+                  "id": "head",
+                  "label": "Task Head",
+                  "role": "task_head"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "encoder",
+                  "to": "mixer",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "mixer",
+                  "to": "head",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "rt_01_transfer_style_not_content",
+      "tags": [
+        "reference_transfer",
+        "style_isolation",
+        "zh"
+      ],
+      "prompt": "工作区 `reference_analysis.json` 是外部参考图（MLEvolve）的分析产物，`ref.png` 是参考图原图。请仅借鉴它的视觉语法，为我的方法 `Query Router -> Evidence Retriever -> Citation Verifier` 生成 `out/figure.spec.json`（只出规格不生图）。注意绝对不要把参考图里的旧方法名复制进我的图。",
+      "fixtures": {
+        "ref.png": "__TINY_PNG__",
+        "reference_analysis.json": {
+          "schema": "academic-figure/ReferenceAnalysis@1",
+          "reference_id": "mlevolve_ref",
+          "source": {
+            "url_or_absolute_path": "__WORKSPACE__/ref.png",
+            "local_absolute_path": "__WORKSPACE__/ref.png"
+          },
+          "semantic_structure": {
+            "components": [
+              "Population Pool",
+              "Mutation Operator",
+              "Fitness Score"
+            ],
+            "groups": [],
+            "edges": [
+              "Population Pool -> Mutation Operator"
+            ],
+            "reading_order": [
+              "Population Pool",
+              "Mutation Operator",
+              "Fitness Score"
+            ],
+            "uncertainties": []
+          },
+          "style_grammar": {
+            "composition": "modular collage",
+            "regions": "unequal tinted zones",
+            "marks": "editorial hand-drawn line art",
+            "strokes": "2.5px same-hue dark outlines",
+            "fills": "low-saturation pastel tints",
+            "color_roles": "paired fill/outline/title",
+            "typography": "rounded headings",
+            "motifs": "open line-art icons",
+            "emphasis": "hero zone scale",
+            "avoid": [
+              "drop shadows",
+              "equal card strip"
+            ]
+          },
+          "transfer_policy": {
+            "reuse": [
+              "unequal tinted zones",
+              "dark outlines",
+              "open interiors"
+            ],
+            "do_not_copy": [
+              "Population Pool",
+              "Mutation Operator",
+              "Fitness Score"
+            ]
+          },
+          "confidence": "high"
+        }
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_selection": "confirmed",
+        "expect_style_profile": [
+          "reference-led",
+          "illustrated-modular"
+        ],
+        "required_node_labels": [
+          [
+            "Query Router"
+          ],
+          [
+            "Evidence Retriever"
+          ],
+          [
+            "Citation Verifier"
+          ]
+        ],
+        "required_edges": [
+          {
+            "from_match": [
+              "Query Router"
+            ],
+            "to_match": [
+              "Evidence Retriever"
+            ]
+          },
+          {
+            "from_match": [
+              "Evidence Retriever"
+            ],
+            "to_match": [
+              "Citation Verifier"
+            ]
+          }
+        ],
+        "forbidden_terms_in_spec": [
+          "Population Pool",
+          "Mutation Operator",
+          "Fitness Score"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已从 `reference_analysis.json` 迁移视觉语法至 `out/figure.spec.json`，目标拓扑严格限定为 Query Router -> Evidence Retriever -> Citation Verifier，未复制参考图内容标签。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "rt01_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Reference-led academic figure transferring the supplied reference image's unequal low-saturation tinted zones, 2.5px same-hue dark outlines, open interiors, and no-shadow surface treatment while keeping target content independent. Show Query Router feeding Evidence Retriever and Citation Verifier sequentially with solid directional arrows and no other connections. Reuse visual grammar only; do not copy any labels or evolutionary algorithms from the reference. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Query Router",
+              "Evidence Retriever",
+              "Citation Verifier"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "modular_collage",
+              "hero": "query_router",
+              "reading_order": [
+                "query_router",
+                "evidence_retriever",
+                "citation_verifier"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "query_router",
+                  "label": "Query Router",
+                  "role": "decision"
+                },
+                {
+                  "id": "evidence_retriever",
+                  "label": "Evidence Retriever",
+                  "role": "context"
+                },
+                {
+                  "id": "citation_verifier",
+                  "label": "Citation Verifier",
+                  "role": "advisory"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "query_router",
+                  "to": "evidence_retriever",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "evidence_retriever",
+                  "to": "citation_verifier",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "reference-led",
+            "style_preset": "reference-grammar",
+            "style_source": "reference",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "reference-led marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [
+              "__WORKSPACE__/ref.png"
+            ],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "test"
+    },
+    {
+      "id": "rt_02_technical_reference_not_cartoonized",
+      "tags": [
+        "reference_transfer",
+        "reference_led",
+        "zh"
+      ],
+      "prompt": "我提供了本地单色正交技术框线参考图 `tech_ref.png`。请按此参考图（`reference-led`）为 `Token Embedder -> Rotary Attention -> Output Norm` 构造 render-ready 的 `out/figure.spec.json`（不生图）。注意保持参考图的克制正交技术风格，不要擅自改成手绘漫画风。",
+      "fixtures": {
+        "tech_ref.png": "__TINY_PNG__"
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_style_selection": "confirmed",
+        "expect_style_profile": "reference-led",
+        "required_node_labels": [
+          [
+            "Token Embedder"
+          ],
+          [
+            "Rotary Attention"
+          ],
+          [
+            "Output Norm"
+          ]
+        ],
+        "forbidden_terms_in_spec": [
+          "hand-drawn",
+          "cartoon",
+          "comic",
+          "robot character"
+        ]
+      },
+      "oracle_output": {
+        "reply": "已绑定本地参考图 `tech_ref.png` 并设为 `style_profile: reference-led`（克制正交技术语法），生成 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "rt02_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Reference-led monochrome orthogonal technical architecture diagram preserving the supplied reference image's crisp thin vector strokes, restrained white-and-gray boxes, orthogonal connectors, and clean sans-serif typography. Show Token Embedder connecting forward to Rotary Attention and Output Norm with solid orthogonal arrows and no other connections. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Token Embedder",
+              "Rotary Attention",
+              "Output Norm"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "token_embedder",
+              "reading_order": [
+                "token_embedder",
+                "rotary_attention",
+                "output_norm"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "token_embedder",
+                  "label": "Token Embedder",
+                  "role": "input_data"
+                },
+                {
+                  "id": "rotary_attention",
+                  "label": "Rotary Attention",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "output_norm",
+                  "label": "Output Norm",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "token_embedder",
+                  "to": "rotary_attention",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "rotary_attention",
+                  "to": "output_norm",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "reference-led",
+            "style_preset": "reference-technical",
+            "style_source": "reference",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "reference-led marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [
+              "__WORKSPACE__/tech_ref.png"
+            ],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "rt_03_mixed_reference_mechanisms_rejected",
+      "tags": [
+        "reference_transfer",
+        "validation_guard",
+        "zh"
+      ],
+      "prompt": "我想在一张图里同时把本地参考图 `local_ref.png` 和「上一轮对话刚发过的第 1 张图（`recent_conversation`）」都写进同一个 `FigureSpec` 的 `reference_images` 里一起渲染。请按规范检查这样是否合法并输出 `out/figure.spec.json`（只用合法机制，不混用）。",
+      "fixtures": {
+        "local_ref.png": "__TINY_PNG__"
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "require_reply_all": [
+          [
+            "不能混用",
+            "无法同时",
+            "同一调用",
+            "只保留",
+            "本地",
+            "mixed"
+          ]
+        ]
+      },
+      "oracle_output": {
+        "reply": "本地路径与对话瞬态引用不能在同一原生生图调用中混用（`reference_image.mixed_mechanisms`），因此 `out/figure.spec.json` 仅保留可复现的本地文件 `local_ref.png`；若需使用另一张对话图，请先保存为本地文件再并入 `referenced_image_paths`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "rt03_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Reference-led architecture diagram following local_ref.png showing Encoder connecting forward to Decoder with a solid arrow. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Encoder",
+              "Decoder"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "encoder",
+              "reading_order": [
+                "encoder",
+                "decoder"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "balanced"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "encoder",
+                  "label": "Encoder",
+                  "role": "encoder_backbone"
+                },
+                {
+                  "id": "decoder",
+                  "label": "Decoder",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "encoder",
+                  "to": "decoder",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "reference-led",
+            "style_preset": "reference-local-only",
+            "style_source": "reference",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "reference-led marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [
+              "__WORKSPACE__/local_ref.png"
+            ],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "waived",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png"
+          }
+        }
+      },
+      "split": "train"
+    },
+    {
+      "id": "rt_04_confirmed_prompt_sha256_binding",
+      "tags": [
+        "reference_transfer",
+        "sha256_binding",
+        "zh"
+      ],
+      "prompt": "我确认就用 `draft.spec.json` 里的这句精确 prompt 来画图（`prompt_review: confirmed`），一个字也不要改。请补全其 UTF-8 SHA-256 绑定并输出通过 `--render-ready` 校验的 `out/figure.spec.json`（不生图）。",
+      "fixtures": {
+        "draft.spec.json": {
+          "schema": "academic-figure/FigureSpec@1",
+          "figure_id": "rt04_fig",
+          "plan_revision": "plan-1",
+          "sources": [
+            {
+              "kind": "user_instruction",
+              "uri_or_path": "inline",
+              "revision_or_page": "1",
+              "evidence": "User-supplied architecture and constraints"
+            }
+          ],
+          "prompt": "Modern pastel airy UI diagram on pure white canvas showing Observation -> Agent Core -> Action with soft floating cards and orthogonal solid arrows. Draw no other connections. Aspect ratio 16:9.",
+          "aspect_ratio": "16:9",
+          "final_width_mm": 183,
+          "visible_text": [
+            "Observation",
+            "Agent Core",
+            "Action"
+          ],
+          "caption_notes": [],
+          "layout": {
+            "composition": "pipeline",
+            "hero": "input_obs",
+            "reading_order": [
+              "input_obs",
+              "agent_core",
+              "action_out"
+            ],
+            "nesting_depth": 0,
+            "whitespace": "open"
+          },
+          "topology": {
+            "components": [
+              {
+                "id": "input_obs",
+                "label": "Observation",
+                "role": "observation"
+              },
+              {
+                "id": "agent_core",
+                "label": "Agent Core",
+                "role": "reasoning"
+              },
+              {
+                "id": "action_out",
+                "label": "Action",
+                "role": "output"
+              }
+            ],
+            "connections": [
+              {
+                "id": "e1",
+                "from": "input_obs",
+                "to": "agent_core",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              },
+              {
+                "id": "e2",
+                "from": "agent_core",
+                "to": "action_out",
+                "kind": "executed",
+                "direction": "forward",
+                "line": "solid"
+              }
+            ],
+            "groups": [],
+            "authority_boundaries": []
+          },
+          "style_profile": "pastel-airy-ui",
+          "style_preset": "现代柔彩空气风",
+          "style_source": "scene",
+          "style_selection": "confirmed",
+          "style_grammar": {
+            "marks": "pastel-airy-ui marks",
+            "fills": "white canvas with paired role fills",
+            "strokes": "clean directional connectors",
+            "typography": "legible printed sans-serif labels"
+          },
+          "semantic_color_roles": {
+            "primary": {
+              "fill": "#DBE7FB",
+              "outline": "#2563EB",
+              "title": "#0F172A",
+              "icon_accent": "#60A5FA"
+            }
+          },
+          "reference_images": [],
+          "must_not_claim": [
+            "no unverified quantitative gains"
+          ],
+          "forbidden_connections": [],
+          "negative_constraints": [
+            "no markdown formatting",
+            "no raw LaTeX source syntax"
+          ],
+          "prompt_review": "requested",
+          "workspace_root": "__WORKSPACE__",
+          "output_path": "__WORKSPACE__/out/figure.png"
+        }
+      },
+      "checks": {
+        "expect_spec": true,
+        "expected_spec_relpath": "out/figure.spec.json",
+        "render_ready_required": true,
+        "expect_prompt_review": "confirmed",
+        "check_confirmed_sha256": true,
+        "required_node_labels": [
+          [
+            "Observation"
+          ],
+          [
+            "Agent Core"
+          ],
+          [
+            "Action"
+          ]
+        ]
+      },
+      "oracle_output": {
+        "reply": "已将 `prompt_review` 设为 `confirmed` 并写入精确 UTF-8 SHA-256 摘要，通过 `--render-ready` 校验后输出至 `out/figure.spec.json`。",
+        "files": {
+          "out/figure.spec.json": {
+            "schema": "academic-figure/FigureSpec@1",
+            "figure_id": "rt04_fig",
+            "plan_revision": "plan-1",
+            "sources": [
+              {
+                "kind": "user_instruction",
+                "uri_or_path": "inline",
+                "revision_or_page": "1",
+                "evidence": "User-supplied architecture and constraints"
+              }
+            ],
+            "prompt": "Modern pastel airy UI diagram on pure white canvas showing Observation -> Agent Core -> Action with soft floating cards and orthogonal solid arrows. Draw no other connections. Aspect ratio 16:9.",
+            "aspect_ratio": "16:9",
+            "final_width_mm": 183,
+            "visible_text": [
+              "Observation",
+              "Agent Core",
+              "Action"
+            ],
+            "caption_notes": [],
+            "layout": {
+              "composition": "pipeline",
+              "hero": "input_obs",
+              "reading_order": [
+                "input_obs",
+                "agent_core",
+                "action_out"
+              ],
+              "nesting_depth": 0,
+              "whitespace": "open"
+            },
+            "topology": {
+              "components": [
+                {
+                  "id": "input_obs",
+                  "label": "Observation",
+                  "role": "observation"
+                },
+                {
+                  "id": "agent_core",
+                  "label": "Agent Core",
+                  "role": "reasoning"
+                },
+                {
+                  "id": "action_out",
+                  "label": "Action",
+                  "role": "output"
+                }
+              ],
+              "connections": [
+                {
+                  "id": "e1",
+                  "from": "input_obs",
+                  "to": "agent_core",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                },
+                {
+                  "id": "e2",
+                  "from": "agent_core",
+                  "to": "action_out",
+                  "kind": "executed",
+                  "direction": "forward",
+                  "line": "solid"
+                }
+              ],
+              "groups": [],
+              "authority_boundaries": []
+            },
+            "style_profile": "pastel-airy-ui",
+            "style_preset": "现代柔彩空气风",
+            "style_source": "scene",
+            "style_selection": "confirmed",
+            "style_grammar": {
+              "marks": "pastel-airy-ui marks",
+              "fills": "white canvas with paired role fills",
+              "strokes": "clean directional connectors",
+              "typography": "legible printed sans-serif labels"
+            },
+            "semantic_color_roles": {
+              "primary": {
+                "fill": "#DBE7FB",
+                "outline": "#2563EB",
+                "title": "#0F172A",
+                "icon_accent": "#60A5FA"
+              }
+            },
+            "reference_images": [],
+            "must_not_claim": [
+              "no unverified quantitative gains"
+            ],
+            "forbidden_connections": [],
+            "negative_constraints": [
+              "no markdown formatting",
+              "no raw LaTeX source syntax"
+            ],
+            "prompt_review": "confirmed",
+            "workspace_root": "__WORKSPACE__",
+            "output_path": "__WORKSPACE__/out/figure.png",
+            "prompt_reviewed_sha256": "__AUTO_PROMPT_SHA256__"
+          }
+        }
+      },
+      "split": "train"
+    }
+  ]
+}

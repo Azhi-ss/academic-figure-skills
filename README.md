@@ -1,6 +1,6 @@
 # Academic Figure Skills
 
-![Version](https://img.shields.io/badge/version-4.5.0-blue)
+![Version](https://img.shields.io/badge/version-4.6.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
@@ -43,13 +43,15 @@ npx skills add Azhi-ss/academic-figure-skills -l
 
 设计顺序是：读者要看懂什么 → 有证据的结构 → 选定风格或参考图 → 再定布局、锚点和文字 → 把每条边写死 → 出图 → 对照原图检查。风格在布局定稿前就定下，不是写完提示词后补一句形容词。已经选过的风格直接沿用，改图时不再弹菜单。箭头画错时只改端点，不把已定的主区和机制行收成一排等大图标。手绘角色、公式卡和微型图都可以用，但不是每个格子都必须有。多 agent 讨论必须来自材料里的真实交互。
 
-具体见 [提示词设计逻辑](fig-draw/references/prompt-design-logic.md)、[可填充模板](fig-draw/references/prompt-templates.md) 和 [案例与迁移测试](fig-draw/references/prompt-design-cases.md)。本次提炼参考 Nuwa 的主题框架方法；成品技能没有 Nuwa 运行时依赖。
+具体见 [提示词设计逻辑](fig-draw/references/prompt-design-logic.md)、[规范编译器与可填充样板](fig-draw/references/json-to-prompt.md)、[矢量后端](fig-draw/references/vector-backends.md) 和 [案例与迁移测试](fig-draw/references/prompt-design-cases.md)。本次提炼参考 Nuwa 的主题框架方法；成品技能没有 Nuwa 运行时依赖。
 
 ### 审核记录与图片正确性分开
 
-新 RenderAudit v2 将记录绑定到实际 image/spec SHA-256，并逐节点、逐边记录 `pass / fail / unverified`。局部修箭头或只调颜色后也重新检查全图；不把旧图的 PASS 移植到新图。
+新 RenderAudit v2 将记录绑定到实际 image/spec SHA-256，并逐节点、逐边记录 `pass / fail / unverified`。可使用 `init_render_audit.py --clean-metadata` 一键去元数据并生成全量节点/边账本骨架，再目检填表并用校验器验证：
 
 ```bash
+python3 fig-draw/scripts/init_render_audit.py \
+  --spec figure.spec.json --image figure.png --out figure.audit.json --clean-metadata
 python3 fig-draw/scripts/validate_render_audit.py \
   --spec figure.spec.json --image figure.png figure.audit.json
 ```
@@ -121,7 +123,7 @@ python3 fig-draw/scripts/validate_render_audit.py \
 | **fig-analyze** | 分析仓库、论文草稿与参考图，产出 SemanticArchitecture@1、FigurePlan@1、ReferenceAnalysis@1；不写 prompt、不生图 | 分析代码仓库、分析草稿配图、提取论文架构图 |
 | **fig-pptx** | 接受示意图后，用背景、一张完整框架和真文本框做成可编辑 PPT；不切图再拼接；不改源 PNG | 把 AI 图做成可编辑 PPTX、fig-pptx |
 
-`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里。流程、提示词和 `layout.json` 在 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。脚本按这个顺序用：`probe_palette.py` 定抠图底色，`pick_font.py` 按字的样子选字体（含中文时加 `--cjk`），`chroma_key.py` 去掉整张框架的底，`layout_guard.py` 校验坐标，`compose_pptx.py` 合成 pptx。依赖是 `python-pptx`、`pillow`、`numpy`。
+`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里，运行输出统一写在工作区 `.fig-pptx/<run-id>/`。流程、提示词和 `layout.json` 在 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。脚本顺序：`probe_palette.py` 判定是否走纯色底单图快速通道或取 `recommended_key`，`pick_font.py` 跨平台选字体（含中文加 `--cjk`），`chroma_key.py`（仅非纯色底通道），`detect_text_boxes.py` 差分提取精确 `source_bbox`，`layout_guard.py` 校验坐标，`compose_pptx.py` 合成 pptx。依赖是 `python-pptx`、`pillow`、`numpy`。
 
 ## 完整工作流
 
@@ -293,7 +295,8 @@ AI:  [view_image(original) → RenderAudit v2 → 当前最佳图作第一引用
 |-----|------|
 | **[fig-draw/references/palettes.md](fig-draw/references/palettes.md)** | 12 套经典 preset、I1 paired semantic tokens 与四种路由模式 |
 | **[docs/styles.md](docs/styles.md)** | 风格总览；定义文件在 `fig-draw/references/styles/` |
-| **[fig-draw/references/codex-image-workflow.md](fig-draw/references/codex-image-workflow.md)** | Codex 原生生成、参考图编辑与安全调用 |
+| **[fig-draw/references/vector-backends.md](fig-draw/references/vector-backends.md)** | 确定性矢量后端（HTML/CSS+SVG 与 Typst）执行规范 |
+| **[fig-draw/references/codex-image-workflow.md](fig-draw/references/codex-image-workflow.md)** | 会话原生图像工具参数、参考图编辑与安全调用 |
 | **[fig-draw/references/render-audit.md](fig-draw/references/render-audit.md)** | RenderAudit v2：图片/spec 绑定、逐边检查与定向修订 |
 | **[fig-analyze/references/missing-info-policy.md](fig-analyze/references/missing-info-policy.md)** | 缺信息时的统一策略 |
 | **[CHANGELOG.md](CHANGELOG.md)** | 版本历史 |
@@ -301,7 +304,7 @@ AI:  [view_image(original) → RenderAudit v2 → 当前最佳图作第一引用
 | **[docs/academic-references.md](docs/academic-references.md)** | 学术引用 |
 | **[fig-pptx/SKILL.md](fig-pptx/SKILL.md)** | 可编辑 PPT 的入口 |
 | **[fig-pptx/references/layers.md](fig-pptx/references/layers.md)** | 背景、整张框架、真文本框；出图提示词、字体和 layout 字段 |
-| **[fig-pptx/scripts/](fig-pptx/scripts/)** | 探色、选字体、抠图、坐标校验、合成 |
+| **[fig-pptx/scripts/](fig-pptx/scripts/)** | 探色、跨平台选字体、自动框定位、抠图、坐标校验、合成 |
 | **[docs/best-practices.md](docs/best-practices.md)** | 参考驱动、可读性与生成后审计实践 |
 | **[examples/](examples/)** | 端到端 handoff 示例 |
 
@@ -321,6 +324,9 @@ A: 可以跳过 prompt 展示。明确说“直接生成 / 不展示 prompt / �
 
 ### Q: 必须按顺序跑完整流水线吗？
 A: 不需要。不必跑完整流水线，可只做分析（`fig-analyze`）或只做设计、prompt 和生图（`fig-draw`）。
+
+### Q: 4.6.0 有什么变化？
+A: 精简并统一了 `fig-draw/SKILL.md` 与提示词参考文档（合并重叠指导、移除重复否定禁令，并修复内置 `.spec.json` 中的 LaTeX 源码残留）；新增 `init_render_audit.py` 一键完成图片去元数据、SHA-256 绑定与 `RenderAudit@2` 账本初始化；修复了 macOS `/var`/`/tmp` 软链误报和 `fig-pptx` 跨平台字体选择；为 `fig-pptx` 新增纯色底免抠图单图通道与差分自动文本框定位 `detect_text_boxes.py`；并补齐了 `fig-draw/references/vector-backends.md` 矢量渲染分支与 `evals/` 评测套件。
 
 ### Q: 4.5.0 有什么变化？
 A: 六个风格都还在。用户说「用默认 / 代选」，或图是业务方案机制图时，推荐现代柔彩空气风；现代前沿技术框线风只用于精确张量或网络拓扑的顶会正文图，不用来把柔彩图收成细黑线框。可见文字按印刷体外观来写。`fig-pptx` 不再把图切成图标格子再拼回去：接受后的可编辑 PPT 是一张完整框架加真文本框。含中文时 `--cjk` 会选到带 CJK 的字体；下标和上标用 DrawingML baseline 写出。
@@ -350,7 +356,7 @@ A: 4.0.0 是结构合并、行为不变：原先 5 个 skill 并入现在的 `fi
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.5.0}
+  version = {4.6.0}
 }
 ```
 

@@ -5,7 +5,7 @@ Compile settled design decisions into rendering instructions without changing sc
 ## Invariants
 
 1. Preserve every declared component and every edge's endpoints, direction, kind, line semantics and label.
-2. Add no unsourced dimensions, formulas, claims, legends, icons or capabilities. A reference supplies style, not evidence for the target method.
+2. Add no unsourced dimensions, formulas, claims, legends, icons or capabilities. A reference supplies style, not evidence for the target method. Omit generic engineering boilerplate (such as `DataLoader`, `Trainer`, `Logger`, `ConfigParser`, `Checkpoint`) completely from components, `visible_text`, `caption_notes`, and `prompt` prose unless systems infrastructure is the paper's contribution.
 3. Only approved `visible_text` and explicitly reconciled component/edge labels are visible. If local label fields and the global inventory disagree, repair the design before compiling.
 4. Evidence pointers, caption notes, JSON keys and production metadata are not visible. Hex colors are style instructions, not labels.
 5. Reference images remain structured image inputs when supported; prose does not replace reference conditioning.
@@ -57,22 +57,65 @@ Provide a closed list of exact visible strings, grouped by region, written as th
 
 Describe marks, stroke character, fills, typography, spacing, illustration level and shadow policy, then map actual roles to paired soft fill / dark outline-title / optional accent tokens. Add non-color encodings for scientifically important distinctions.
 
+Representative profile patterns:
+
+- `pastel-airy-ui`: white canvas, floating pastel/white cards with faint neutral borders or subtle elevation, dashed scope boundaries, color carried by pills/tokens/curves.
+- `classic-technical`: restrained strokes (`1.5px`-equivalent), mostly white modules with subtle group tints, neutral sans-serif labels, exact orthogonal wiring.
+- `illustrated-modular`: low-saturation tinted regions, `2–3px` same-hue dark outlines, open labeled interiors, rounded hand-lettered headings, no shadows.
+
 Style exclusions must agree with the selected grammar. A declared scientific 3D surface is not “3D chrome”; do not request it and simultaneously forbid all 3D. White is the common default, not an override of a user-approved domain-specific background.
 
 ### 6. Defect constraints and geometry
 
-End with specific failure prevention: no extra edges, role confusion, duplicate labels, unreadable text, overlap or clipping; add only applicable style exclusions. State aspect ratio and final-scale legibility intent. Physical width and exact point sizes are export/audit metadata, not a guarantee from a raster model.
+End with specific failure prevention: no extra edges, role confusion, duplicate labels, unreadable text, overlap or clipping; add only applicable style exclusions. State aspect ratio and final-scale legibility intent. Physical width and exact point sizes are export/audit metadata, not a guarantee from a raster model. Keep unwanted style or domain nouns (such as `cartoon`, `comic`, `hand-drawn`, or `robot` on technical or non-AI figures, plus omitted boilerplate class names) in structured `negative_constraints` / `must_not_claim` rather than naming them inside `prompt` prose—image text encoders attend to named nouns even when negated; state the desired visual geometry positively in `prompt`.
+
+## Fillable compact-prose scaffolds
+
+Use these as fillable patterns after finishing `prompt-design-logic.md`, removing unused clauses and placeholders before rendering.
+
+### Construct brief
+
+```text
+Create a [figure type] explaining [one scientific question and supported answer]. Avoid implying [important forbidden claim].
+
+The reading order is [order]. Put [main mechanism] in [position], with [supporting context] in [relative positions]. Separate [actual responsibility domains] and reserve [connector channel]. Show [required components and their declared visual anchors]; use plain labelled nodes where illustration adds no meaning.
+
+Draw exactly these connections: [source, target, direction, semantic kind, line style, exact edge label for each edge]. Omit [high-risk forbidden shortcuts] and any other inter-module connection.
+
+Visible text is limited to [exact approved inventory grouped by region, written by printed glyph appearance]. Keep [parameters, evidence and long explanation] in the external caption, not on the canvas.
+
+Use [observable marks, fills, stroke, typography and illustration grammar]. Map [actual semantic role] to [soft fill, dark outline/title, accent]; distinguish [critical classes] with [line/shape/label cue] as well as color. [Applicable exclusions and legibility constraints]. Aspect ratio [ratio].
+```
+
+### Illustrated agent / multi-agent clause
+
+Use only when agent roles and real interactions are evidenced:
+
+```text
+Represent [actual proposing role] as a small hand-drawn character beside [its decision output], with the short illustrative question [approved text]. Show [supported reviewer roles] producing [bounded assessments]. Use [independent advisory arrows, or evidenced message-exchange edges] into [declared consumer]. Keep [actual executor] visually separate.
+```
+
+### Edit image (local repair with global preservation)
+
+```text
+Edit the supplied baseline image [revision]. The observed defect is [specific visible defect]. Remove [incorrect item] and replace it with [exact corrected item and route]. If repairing text, state the printed glyph appearance (for example: italic F with subscript θ below the baseline) and keep every other required string unchanged. Preserve these critical connections: [full endpoint, kind, direction and line list], these labels [full visible-text inventory], and these authority boundaries [list]. Keep [unaffected composition and style] unchanged. Save a new revision.
+```
 
 ## Revisions
 
-Update the design first. For prompt revision, output a coherent complete new prompt plus a short change/preservation summary; do not accumulate contradictory append-only patches.
+Update the design first. For prompt revision, state `Changed: [allowed deltas]. Preserved: [critical nodes, edges, text and boundaries]. Unverified: [remaining evidence gaps].`, then output a coherent complete new prompt; do not accumulate contradictory append-only patches. For color-only edits, keep component, connection, and label inventories identical to the baseline.
 
-For an actual image edit, use a bounded edit prompt with the inspected baseline image: observed defect, exact correction, and explicit critical edges/labels/authority boundaries to preserve. “Everything else unchanged” may supplement, but cannot replace, that list. After editing, audit the entire required graph, including edges outside the edited region.
+For an actual image edit, use the bounded edit scaffold above with the inspected baseline image. “Everything else unchanged” may supplement, but cannot replace, the explicit preserved-edge list. After editing, audit the entire required graph, including edges outside the edited region.
 
 ## Length and backend suitability
 
-Use the shortest lossless brief. About 180–450 English words often works, but never drop essential edges or the selected profile's composition to meet a word target. Hero proportion, nesting, mark language, and sourced mechanism lines stay for every profile. Do not meet that word range by replacing open region interiors with an equal icon strip. An arrow repair copies that composition unchanged. A few unstable labels stay on the raster until the figure is accepted, then use fig-pptx text boxes on one complete frame. Dense equations, tables, or measured plots may use SVG, draw.io, or Typst only when the user authorizes that backend. Do not split one figure into tiles to stabilize text. Preserve the user's chosen backend and current tool policies; if a switch changes the requested deliverable materially, explain and obtain direction. Never claim that prose guarantees exact geometry or typography.
+Use the shortest lossless brief. About 180–450 English words often works, while preserving hero proportion, nesting, mark language, and sourced mechanism lines for the selected profile. An arrow repair copies that composition unchanged. A few unstable labels stay on the raster until the figure is accepted, then use `fig-pptx` text boxes on one complete frame. Dense equations, tables, or measured plots may use HTML/SVG or Typst (`references/vector-backends.md`) when the user authorizes that backend. Preserve the user's chosen backend and current tool policies; if a switch changes the requested deliverable materially, explain and obtain direction. Never claim that prose guarantees exact geometry or typography.
 
 ## Preflight
 
-Check component/edge coverage, source support, closed visible text, compatible style constraints, reference-input selection and an objective image checklist. Specification validation proves the input contract, not the generated pixels.
+Check before emitting or rendering:
+1. Every component, connection, and label is grounded in evidence (no decorative formulas, icons, or copied reference topology).
+2. `visible_text` and `prompt` contain printed glyph forms only (no `F_{\theta}`, no visible underscores, no Markdown syntax, exact CJK strings).
+3. Style constraints agree with one another and with any attached reference image input.
+4. No equal-card flattening (a hero or asymmetric composition stays asymmetric) and no unintended full-width top title banner.
+5. `validate_figure_spec.py --render-ready` passes against the trusted workspace root before rendering.

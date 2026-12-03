@@ -66,9 +66,39 @@ def _hue_distance(a: float, b: float) -> float:
     return min(d, 360.0 - d)
 
 
+def _detect_solid_canvas(pixels: list[tuple[int, int, int]], w: int, h: int) -> tuple[bool, str | None, int]:
+    """Check whether border pixels form a uniform solid canvas background."""
+
+    if w < 2 or h < 2 or len(pixels) != w * h:
+        return False, None, 255
+    border: list[tuple[int, int, int]] = []
+    for x in range(w):
+        border.append(pixels[x])
+        border.append(pixels[(h - 1) * w + x])
+    for y in range(1, h - 1):
+        border.append(pixels[y * w])
+        border.append(pixels[y * w + (w - 1)])
+    if not border:
+        return False, None, 255
+
+    med_r = sorted(p[0] for p in border)[len(border) // 2]
+    med_g = sorted(p[1] for p in border)[len(border) // 2]
+    med_b = sorted(p[2] for p in border)[len(border) // 2]
+    dists = sorted(
+        max(abs(r - med_r), abs(g - med_g), abs(b - med_b))
+        for r, g, b in border
+    )
+    p95_idx = min(len(dists) - 1, int(0.95 * len(dists)))
+    p95_dist = dists[p95_idx]
+    solid = p95_dist <= 8
+    canvas_hex = f"#{med_r:02x}{med_g:02x}{med_b:02x}" if solid else None
+    return solid, canvas_hex, p95_dist
+
+
 def analyze(path: Path):
     pixels, (w, h), (orig_w, orig_h) = _load_pixels(path)
     total = max(1, len(pixels))
+    solid_canvas, canvas_hex, border_p95_dist = _detect_solid_canvas(pixels, w, h)
     coverage = {name: 0 for name, _, _ in CANDIDATES}
 
     for r, g, b in pixels:
@@ -99,6 +129,9 @@ def analyze(path: Path):
         "image": str(path),
         "size": [orig_w, orig_h],
         "sample_size": [w, h],
+        "solid_canvas": solid_canvas,
+        "canvas_hex": canvas_hex,
+        "border_p95_deviation": border_p95_dist,
         "coverage_fraction": {k: round(v, 5) for k, v in cov_frac.items()},
         "collision_threshold": COLLISION_FRACTION,
         "recommended_key_name": recommended[0],
@@ -133,6 +166,13 @@ def main() -> None:
         flag = "COLLIDES" if frac >= COLLISION_FRACTION else "ok"
         print(f"  {name:8} {hexval}  {frac*100:6.2f}%  {flag}")
     print(f"recommended_key: {result['recommended_key']}  ({result['recommended_key_name']})")
+    if result["solid_canvas"]:
+        print(
+            f"solid_canvas: true ({result['canvas_hex']}, p95_dev={result['border_p95_deviation']}) "
+            "— eligible for 1-image solid-canvas text-erase fast path"
+        )
+    else:
+        print(f"solid_canvas: false (p95_dev={result['border_p95_deviation']}) — use 3-layer chroma-key path")
 
 
 if __name__ == "__main__":

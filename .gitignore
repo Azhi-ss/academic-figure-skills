@@ -25,6 +25,7 @@ Thumbs.db
 # 本地 Agent / Harness 配置（机器特定）
 .agents/
 .claude/
+.fig-pptx/
 skills.json
 skills-lock.json
 

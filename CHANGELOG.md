@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.6.0] - 2026-12-03
+
+### Added
+
+- `fig-draw/scripts/init_render_audit.py`：一键剥离图片元数据、运行 spec 校验并生成绑定精确 SHA-256 与全量节点/边账本的 `RenderAudit@2` 骨架，消除手工算哈希与重抄拓扑的仪式税及哈希失效顺序冲突。
+- `fig-draw/references/vector-backends.md`：为公式密集或精确框线图补充确定性 HTML/CSS+SVG 与 Typst 矢量渲染规范。
+- `fig-pptx/scripts/detect_text_boxes.py`：通过原图与擦字图差分自动提取 `source_bbox`、`x/y/w/h`、`size_px` 与文字前景色。
+- `evals/` 与 `.claude/hillclimb/fig-draw/`：基于 `build-eval` 规范构建 `fig-draw` 20 用例评测集、Python runner（`codex exec` + `oracle`/`null` 自检）与静态离线报告生成器。
+
+### Changed
+
+- 精简 `fig-draw/SKILL.md` 并统一中文行文，将重叠的 4 份提示词文档收敛为 `prompt-design-logic.md` 与 `json-to-prompt.md`（删除冗余 `image-prompt-guide.md` 与 `prompt-templates.md`），并同步修复 `docs/prompts/*.spec.json` 与样式文档中的 LaTeX 源码残留和缺失 `style_selection` 问题。
+- `fig-draw/scripts/validate_figure_spec.py`：修复 macOS 系统软链（`/var`、`/tmp`、`/etc`）及可信工作区祖先路径的符号链接误报。
+- `fig-pptx/scripts/pick_font.py`：修复扩展 CJK Unicode 范围笔误（`\U00020000`），补齐 macOS/Windows 常用西文与 CJK 字体，移除无条件 `sudo apt-get` 自动安装（改为 `--install-missing` 显式开启）。
+- `fig-pptx/scripts/probe_palette.py` 与 `fig-pptx/references/layers.md`：新增纯色底自动探测（`solid_canvas`），白底/纯色底图支持单图擦字直出通道以保留柔彩阴影；运行目录统一迁至用户工作区 `.fig-pptx/<run-id>/`。
+- 版本：包 4.6.0，`fig-draw` 2.5.0，`fig-analyze` 1.1.0，`fig-pptx` 2.1.0。
+
 ## [4.5.0] - 2026-12-03
 
 ### Changed

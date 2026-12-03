@@ -40,51 +40,203 @@
   ],
   "topology": {
     "components": [
-      {"id": "input_token", "label": "Input h_t (d=7168)", "role": "input"},
-      {"id": "down_proj_kv", "label": "Down-Projection W_DKV", "role": "projection"},
-      {"id": "latent_kv", "label": "Latent c_t^KV (d_c=512)", "role": "latent"},
-      {"id": "decomp_key", "label": "Key k_t^C", "role": "key"},
-      {"id": "rope_key", "label": "RoPE Key k_t^R", "role": "rope"},
-      {"id": "decomp_val", "label": "Value v_t^C", "role": "value"},
-      {"id": "query_q", "label": "Query q_t", "role": "query"},
-      {"id": "attn_heatmap", "label": "Softmax(Q · K^T / sqrt(d))", "role": "attention_core"},
-      {"id": "out_proj", "label": "Out-Projection W_O", "role": "projection"},
-      {"id": "moe_router", "label": "Softmax Gating Router", "role": "router"},
-      {"id": "experts_routed", "label": "Routed Experts 1-8", "role": "expert_pool"},
-      {"id": "expert_shared", "label": "Shared Expert", "role": "shared_expert"},
-      {"id": "sum_out", "label": "Element-wise Summation [⊕]", "role": "output"}
+      {
+        "id": "input_token",
+        "label": "Input h_t (d=7168)",
+        "role": "input"
+      },
+      {
+        "id": "down_proj_kv",
+        "label": "Down-Projection W_DKV",
+        "role": "projection"
+      },
+      {
+        "id": "latent_kv",
+        "label": "Latent c_t^KV (d_c=512)",
+        "role": "latent"
+      },
+      {
+        "id": "decomp_key",
+        "label": "Key k_t^C",
+        "role": "key"
+      },
+      {
+        "id": "rope_key",
+        "label": "RoPE Key k_t^R",
+        "role": "rope"
+      },
+      {
+        "id": "decomp_val",
+        "label": "Value v_t^C",
+        "role": "value"
+      },
+      {
+        "id": "query_q",
+        "label": "Query q_t",
+        "role": "query"
+      },
+      {
+        "id": "attn_heatmap",
+        "label": "Softmax(Q · K^T / sqrt(d))",
+        "role": "attention_core"
+      },
+      {
+        "id": "out_proj",
+        "label": "Out-Projection W_O",
+        "role": "projection"
+      },
+      {
+        "id": "moe_router",
+        "label": "Softmax Gating Router",
+        "role": "router"
+      },
+      {
+        "id": "experts_routed",
+        "label": "Routed Experts 1-8",
+        "role": "expert_pool"
+      },
+      {
+        "id": "expert_shared",
+        "label": "Shared Expert",
+        "role": "shared_expert"
+      },
+      {
+        "id": "sum_out",
+        "label": "Element-wise Summation [⊕]",
+        "role": "output"
+      }
     ],
     "connections": [
-      {"id": "e1", "from": "input_token", "to": "down_proj_kv", "kind": "executed", "direction": "forward"},
-      {"id": "e2", "from": "down_proj_kv", "to": "latent_kv", "kind": "executed", "direction": "forward"},
-      {"id": "e3", "from": "latent_kv", "to": "decomp_key", "kind": "executed", "direction": "forward"},
-      {"id": "e4", "from": "latent_kv", "to": "rope_key", "kind": "executed", "direction": "forward"},
-      {"id": "e5", "from": "latent_kv", "to": "decomp_val", "kind": "executed", "direction": "forward"},
-      {"id": "e6", "from": "decomp_key", "to": "attn_heatmap", "kind": "executed", "direction": "forward"},
-      {"id": "e7", "from": "decomp_val", "to": "attn_heatmap", "kind": "executed", "direction": "forward"},
-      {"id": "e8", "from": "query_q", "to": "attn_heatmap", "kind": "executed", "direction": "forward"},
-      {"id": "e9", "from": "attn_heatmap", "to": "out_proj", "kind": "executed", "direction": "forward"},
-      {"id": "e10", "from": "out_proj", "to": "moe_router", "kind": "executed", "direction": "forward"},
-      {"id": "e11", "from": "moe_router", "to": "experts_routed", "kind": "executed", "direction": "forward"},
-      {"id": "e12", "from": "out_proj", "to": "expert_shared", "kind": "executed", "direction": "forward"},
-      {"id": "e13", "from": "experts_routed", "to": "sum_out", "kind": "executed", "direction": "forward"},
-      {"id": "e14", "from": "expert_shared", "to": "sum_out", "kind": "executed", "direction": "forward"}
+      {
+        "id": "e1",
+        "from": "input_token",
+        "to": "down_proj_kv",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e2",
+        "from": "down_proj_kv",
+        "to": "latent_kv",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e3",
+        "from": "latent_kv",
+        "to": "decomp_key",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e4",
+        "from": "latent_kv",
+        "to": "rope_key",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e5",
+        "from": "latent_kv",
+        "to": "decomp_val",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e6",
+        "from": "decomp_key",
+        "to": "attn_heatmap",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e7",
+        "from": "decomp_val",
+        "to": "attn_heatmap",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e8",
+        "from": "query_q",
+        "to": "attn_heatmap",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e9",
+        "from": "attn_heatmap",
+        "to": "out_proj",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e10",
+        "from": "out_proj",
+        "to": "moe_router",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e11",
+        "from": "moe_router",
+        "to": "experts_routed",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e12",
+        "from": "out_proj",
+        "to": "expert_shared",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e13",
+        "from": "experts_routed",
+        "to": "sum_out",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "e14",
+        "from": "expert_shared",
+        "to": "sum_out",
+        "kind": "executed",
+        "direction": "forward"
+      }
     ],
     "groups": [
       {
         "id": "panel_kv",
         "label": "Low-Rank KV Compression",
-        "component_ids": ["input_token", "down_proj_kv", "latent_kv", "decomp_key", "rope_key", "decomp_val"]
+        "component_ids": [
+          "input_token",
+          "down_proj_kv",
+          "latent_kv",
+          "decomp_key",
+          "rope_key",
+          "decomp_val"
+        ]
       },
       {
         "id": "panel_mla",
         "label": "Multi-Head Latent Attention (MLA)",
-        "component_ids": ["query_q", "attn_heatmap", "out_proj"]
+        "component_ids": [
+          "query_q",
+          "attn_heatmap",
+          "out_proj"
+        ]
       },
       {
         "id": "panel_moe",
         "label": "DeepSeekMoE Dynamic Routing",
-        "component_ids": ["moe_router", "experts_routed", "expert_shared", "sum_out"]
+        "component_ids": [
+          "moe_router",
+          "experts_routed",
+          "expert_shared",
+          "sum_out"
+        ]
       }
     ],
     "authority_boundaries": []
@@ -93,9 +245,19 @@
     "composition": "pipeline",
     "hero": "panel_mla",
     "reading_order": [
-      "input_token", "down_proj_kv", "latent_kv", "decomp_key", "rope_key", "decomp_val",
-      "query_q", "attn_heatmap", "out_proj",
-      "moe_router", "experts_routed", "expert_shared", "sum_out"
+      "input_token",
+      "down_proj_kv",
+      "latent_kv",
+      "decomp_key",
+      "rope_key",
+      "decomp_val",
+      "query_q",
+      "attn_heatmap",
+      "out_proj",
+      "moe_router",
+      "experts_routed",
+      "expert_shared",
+      "sum_out"
     ],
     "group_regions": {
       "panel_kv": "left 28%",
@@ -104,7 +266,10 @@
     },
     "nesting_depth": 1,
     "whitespace": "balanced",
-    "routing_notes": ["Zero external floating titles", "Orthogonal tensor bus connections"]
+    "routing_notes": [
+      "Zero external floating titles",
+      "Orthogonal tensor bus connections"
+    ]
   },
   "style_profile": "classic-technical",
   "style_preset": "现代前沿技术框线风",
@@ -138,8 +303,12 @@
     }
   },
   "reference_images": [],
-  "must_not_claim": ["untested hardware acceleration claims"],
-  "forbidden_connections": ["latent_kv -> sum_out"],
+  "must_not_claim": [
+    "untested hardware acceleration claims"
+  ],
+  "forbidden_connections": [
+    "latent_kv -> sum_out"
+  ],
   "negative_constraints": [
     "no overall top title banner across canvas",
     "no markdown formatting symbols (#, **, -, |)",
@@ -150,5 +319,6 @@
   ],
   "prompt_review": "waived",
   "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/modern_technical_vector_deepseek_mla.jpg"
+  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/modern_technical_vector_deepseek_mla.jpg",
+  "style_selection": "confirmed"
 }

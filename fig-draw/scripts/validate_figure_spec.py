@@ -15,6 +15,7 @@ import hashlib
 import json
 import re
 import stat
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PureWindowsPath
 from typing import Any, Iterable, Iterator
@@ -178,11 +179,36 @@ def _resolved_native_path(value: str | Path) -> Path:
     return Path(value).expanduser().resolve(strict=False)
 
 
-def _has_symlink_component(path: Path) -> bool:
-    """Return whether an existing component of *path* is a symbolic link."""
+_DARWIN_SYSTEM_SYMLINKS = (
+    frozenset({Path("/var"), Path("/tmp"), Path("/etc")})
+    if sys.platform == "darwin"
+    else frozenset()
+)
+
+
+def _has_symlink_component(path: Path, trusted_root: str | Path | None = None) -> bool:
+    """Return whether an existing untrusted component of *path* is a symbolic link."""
 
     candidate = path if path.is_absolute() else path.absolute()
-    for component in (candidate, *candidate.parents):
+    stop_ancestors: set[Path] = set(_DARWIN_SYSTEM_SYMLINKS)
+    if trusted_root is not None:
+        try:
+            tr = Path(trusted_root).expanduser()
+            tr_abs = tr if tr.is_absolute() else tr.absolute()
+            stop_ancestors.add(tr_abs)
+            stop_ancestors.update(tr_abs.parents)
+        except (OSError, RuntimeError, ValueError):
+            pass
+
+    try:
+        if candidate.is_symlink():
+            return True
+    except (OSError, RuntimeError, ValueError):
+        pass
+
+    for component in candidate.parents:
+        if component in stop_ancestors:
+            continue
         try:
             if component.is_symlink():
                 return True
@@ -303,6 +329,7 @@ def _validate_local_reference_path(
     path: str,
     *,
     render_ready: bool,
+    trusted_workspace_root: str | Path | None = None,
 ) -> None:
     if not isinstance(value, str):
         return
@@ -318,7 +345,7 @@ def _validate_local_reference_path(
 
     candidate = Path(value)
     try:
-        if _has_symlink_component(candidate):
+        if _has_symlink_component(candidate, trusted_root=trusted_workspace_root):
             report.error(
                 "reference_image.symlink",
                 path,
@@ -347,7 +374,13 @@ def _validate_local_reference_path(
         )
 
 
-def _validate_artifacts(report: ValidationReport, spec: dict[str, Any], *, render_ready: bool) -> None:
+def _validate_artifacts(
+    report: ValidationReport,
+    spec: dict[str, Any],
+    *,
+    render_ready: bool,
+    trusted_workspace_root: str | Path | None = None,
+) -> None:
     workspace_root = spec.get("workspace_root")
     output_path = spec.get("output_path")
     for key, value in (("workspace_root", workspace_root), ("output_path", output_path)):
@@ -373,11 +406,21 @@ def _validate_artifacts(report: ValidationReport, spec: dict[str, Any], *, rende
         kind = reference.get("kind") if isinstance(reference, dict) else None
         if isinstance(reference, str):
             mechanisms.add("local_path")
-            _validate_local_reference_path(report, reference, path, render_ready=render_ready)
+            _validate_local_reference_path(
+                report,
+                reference,
+                path,
+                render_ready=render_ready,
+                trusted_workspace_root=trusted_workspace_root,
+            )
         elif kind == "local_path":
             mechanisms.add("local_path")
             _validate_local_reference_path(
-                report, reference.get("path"), f"{path}.path", render_ready=render_ready
+                report,
+                reference.get("path"),
+                f"{path}.path",
+                render_ready=render_ready,
+                trusted_workspace_root=trusted_workspace_root,
             )
         elif kind == "recent_conversation":
             mechanisms.add("recent_conversation")
@@ -591,7 +634,12 @@ def validate_spec(
     if not isinstance(spec, dict):
         return report
     _validate_topology_references(report, spec)
-    _validate_artifacts(report, spec, render_ready=render_ready)
+    _validate_artifacts(
+        report,
+        spec,
+        render_ready=render_ready,
+        trusted_workspace_root=trusted_workspace_root,
+    )
     if render_ready:
         _validate_render_readiness(
             report,

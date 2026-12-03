@@ -5,16 +5,22 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
-from PIL.PngImagePlugin import PngInfo
+try:
+    from PIL import Image
+    from PIL.PngImagePlugin import PngInfo
+except ImportError:  # pragma: no cover
+    Image = None
+    PngInfo = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "fig-draw" / "scripts"))
 
-from clean_image_metadata import batch_clean_directory, strip_image_metadata  # noqa: E402
+if Image is not None:
+    from clean_image_metadata import batch_clean_directory, strip_image_metadata  # noqa: E402
 
 
+@unittest.skipIf(Image is None, "Pillow not installed in this Python interpreter")
 class CleanImageMetadataTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()

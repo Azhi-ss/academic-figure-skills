@@ -1,62 +1,41 @@
 # 并行编排示例：多张独立配图 + 一次独立复核
 
-本示例只覆盖 skill 允许的委派范围：
+本示例适用于支持子 agent 的运行时（如 Antigravity `invoke_subagent`、Claude Code subagents、Codex / Pi subagents 或 `.omx` `runs.all`）。
 
-- **可以委派**：彼此独立的配图（图 A / 图 B 各自成图）、彼此独立的来源分析（论文解析 / 仓库解析）。
-- **要开**：彼此独立的来源分析、彼此独立的配图，以及一张已完成图的只读复核。运行时支持子 agent 时就开，不要为了留在一条线程里把这些工作收回主 agent。
-- **不要委派**：风格菜单、单张图从设计到修图的顺序步骤、对一张已有图的局部修改。见 `fig-draw/SKILL.md` 的 “When to open a sub-agent”。
-- **没有子 agent 也能完成流程**。主 agent 自己做同样的步骤，缺子 agent 不阻塞交付。
+- **适合并行委派**：彼此独立的配图（图 A / 图 B 各自成图）、彼此独立的来源分析（论文解析 / 仓库解析）、已完成图的只读复核。
+- **留在主 agent**：首图风格预览菜单、单张图的顺序设计/修图闭环、局部修图、跨图术语与风格一致性以及最终交付。
+- **无子 agent 环境**：主 agent 按同样步骤顺序执行，不阻塞交付。
 
-## 两条铁律
+## 两条边界规则
 
-1. **一次 workflow 调用，多个 child 只在该调用内部启动。**
-2. **主 agent 独占交付路径。** child 只写自己的中间产物（图片、spec、audit）；
-   `split_reports/`、论文目录、最终交付文件由主 agent 写。
+1. **主 agent 独占交付路径**：worker 只写自己任务包 `owned output paths` 内的中间产物（spec、草稿图、单图 audit）；最终整合与交付由主 agent 完成。
+2. **审核视角隔离**：已完成图的复核优先交给只读 reviewer，不直接沿用生成者自己的自评结论。
 
-## 可运行骨架
+## 标准子 Agent 任务包派发示例（通用）
+
+先读取 `fig-draw/prompts/figure-worker.md` 填妥完整 Task packet，再按当前运行时工具并行派发：
+
+- Worker 1 (`figB`, writer): `task kind: render`，独占 `fig/figB.spec.json`、`fig/figB.png`、`fig/figB.audit.json`，完成后执行 `validate_figure_spec.py --render-ready`、`init_render_audit.py --clean-metadata` 与 `validate_render_audit.py`。
+- Worker 2 (`reviewA`, read-only): `task kind: review`，只读检查已完成的 `fig/figA.png` 与 `fig/figA.spec.json`，逐节点、逐边、逐字比对并输出缺陷清单，不修改任何文件。
+
+### `.omx` JS 运行时骨架（可选）
+
+若当前宿主注入了 `runs.all`：
 
 ```js
 const results = await runs.all([
   {
-    key: 'figB',                     // 稳定 key，用于定位与续跑
-    agent: 'worker',                 // 需要写文件时用 writer 角色
-    task: `生成图 B。只允许写 fig/figB.png 与 .omx/figB_spec/ 下的文件，
-           不要修改交付目录。完成后跑 validate_figure_spec.py 与 validate_render_audit.py，
-           并逐字核对可见文字。`,
+    key: 'figB',
+    agent: 'worker',
+    task: '按 Task packet 生成 fig/figB.png，只写所属中间目录，完成 spec 与 RenderAudit@2 校验。',
   },
   {
-    key: 'reviewA',                  // 独立复核另一张已完成的图，只读
+    key: 'reviewA',
     agent: 'reviewer',
-    task: `只读复核 fig/figA.png 与其 FigureSpec：逐节点、逐边、逐字核对，
-           列出缺陷与证据。不要修改任何文件。`,
+    task: '只读复核 fig/figA.png 与 fig/figA.spec.json：逐节点、逐边、逐字核对，不改文件。',
   },
 ]);
-
-const figB = results[0];
-const reviewA = results[1];
-return {
-  figB: { status: figB.status, summary: figB.output?.slice(0, 2000) },
-  reviewA: { status: reviewA.status, summary: reviewA.output?.slice(0, 2000) },
-};
+return { figB: results[0].status, reviewA: results[1].status };
 ```
 
-## 常见错误
-
-| 错误写法 | 后果 | 正确写法 |
-|---|---|---|
-| `const runs = await runs.all([...])` | `ReferenceError: Cannot access 'runs' before initialization`——`runs` 是注入的宿主对象，被 `const` 同名遮蔽（TDZ），**子 agent 一个都不会启动** | `const results = await runs.all([...])`，换个变量名 |
-| 逐个 `await runs.run(...)` 串行 | 失去并行，且中途失败难定位 | 独立任务用 `runs.all([...])`，返回顺序与入参一致 |
-| 子 agent 直接写交付目录 | 两个 writer 争同一路径 | 中间产物分开；主 agent 做集成与最终 RenderAudit |
-| 把审核委派给同模型的同角色 | 没有独立视角 | 复核用只读 reviewer，且与写图角色分离 |
-
-## 验收分工
-
-| 环节 | 归属 |
-|---|---|
-| 术语、证据、跨图风格一致 | 主 agent |
-| 单图渲染与自检（spec 校验 + 目检 + RenderAudit v2） | worker（主 agent 复核） |
-| 独立复核（文字、拓扑、色板、可访问性） | reviewer（只读） |
-| 最终 RenderAudit、文件集成、交付 | 主 agent |
-
-`runs.all` 返回的是有序数组，不是 key 映射；每个 run 的产物路径请用返回的
-`outputReference` / `artifactPaths` 绑定，不要靠 task 文本里的文件名推断。
+> 注意：不要写 `const runs = await runs.all(...)`（TDZ 遮蔽宿主 `runs` 对象），且产物路径应以实际返回或 Task packet 中约定的 `owned output paths` 为准。

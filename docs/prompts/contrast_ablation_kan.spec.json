@@ -33,33 +33,111 @@
   ],
   "topology": {
     "components": [
-      {"id": "mlp_inputs", "label": "MLP Inputs (x1, x2)", "role": "input"},
-      {"id": "mlp_weights", "label": "Linear Weights W", "role": "linear_layer"},
-      {"id": "mlp_act_nodes", "label": "Fixed Activation Nodes (σ)", "role": "activation"},
-      {"id": "mlp_output", "label": "Output y", "role": "output"},
-      {"id": "kan_inputs", "label": "KAN Inputs (x1, x2)", "role": "input"},
-      {"id": "kan_spline_edges", "label": "Learnable 1D B-spline Functions φ(x)", "role": "learnable_splines"},
-      {"id": "kan_sum_nodes", "label": "Summation Nodes (∑)", "role": "summation"},
-      {"id": "kan_output", "label": "Output y", "role": "output"}
+      {
+        "id": "mlp_inputs",
+        "label": "MLP Inputs (x1, x2)",
+        "role": "input"
+      },
+      {
+        "id": "mlp_weights",
+        "label": "Linear Weights W",
+        "role": "linear_layer"
+      },
+      {
+        "id": "mlp_act_nodes",
+        "label": "Fixed Activation Nodes (σ)",
+        "role": "activation"
+      },
+      {
+        "id": "mlp_output",
+        "label": "Output y",
+        "role": "output"
+      },
+      {
+        "id": "kan_inputs",
+        "label": "KAN Inputs (x1, x2)",
+        "role": "input"
+      },
+      {
+        "id": "kan_spline_edges",
+        "label": "Learnable 1D B-spline Functions φ(x)",
+        "role": "learnable_splines"
+      },
+      {
+        "id": "kan_sum_nodes",
+        "label": "Summation Nodes (∑)",
+        "role": "summation"
+      },
+      {
+        "id": "kan_output",
+        "label": "Output y",
+        "role": "output"
+      }
     ],
     "connections": [
-      {"id": "m1", "from": "mlp_inputs", "to": "mlp_weights", "kind": "executed", "direction": "forward"},
-      {"id": "m2", "from": "mlp_weights", "to": "mlp_act_nodes", "kind": "executed", "direction": "forward"},
-      {"id": "m3", "from": "mlp_act_nodes", "to": "mlp_output", "kind": "executed", "direction": "forward"},
-      {"id": "k1", "from": "kan_inputs", "to": "kan_spline_edges", "kind": "executed", "direction": "forward"},
-      {"id": "k2", "from": "kan_spline_edges", "to": "kan_sum_nodes", "kind": "executed", "direction": "forward"},
-      {"id": "k3", "from": "kan_sum_nodes", "to": "kan_output", "kind": "executed", "direction": "forward"}
+      {
+        "id": "m1",
+        "from": "mlp_inputs",
+        "to": "mlp_weights",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "m2",
+        "from": "mlp_weights",
+        "to": "mlp_act_nodes",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "m3",
+        "from": "mlp_act_nodes",
+        "to": "mlp_output",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "k1",
+        "from": "kan_inputs",
+        "to": "kan_spline_edges",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "k2",
+        "from": "kan_spline_edges",
+        "to": "kan_sum_nodes",
+        "kind": "executed",
+        "direction": "forward"
+      },
+      {
+        "id": "k3",
+        "from": "kan_sum_nodes",
+        "to": "kan_output",
+        "kind": "executed",
+        "direction": "forward"
+      }
     ],
     "groups": [
       {
         "id": "panel_mlp",
         "label": "Multi-Layer Perceptron (MLP) - Baseline",
-        "component_ids": ["mlp_inputs", "mlp_weights", "mlp_act_nodes", "mlp_output"]
+        "component_ids": [
+          "mlp_inputs",
+          "mlp_weights",
+          "mlp_act_nodes",
+          "mlp_output"
+        ]
       },
       {
         "id": "panel_kan",
         "label": "Kolmogorov-Arnold Network (KAN) - Ours",
-        "component_ids": ["kan_inputs", "kan_spline_edges", "kan_sum_nodes", "kan_output"]
+        "component_ids": [
+          "kan_inputs",
+          "kan_spline_edges",
+          "kan_sum_nodes",
+          "kan_output"
+        ]
       }
     ],
     "authority_boundaries": []
@@ -68,8 +146,14 @@
     "composition": "comparison_grid",
     "hero": "panel_kan",
     "reading_order": [
-      "mlp_inputs", "mlp_weights", "mlp_act_nodes", "mlp_output",
-      "kan_inputs", "kan_spline_edges", "kan_sum_nodes", "kan_output"
+      "mlp_inputs",
+      "mlp_weights",
+      "mlp_act_nodes",
+      "mlp_output",
+      "kan_inputs",
+      "kan_spline_edges",
+      "kan_sum_nodes",
+      "kan_output"
     ],
     "group_regions": {
       "panel_mlp": "left 46%",
@@ -77,7 +161,10 @@
     },
     "nesting_depth": 1,
     "whitespace": "balanced",
-    "routing_notes": ["High-contrast categorical purple vs green split", "Embedded 1D spline curve plots on edges"]
+    "routing_notes": [
+      "High-contrast categorical purple vs green split",
+      "Embedded 1D spline curve plots on edges"
+    ]
   },
   "style_profile": "classic-technical",
   "style_preset": "对比消融实验风",
@@ -105,8 +192,12 @@
     }
   },
   "reference_images": [],
-  "must_not_claim": ["obsoletion of all MLPs without task-specific evaluation"],
-  "forbidden_connections": ["mlp_weights -> kan_sum_nodes"],
+  "must_not_claim": [
+    "obsoletion of all MLPs without task-specific evaluation"
+  ],
+  "forbidden_connections": [
+    "mlp_weights -> kan_sum_nodes"
+  ],
   "negative_constraints": [
     "no overall top title banner across canvas",
     "no markdown formatting symbols (#, **, -, |)",
@@ -117,5 +208,6 @@
   ],
   "prompt_review": "waived",
   "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/contrast_ablation_kan.jpg"
+  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/contrast_ablation_kan.jpg",
+  "style_selection": "confirmed"
 }
