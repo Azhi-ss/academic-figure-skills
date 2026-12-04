@@ -35,11 +35,27 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape as _xml_escape
 
 EMU_PER_INCH = 914400
+EXTRA_BIN_DIRS = ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+
+
+def _find_bin(name: str) -> str | None:
+    found = shutil.which(name)
+    if found:
+        return found
+    for directory in EXTRA_BIN_DIRS:
+        candidate = Path(directory) / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
 
 
 def _die(msg: str, code: int = 2):
@@ -48,17 +64,35 @@ def _die(msg: str, code: int = 2):
 
 
 def _installed_families():
+    fc_list = _find_bin("fc-list")
+    if fc_list:
+        try:
+            raw = subprocess.check_output([fc_list, ":", "family"], text=True, errors="replace")
+            fams = set()
+            for line in raw.splitlines():
+                for part in line.split(","):
+                    part = part.strip()
+                    if part:
+                        fams.add(part.lower())
+            if fams:
+                return fams
+        except (OSError, subprocess.CalledProcessError):
+            pass
     try:
-        raw = subprocess.check_output(["fc-list", ":", "family"], text=True, errors="replace")
-    except (OSError, subprocess.CalledProcessError):
-        return None
-    fams = set()
-    for line in raw.splitlines():
-        for part in line.split(","):
-            part = part.strip()
-            if part:
-                fams.add(part.lower())
-    return fams
+        import importlib.util
+
+        pf_path = Path(__file__).resolve().parent / "pick_font.py"
+        if pf_path.is_file():
+            spec = importlib.util.spec_from_file_location("_pick_font_helper", pf_path)
+            if spec and spec.loader:
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                scanned = mod.scan_system_font_families()
+                if scanned:
+                    return {name.lower() for name in scanned}
+    except Exception:
+        pass
+    return None
 
 
 def _strip_theme_effects(shape):
@@ -79,8 +113,11 @@ def _strip_theme_effects(shape):
 def _match_font(family: str | None) -> str | None:
     if not family:
         return None
+    fc_match = _find_bin("fc-match")
+    if not fc_match:
+        return None
     try:
-        out = subprocess.check_output(["fc-match", "-f", "%{file}", family], text=True).strip()
+        out = subprocess.check_output([fc_match, "-f", "%{file}", family], text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         return None
     return out or None
@@ -269,12 +306,325 @@ def _add_outer_shadow(shape, blur_pt=6.0, dist_pt=3.0, alpha=0.35):
     spPr.append(eff)
 
 
+def _hex6(value: str) -> str:
+    v = str(value).strip().lstrip("#")
+    if len(v) == 3:
+        v = "".join(ch * 2 for ch in v)
+    if len(v) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in v):
+        return "111111"
+    return v.upper()
+
+
+def _build_pptx_stdlib(deck, out_path: Path) -> None:
+    """Zero-dependency OpenXML .pptx writer for image-layer + editable text-box decks."""
+
+    assets_dir = Path(deck["assets_dir"])
+    sw_in = float(deck["slide_width_in"])
+    sh_in = float(deck["slide_height_in"])
+    sw_emu = int(round(sw_in * EMU_PER_INCH))
+    sh_emu = int(round(sh_in * EMU_PER_INCH))
+    ref_w = float(deck.get("ref_width") or 0)
+    ref_h = float(deck.get("ref_height") or 0)
+    sh_pt = sh_in * 72.0
+
+    algn_map = {"left": "l", "center": "ctr", "right": "r", "justify": "just"}
+    anchor_map = {"top": "t", "middle": "ctr", "center": "ctr", "bottom": "b"}
+
+    media_files: list[tuple[str, bytes, str]] = []
+    ext_mime: dict[str, str] = {}
+    slide_xmls: list[str] = []
+    slide_rels_xmls: list[str] = []
+
+    def add_media(path: Path) -> str:
+        ext = path.suffix.lower().lstrip(".") or "png"
+        if ext == "jpg":
+            ext = "jpeg"
+        mime = {"png": "image/png", "jpeg": "image/jpeg", "gif": "image/gif"}.get(ext, "image/png")
+        ext_mime[ext] = mime
+        media_name = f"image{len(media_files) + 1}.{ext}"
+        media_files.append((media_name, path.read_bytes(), ext))
+        return media_name
+
+    for idx, sl in enumerate(deck["slides"], 1):
+        if sl.get("shapes"):
+            _die(
+                f"slide {idx}: shapes[] requires python-pptx. "
+                "Run via `uv run --with pillow,numpy,python-pptx python3 compose_pptx.py ...` "
+                "or install python-pptx."
+            )
+
+        rels: list[str] = [
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+        ]
+        sp_parts: list[str] = []
+        shape_id = 2
+
+        for layer_key in ("background", "frame"):
+            layer_file = sl.get(layer_key)
+            if not layer_file:
+                continue
+            lp = _resolve(assets_dir, layer_file)
+            if not lp.exists():
+                _die(f"slide {idx}: {layer_key} not found: {lp}")
+            media_name = add_media(lp)
+            rid = f"rId{len(rels) + 1}"
+            rels.append(
+                f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{media_name}"/>'
+            )
+            sp_parts.append(
+                f'<p:pic>'
+                f'<p:nvPicPr><p:cNvPr id="{shape_id}" name="{layer_key}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
+                f'<p:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+                f'<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{sw_emu}" cy="{sh_emu}"/></a:xfrm>'
+                f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:effectLst/></p:spPr>'
+                f'</p:pic>'
+            )
+            shape_id += 1
+
+        for tx in sl.get("texts", []):
+            fx = _frac(deck, tx, "x", "x", ref_w)
+            fy = _frac(deck, tx, "y", "y", ref_h)
+            fw = _frac(deck, tx, "w", "w", ref_w)
+            fh = _frac(deck, tx, "h", "h", ref_h)
+            left = int(round(fx * sw_emu))
+            top = int(round(fy * sh_emu))
+            wid = max(1, int(round(fw * sw_emu)))
+            hei = max(1, int(round(fh * sh_emu)))
+            size_pt = _text_size_pt(tx, sh_pt, ref_h)
+            bold = bool(tx.get("bold", False))
+            italic = bool(tx.get("italic", False))
+            color = _hex6(tx.get("color", "#111111"))
+            opacity = max(0.0, min(1.0, float(tx.get("opacity", 1.0))))
+            font_name = str(tx.get("font") or "Helvetica Neue")
+            algn = algn_map.get(tx.get("align", "left"), "l")
+            anchor = anchor_map.get(tx.get("valign", "top"), "t")
+
+            def _run_xml(text_val: str, r_pt: float, r_bold: bool, r_italic: bool,
+                         r_color: str, r_opacity: float, r_font: str,
+                         sub: bool = False, sup: bool = False) -> str:
+                sz = max(100, int(round(r_pt * 100)))
+                attrs = [f'lang="en-US"', f'sz="{sz}"', f'b="{"1" if r_bold else "0"}"', f'i="{"1" if r_italic else "0"}"']
+                if sup:
+                    attrs.append('baseline="30000"')
+                elif sub:
+                    attrs.append('baseline="-25000"')
+                alpha_xml = f'<a:alpha val="{int(round(r_opacity * 100000))}"/>' if r_opacity < 0.999 else ""
+                ef = _xml_escape(r_font, {'"': "&quot;"})
+                et = _xml_escape(text_val)
+                return (
+                    f'<a:r><a:rPr {" ".join(attrs)}>'
+                    f'<a:solidFill><a:srgbClr val="{r_color}">{alpha_xml}</a:srgbClr></a:solidFill>'
+                    f'<a:latin typeface="{ef}"/><a:ea typeface="{ef}"/><a:cs typeface="{ef}"/>'
+                    f'</a:rPr><a:t>{et}</a:t></a:r>'
+                )
+
+            para_xmls: list[str] = []
+            runs = tx.get("runs")
+            if runs:
+                r_parts: list[str] = []
+                for rinfo in runs:
+                    sub, sup = _script_flags(rinfo, tx)
+                    rpt = _text_size_pt(rinfo, sh_pt, ref_h, default=size_pt)
+                    if (sub or sup) and not _size_was_explicit(rinfo):
+                        rpt = rpt * 0.65
+                    r_parts.append(
+                        _run_xml(
+                            str(rinfo.get("text", "")),
+                            rpt,
+                            bool(rinfo.get("bold", bold)),
+                            bool(rinfo.get("italic", italic)),
+                            _hex6(rinfo.get("color", color)),
+                            max(0.0, min(1.0, float(rinfo.get("opacity", opacity)))),
+                            str(rinfo.get("font") or font_name),
+                            sub=sub,
+                            sup=sup,
+                        )
+                    )
+                para_xmls.append(f'<a:p><a:pPr algn="{algn}"/>{"".join(r_parts)}</a:p>')
+            else:
+                sub, sup = _script_flags(tx)
+                rpt = size_pt * 0.65 if (sub or sup) and not _size_was_explicit(tx) else size_pt
+                for line in str(tx.get("text", "")).split("\n"):
+                    para_xmls.append(
+                        f'<a:p><a:pPr algn="{algn}"/>'
+                        f'{_run_xml(line, rpt, bold, italic, color, opacity, font_name, sub=sub, sup=sup)}'
+                        f'</a:p>'
+                    )
+
+            sp_parts.append(
+                f'<p:sp>'
+                f'<p:nvSpPr><p:cNvPr id="{shape_id}" name="TextBox {shape_id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
+                f'<p:spPr><a:xfrm><a:off x="{left}" y="{top}"/><a:ext cx="{wid}" cy="{hei}"/></a:xfrm>'
+                f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:effectLst/></p:spPr>'
+                f'<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="{anchor}"/>'
+                f'<a:lstStyle/>{"".join(para_xmls)}</p:txBody>'
+                f'</p:sp>'
+            )
+            shape_id += 1
+
+        slide_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+            'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+            '<p:cSld><p:spTree>'
+            '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+            f'{"".join(sp_parts)}'
+            '</p:spTree></p:cSld>'
+            '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'
+            '</p:sld>'
+        )
+        rels_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'{"".join(rels)}'
+            '</Relationships>'
+        )
+        slide_xmls.append(slide_xml)
+        slide_rels_xmls.append(rels_xml)
+
+    # Assemble minimal valid OpenXML package
+    defaults = [
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+        '<Default Extension="xml" ContentType="application/xml"/>',
+    ]
+    for ext, mime in sorted(ext_mime.items()):
+        defaults.append(f'<Default Extension="{ext}" ContentType="{mime}"/>')
+
+    overrides = [
+        '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
+        '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>',
+        '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>',
+        '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>',
+    ]
+    pres_rels = [
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>'
+    ]
+    sld_id_lst = []
+    for i in range(1, len(slide_xmls) + 1):
+        overrides.append(
+            f'<Override PartName="/ppt/slides/slide{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+        )
+        rid = f"rId{i + 1}"
+        pres_rels.append(
+            f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide{i}.xml"/>'
+        )
+        sld_id_lst.append(f'<p:sldId id="{255 + i}" r:id="{rid}"/>')
+
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        f'{"".join(defaults)}{"".join(overrides)}</Types>'
+    )
+    root_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>'
+        '</Relationships>'
+    )
+    presentation_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+        '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>'
+        f'<p:sldIdLst>{"".join(sld_id_lst)}</p:sldIdLst>'
+        f'<p:sldSz cx="{sw_emu}" cy="{sh_emu}"/>'
+        f'<p:notesSz cx="{sh_emu}" cy="{sw_emu}"/>'
+        '</p:presentation>'
+    )
+    presentation_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        f'{"".join(pres_rels)}</Relationships>'
+    )
+    slide_master_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+        '<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'
+        '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+        '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+        '</p:spTree></p:cSld>'
+        '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
+        '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>'
+        '</p:sldMaster>'
+    )
+    slide_master_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>'
+        '</Relationships>'
+    )
+    slide_layout_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">'
+        '<p:cSld name="Blank"><p:spTree>'
+        '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+        '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+        '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'
+    )
+    slide_layout_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>'
+        '</Relationships>'
+    )
+    theme_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">'
+        '<a:themeElements><a:clrScheme name="Office">'
+        '<a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>'
+        '<a:dk2><a:srgbClr val="1F497D"/></a:dk2><a:lt2><a:srgbClr val="EEECE1"/></a:lt2>'
+        '<a:accent1><a:srgbClr val="4F81BD"/></a:accent1><a:accent2><a:srgbClr val="C0504D"/></a:accent2>'
+        '<a:accent3><a:srgbClr val="9BBB59"/></a:accent3><a:accent4><a:srgbClr val="8064A2"/></a:accent4>'
+        '<a:accent5><a:srgbClr val="4BACC6"/></a:accent5><a:accent6><a:srgbClr val="F79646"/></a:accent6>'
+        '<a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink>'
+        '</a:clrScheme><a:fontScheme name="Office">'
+        '<a:majorFont><a:latin typeface="Helvetica Neue"/><a:ea typeface="PingFang SC"/><a:cs typeface=""/></a:majorFont>'
+        '<a:minorFont><a:latin typeface="Helvetica Neue"/><a:ea typeface="PingFang SC"/><a:cs typeface=""/></a:minorFont>'
+        '</a:fontScheme><a:fmtScheme name="Office">'
+        '<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>'
+        '<a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>'
+        '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>'
+        '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>'
+        '</a:fmtScheme></a:themeElements></a:theme>'
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", root_rels)
+        zf.writestr("ppt/presentation.xml", presentation_xml)
+        zf.writestr("ppt/_rels/presentation.xml.rels", presentation_rels)
+        zf.writestr("ppt/slideMasters/slideMaster1.xml", slide_master_xml)
+        zf.writestr("ppt/slideMasters/_rels/slideMaster1.xml.rels", slide_master_rels)
+        zf.writestr("ppt/slideLayouts/slideLayout1.xml", slide_layout_xml)
+        zf.writestr("ppt/slideLayouts/_rels/slideLayout1.xml.rels", slide_layout_rels)
+        zf.writestr("ppt/theme/theme1.xml", theme_xml)
+        for i, (s_xml, r_xml) in enumerate(zip(slide_xmls, slide_rels_xmls), 1):
+            zf.writestr(f"ppt/slides/slide{i}.xml", s_xml)
+            zf.writestr(f"ppt/slides/_rels/slide{i}.xml.rels", r_xml)
+        for media_name, data, _ext in media_files:
+            zf.writestr(f"ppt/media/{media_name}", data)
+    print(f"Wrote {out_path}  ({len(deck['slides'])} slides, stdlib OpenXML writer)")
+
+
 def build_pptx(deck, out_path: Path):
     _reject_tiled_icons(deck)
-    from pptx import Presentation
-    from pptx.util import Emu, Pt
-    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-    from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
+    try:
+        from pptx import Presentation
+        from pptx.util import Emu, Pt
+        from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+        from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
+    except ImportError:
+        _build_pptx_stdlib(deck, out_path)
+        return
 
     shape_map = {"rect": MSO_SHAPE.RECTANGLE, "rounded_rect": MSO_SHAPE.ROUNDED_RECTANGLE,
                  "oval": MSO_SHAPE.OVAL, "ellipse": MSO_SHAPE.OVAL,

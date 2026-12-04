@@ -207,10 +207,19 @@ A single retry for a transient API/transport failure does not consume this
 budget because it did not attempt to change the image semantics.
 
 1. Audit the initial render and rank defects by semantic risk.
-2. If it fails, write one bounded edit instruction containing only the observed
-   defects, their exact expected replacements, and an explicit list of critical nodes, edge endpoints/directions/types,
-   visible labels and authority boundaries to preserve. “Keep everything else”
-   alone is not a preservation contract.
+2. If it fails, write one bounded, concise edit instruction containing only the
+   observed defect location, its exact expected replacement/deletion, and concise
+   preservation anchors for critical nodes, edge endpoints/directions/types,
+   visible labels, and authority boundaries. Do **not** restate unchanged scene
+   descriptions from the original construction prompt (that reinforces edit
+   inertia), and avoid mixing structural topology rewiring with unrelated
+   stray-artifact deletion in the same turn. “Keep everything else” alone is not
+   a preservation contract.
+   - *Solid-gutter debris offload*: isolated stray strokes or residual specks
+     sitting purely on a uniform solid-color gutter/background may be removed by
+     deterministic local background-color fill without consuming the two-round
+     AI semantic edit budget; still inspect the resulting file and bind a fresh
+     `RenderAudit@2`.
 3. Inspect the edited image and emit a newly bound audit. Recheck the full
    required edge ledger, not just the repaired connector; do not assume an edit
    preserved topology or text.

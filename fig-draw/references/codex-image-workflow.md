@@ -46,7 +46,8 @@ r0 → inspect → RenderAudit@2
 ```
 
 - At most two semantic edit rounds after r0; one transient transport retry does not count.
-- Edit the best current render, not the newest failed one, via the edit mode with that render first. The instruction names the observed defect, the exact correction, and the endpoints/directions/types, labels and authority boundaries that stay unchanged ("remove edge X; add edge A → B dashed purple; preserve all other nodes, labels, positions and colors").
+- **Keep localized edit prompts concise and single-goal**: edit the best current render via edit mode with that render first. Do **not** restate unchanged scene prose as if writing a fresh construction prompt (long restatements reinforce pixel-copying inertia), and do **not** mix structural/arrow rewiring with unrelated stray-artifact cleanup in one turn. Name only (1) the exact defect location, (2) the exact replacement/deletion, and (3) concise preservation anchors for critical endpoints/labels ("remove stray short arrow at top-right; preserve all cards, labels, positions and colors").
+- **Deterministic patch offload for solid-gutter debris**: isolated stray line segments, tiny residual glyphs, or smudges sitting strictly on a uniform solid-color gutter or flat card background (without touching icons or borders) may be cleaned via deterministic local background-color fill instead of spending an AI semantic edit round. Semantic, topology, layout, and illustration edits still use the native image edit tool; every patched file still requires visual inspection and a newly bound `RenderAudit@2`.
 - An arrow repair keeps the confirmed composition, hero, subcards and mechanism labels; never spend a round on equal icon lanes.
 - Save each result as a new revision, reset every ledger status, and re-check every required edge, including those outside the edited region.
 

@@ -8,8 +8,12 @@ When --cjk is set, Latin-only families such as Liberation Sans are skipped.
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
+import struct
 import subprocess
 import sys
+from pathlib import Path
 
 # First installed name wins. Order is the preference for that lettering.
 COMIC_PACKAGE = "fonts-comic-neue"
@@ -58,20 +62,200 @@ def is_cjk_family(name: str) -> bool:
     return any(token in key for token in tokens)
 
 
-def installed_families():
+EXTRA_BIN_DIRS = ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
+
+_KNOWN_FONT_STEMS: dict[str, list[str]] = {
+    "helveticaneue": ["Helvetica Neue"],
+    "helvetica": ["Helvetica"],
+    "arial": ["Arial"],
+    "arialunicode": ["Arial Unicode MS"],
+    "avenirnext": ["Avenir Next"],
+    "pingfang": ["PingFang SC"],
+    "hiraginosansgb": ["Hiragino Sans GB"],
+    "stheiti": ["Heiti SC"],
+    "songti": ["Songti SC"],
+    "stsong": ["STSong"],
+    "kaiti": ["Kaiti SC"],
+    "stkaiti": ["STKaiti"],
+    "comicsansms": ["Comic Sans MS"],
+    "comicneue": ["Comic Neue"],
+    "chalkboardse": ["Chalkboard SE"],
+    "chalkboard": ["Chalkboard"],
+    "bradleyhand": ["Bradley Hand"],
+    "snellroundhand": ["Snell Roundhand"],
+    "timesnewroman": ["Times New Roman"],
+    "times": ["Times"],
+    "georgia": ["Georgia"],
+    "liberationsans": ["Liberation Sans"],
+    "liberationserif": ["Liberation Serif"],
+    "dejavusans": ["DejaVu Sans"],
+    "dejavuserif": ["DejaVu Serif"],
+    "notosanscjk": ["Noto Sans CJK SC", "Noto Sans CJK"],
+    "notoserifcjk": ["Noto Serif CJK SC", "Noto Serif CJK"],
+    "msyh": ["Microsoft YaHei"],
+    "simhei": ["SimHei"],
+    "simsun": ["SimSun"],
+}
+
+
+def _find_fc_list() -> str | None:
+    found = shutil.which("fc-list")
+    if found:
+        return found
+    for directory in EXTRA_BIN_DIRS:
+        candidate = Path(directory) / "fc-list"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def _parse_sfnt_name_table(data: bytes, offset: int) -> list[str]:
+    """Extract font family names (nameID 1 & 16) from one SFNT face in pure stdlib."""
+
+    names: list[str] = []
+    if offset + 12 > len(data):
+        return names
+    num_tables = struct.unpack_from(">H", data, offset + 4)[0]
+    name_off = name_len = 0
+    for i in range(num_tables):
+        rec = offset + 12 + i * 16
+        if rec + 16 > len(data):
+            break
+        tag = data[rec : rec + 4]
+        if tag == b"name":
+            name_off, name_len = struct.unpack_from(">II", data, rec + 8)
+            break
+    if not name_off or name_off + 6 > len(data):
+        return names
+    count, str_offset = struct.unpack_from(">HH", data, name_off + 2)
+    storage = name_off + str_offset
+    for i in range(count):
+        rec = name_off + 6 + i * 12
+        if rec + 12 > len(data):
+            break
+        plat_id, _enc_id, _lang_id, name_id, length, off = struct.unpack_from(">HHHHHH", data, rec)
+        if name_id not in (1, 16):
+            continue
+        start = storage + off
+        end = start + length
+        if end > len(data):
+            continue
+        raw = data[start:end]
+        try:
+            if plat_id in (0, 3):
+                val = raw.decode("utf-16-be", errors="ignore").strip()
+            else:
+                val = raw.decode("latin-1", errors="ignore").strip()
+        except Exception:
+            continue
+        if val and val not in names:
+            names.append(val)
+    return names
+
+
+def _read_font_file_families(path: Path) -> list[str]:
+    names: list[str] = []
     try:
-        raw = subprocess.check_output(["fc-list", ":", "family"], text=True, errors="replace")
-    except FileNotFoundError:
-        sys.exit("需要 fontconfig 的 fc-list 才能核对字体。")
-    fams = []
-    seen = set()
-    for line in raw.splitlines():
-        for part in line.split(","):
-            part = part.strip()
-            key = part.lower()
-            if part and key not in seen:
-                seen.add(key)
-                fams.append(part)
+        with path.open("rb") as fh:
+            head = fh.read(12)
+            if len(head) < 12:
+                return names
+            if head[:4] == b"ttcf":
+                num_fonts = struct.unpack_from(">I", head, 8)[0]
+                fh.seek(0)
+                data = fh.read(min(path.stat().st_size, 4 * 1024 * 1024))
+                for idx in range(min(num_fonts, 16)):
+                    off_pos = 12 + idx * 4
+                    if off_pos + 4 > len(data):
+                        break
+                    face_off = struct.unpack_from(">I", data, off_pos)[0]
+                    for n in _parse_sfnt_name_table(data, face_off):
+                        if n not in names:
+                            names.append(n)
+            elif head[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+                fh.seek(0)
+                data = fh.read(min(path.stat().st_size, 2 * 1024 * 1024))
+                names.extend(_parse_sfnt_name_table(data, 0))
+    except OSError:
+        return names
+    return names
+
+
+def _system_font_dirs() -> list[Path]:
+    if sys.platform == "darwin":
+        return [
+            Path("/System/Library/Fonts"),
+            Path("/System/Library/Fonts/Supplemental"),
+            Path("/Library/Fonts"),
+            Path.home() / "Library" / "Fonts",
+        ]
+    if sys.platform.startswith("win"):
+        windir = Path(os.environ.get("WINDIR", r"C:\Windows"))
+        dirs = [windir / "Fonts"]
+        local_app = os.environ.get("LOCALAPPDATA")
+        if local_app:
+            dirs.append(Path(local_app) / "Microsoft" / "Windows" / "Fonts")
+        return dirs
+    return [
+        Path("/usr/share/fonts"),
+        Path("/usr/local/share/fonts"),
+        Path.home() / ".local" / "share" / "fonts",
+        Path.home() / ".fonts",
+    ]
+
+
+def scan_system_font_families(font_dirs: list[Path] | None = None) -> list[str]:
+    """Scan OS font directories directly without requiring fontconfig/fc-list."""
+
+    fams: list[str] = []
+    seen: set[str] = set()
+
+    def add(name: str) -> None:
+        cleaned = name.strip()
+        key = cleaned.lower()
+        if cleaned and key not in seen:
+            seen.add(key)
+            fams.append(cleaned)
+
+    exts = {".ttf", ".otf", ".ttc", ".otc"}
+    for root in (font_dirs if font_dirs is not None else _system_font_dirs()):
+        if not root.is_dir():
+            continue
+        for dirpath, _dirnames, filenames in os.walk(root):
+            for fname in filenames:
+                p = Path(dirpath) / fname
+                if p.suffix.lower() not in exts:
+                    continue
+                stem_key = "".join(ch for ch in p.stem.lower() if ch.isalnum())
+                for mapped in _KNOWN_FONT_STEMS.get(stem_key, []):
+                    add(mapped)
+                for embedded in _read_font_file_families(p):
+                    add(embedded)
+                add(p.stem.replace("_", " ").replace("-", " "))
+    return fams
+
+
+def installed_families():
+    fc_list = _find_fc_list()
+    if fc_list:
+        try:
+            raw = subprocess.check_output([fc_list, ":", "family"], text=True, errors="replace")
+            fams = []
+            seen = set()
+            for line in raw.splitlines():
+                for part in line.split(","):
+                    part = part.strip()
+                    key = part.lower()
+                    if part and key not in seen:
+                        seen.add(key)
+                        fams.append(part)
+            if fams:
+                return fams
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    fams = scan_system_font_families()
+    if not fams:
+        sys.exit("未找到 fc-list 且系统字体目录扫描为空，无法核对已安装字体。")
     return fams
 
 

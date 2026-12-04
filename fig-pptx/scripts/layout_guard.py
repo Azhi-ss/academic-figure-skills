@@ -174,7 +174,8 @@ def _check_text_styles(slide_idx: int, slide: dict, ref_h: float, sh_pt: float,
         if bbox and item.get("size_px") is not None:
             size_px = float(item["size_px"])
             if size_px > 0:
-                avg_line_box_px = bbox[3] / _line_count(item)
+                box_span = bbox[2] if item.get("rotated") else bbox[3]
+                avg_line_box_px = box_span / _line_count(item)
                 # A box taller than the glyphs is normal padding. Half-resolution
                 # measurements land at about 2x, which is the only ratio worth blocking.
                 if avg_line_box_px / size_px >= 1.95 and not item.get("small_text_ok"):
@@ -194,6 +195,47 @@ def _check_text_styles(slide_idx: int, slide: dict, ref_h: float, sh_pt: float,
             )
 
     return warnings
+
+
+def _image_dimensions(path: Path) -> tuple[int, int]:
+    """Read image (width, height) using Pillow if available, else pure-stdlib PNG/JPEG parser."""
+
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            return im.size
+    except ImportError:
+        pass
+
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        idx = 2
+        n = len(data)
+        while idx + 4 < n:
+            if data[idx] != 0xFF:
+                idx += 1
+                continue
+            while idx < n and data[idx] == 0xFF:
+                idx += 1
+            if idx >= n:
+                break
+            marker = data[idx]
+            idx += 1
+            if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
+                continue
+            if idx + 2 > n:
+                break
+            seg_len = int.from_bytes(data[idx : idx + 2], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if idx + 7 <= n:
+                    h = int.from_bytes(data[idx + 3 : idx + 5], "big")
+                    w = int.from_bytes(data[idx + 5 : idx + 7], "big")
+                    return w, h
+            idx += seg_len
+    _die("Pillow is required to read this image format (or use PNG/JPEG)")
 
 
 def main() -> None:
@@ -226,13 +268,7 @@ def main() -> None:
     if (args.fix_ref_to_source or args.fix_fractions) and not (args.in_place or args.out):
         _die("fix options require --in-place or --out")
 
-    try:
-        from PIL import Image
-    except ImportError:
-        _die("Pillow is required (pip install pillow)")
-
-    with Image.open(source) as im:
-        src_w, src_h = im.size
+    src_w, src_h = _image_dimensions(source)
 
     deck = _load_deck(layout)
     units = deck.get("units", "fraction")

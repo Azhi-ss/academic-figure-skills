@@ -1,39 +1,10 @@
 # 图层重建、自动定位与合成参考
 
-支持两条通道，均保持整张示意图为一整张图（不切格子、不另做图标表、不改源 PNG）。所有运行产物写在 `<workspace>/.fig-pptx/<run-id>/`（设 `RUN=<workspace>/.fig-pptx/<run-id>`，`S=<fig-pptx>/scripts`）。
+支持两条主通道，均保持整张示意图为一整张图（不切格子、不另做图标表、不改源 PNG）。所有运行产物写在 `<workspace>/.fig-pptx/<run-id>/`（设 `RUN=<workspace>/.fig-pptx/<run-id>`，`S=<fig-pptx>/scripts`）。
 
-## 1. 探测底色与通道选择
+> **运行环境提示**：`pick_font.py`、`ocr_erase.py`（macOS 原生 Vision）、`layout_guard.py` 与 `compose_pptx.py`（单图+文本框模式）均支持**零第三方依赖**直接用系统 `python3` 运行，且自动探测 `/opt/homebrew/bin` 或直扫系统字体目录（不再被缺失 `fc-list` 阻塞）。若需 PNG 预览图、复杂 `shapes[]` 或跨平台 `rapidocr`，推荐通过 `uv run --with pillow,numpy,python-pptx python3 ...` 执行。
 
-```bash
-python3 "$S/probe_palette.py" "$RUN/source.png"
-```
-
-输出会报告 `solid_canvas`（`true`/`false`）、`canvas_hex` 与 `recommended_key`：
-
-- **通道 A：纯色底单图快速通道（`solid_canvas: true` 时优先）**
-  适用于白底（`#FFFFFF`）或纯色底的 `pastel-airy-ui` / `classic-technical` / `illustrated-modular`。直接擦除普通文字，**无需色度抠图**，完整保留柔彩卡片微弱阴影与抗锯齿边缘。
-  擦字提示词：
-  ```text
-  以刚刚显示的这张图片作为唯一编辑目标，仅擦除所有普通可读文字标签，完整保留原有纯色画布底色、卡片填充、浅阴影、连线、箭头、示意曲线与图标。位置、比例与颜色与源图一致，不要改动非文字区域。
-  ```
-- **通道 B：三层色度抠图通道（`solid_canvas: false` 或多色/纹理画布）**
-  自下而上为 `background.png` → 透明整图 `frame.png` → 真文本框。背景与框架均不得使用 `recommended_key` 色值。
-  - 背景提示词：
-    ```text
-    以刚刚显示的这张图片作为唯一编辑目标，在其基础上擦除，只保留画布底色，不要文字、图标、卡片、箭头或图表。
-    ```
-  - 框架提示词（把 `KEY` 换为 `recommended_key`）：
-    ```text
-    以刚刚显示的这张图片作为唯一编辑目标，在其基础上提取一整张框架。纯色背景，背景色值为 KEY。保留容器、原填充、标题条、连线、箭头、示意图表与原图标，形状、大小、位置与源图一致，全部留在这一张图里。不要普通文字，不拆成碎片，任何前景填充、描边或图标都不要使用 KEY。
-    ```
-  抠图命令：
-  ```bash
-  python3 "$S/chroma_key.py" --input "$RUN/frame_raw.png" --out "$RUN/frame.png" --preset frame-safe --scale 2 --force
-  ```
-
-渐变字、徽章装饰字或普通字体难以还原的艺术字可留在图面，不为它们再建重叠文本框。
-
-## 2. 选字体
+## 1. 选字体
 
 按画面字形运行 `pick_font.py`（只要含任何中文必须加 `--cjk`）：
 
@@ -48,21 +19,62 @@ python3 "$S/probe_palette.py" "$RUN/source.png"
 python3 "$S/pick_font.py" --style technical --cjk
 ```
 
-## 3. 自动提取精确文本框坐标（`detect_text_boxes.py`）
+## 2. 通道 A（默认优先）：本地 OCR 定位 + 确定性背景色抹字（`ocr_erase.py`）
 
-不必盲估每个框的像素位置：将 `source.png` 与无字图（通道 A 为 `clean.png`，通道 B 为 `frame_raw.png` 并传 `--key-color KEY`）做像素差分，直接生成带精确 `source_bbox`、`x/y/w/h`、`size_px` 和采样文字颜色的 `layout.json` 初稿：
+绝大多数纯色/卡片学术图（`pastel-airy-ui`、`classic-technical`、`illustrated-modular`）文字印在均匀底色上，**无需调用生图模型擦字**，彻底避免跨模型擦字漏擦、重绘漂移与像素差分误检：
 
 ```bash
-# 通道 A（纯色底快速通道）
-python3 "$S/detect_text_boxes.py" --source "$RUN/source.png" --clean "$RUN/clean.png" \
-  --font "<pick_font 输出>" --solid-canvas --out "$RUN/layout.json"
-
-# 通道 B（三层抠图通道）
-python3 "$S/detect_text_boxes.py" --source "$RUN/source.png" --clean "$RUN/frame_raw.png" \
-  --key-color "<KEY>" --font "<pick_font 输出>" --out "$RUN/layout.json"
+python3 "$S/ocr_erase.py" \
+  --source "$RUN/source.png" \
+  --out-clean "$RUN/clean.png" \
+  --out-layout "$RUN/layout.json" \
+  --font "<pick_font 输出>" \
+  --spec "$RUN/spec.json"   # 可选：有 FigureSpec 时自动匹配校对 OCR 文本，免手填 TODO
 ```
 
-随后对照 `source.png` 将 `texts[]` 中每个 `"TODO"` 替换为源图精确文字（不改写、不合并、只有标题加粗），并将数学上下标拆为 `runs`（例如 `{"text": "F", "italic": true}, {"text": "θ", "italic": true, "subscript": true}`；合成脚本通过 DrawingML `baseline` 自动缩放至约 65%）。
+- **后端自动选择**：macOS 优先调系统自带零依赖 Apple Vision 框架（`--backend vision`），跨平台自动降级到 `rapidocr` 或 `tesseract`。
+- **确定性抹字策略**：对每个文字框外扩采样周边环像素：底色均匀（`p95 <= 18` 且无穿框暗线）直接用中值底色抹平；跨线条/渐变区自动切换字形笔画掩码局部边界插值修补（保住穿框箭线与边框）。
+- **零重绘漂移**：所有非文字区域（卡片圆角、阴影、箭头、手绘图标）保持 100% 原图像素。
+
+## 3. 通道 B（兜底）：AI 擦字 / 三层色度抠图 + 像素差分（`detect_text_boxes.py`）
+
+仅当画面存在大面积复杂渐变/照片纹理背景（`probe_palette.py` 报 `solid_canvas: false`）或 `ocr_erase.py` 报告 `complex_bg_ratio` 偏高且目检擦除不净时使用：
+
+```bash
+python3 "$S/probe_palette.py" "$RUN/source.png"
+```
+
+- **单图 AI 擦字兜底**（`solid_canvas: true` 但文字压复杂局部底纹）：
+  ```text
+  以刚刚显示的这张图片作为唯一编辑目标，仅擦除所有普通可读文字标签，完整保留原有纯色画布底色、卡片填充、浅阴影、连线、箭头、示意曲线与图标。位置、比例与颜色与源图一致，不要改动非文字区域。
+  ```
+  再用 `detect_text_boxes.py` 做像素差分提取 `layout.json` 初稿：
+  ```bash
+  python3 "$S/detect_text_boxes.py" --source "$RUN/source.png" --clean "$RUN/clean.png" \
+    --font "<pick_font 输出>" --solid-canvas --out "$RUN/layout.json"
+  ```
+- **三层色度抠图兜底**（`solid_canvas: false` 多色/纹理画布）：
+  自下而上为 `background.png` → 透明整图 `frame.png` → 真文本框。背景与框架均不得使用 `recommended_key` 色值。
+  - 背景提示词：
+    ```text
+    以刚刚显示的这张图片作为唯一编辑目标，在其基础上擦除，只保留画布底色，不要文字、图标、卡片、箭头或图表。
+    ```
+  - 框架提示词（把 `KEY` 换为 `recommended_key`）：
+    ```text
+    以刚刚显示的这张图片作为唯一编辑目标，在其基础上提取一整张框架。纯色背景，背景色值为 KEY。保留容器、原填充、标题条、连线、箭头、示意图表与原图标，形状、大小、位置与源图一致，全部留在这一张图里。不要普通文字，不拆成碎片，任何前景填充、描边或图标都不要使用 KEY。
+    ```
+  - 抠图与差分提取：
+    ```bash
+    python3 "$S/chroma_key.py" --input "$RUN/frame_raw.png" --out "$RUN/frame.png" --preset frame-safe --scale 2 --force
+    python3 "$S/detect_text_boxes.py" --source "$RUN/source.png" --clean "$RUN/frame_raw.png" \
+      --key-color "<KEY>" --font "<pick_font 输出>" --out "$RUN/layout.json"
+    ```
+
+渐变字、徽章装饰字或普通字体难以还原的艺术字可留在图面，不为它们再建重叠文本框。
+
+## 4. 核对 `layout.json`、校验与合成
+
+核对 `texts[]` 中每段文字（不改写、不合并、只有标题加粗），并将数学上下标拆为 `runs`（例如 `{"text": "F", "italic": true}, {"text": "θ", "italic": true, "subscript": true}`；合成脚本通过 DrawingML `baseline` 自动缩放至约 65%）。
 
 ### `layout.json` 关键字段
 
@@ -80,13 +92,14 @@ python3 "$S/detect_text_boxes.py" --source "$RUN/source.png" --clean "$RUN/frame
 }
 ```
 
-通道 B 需同时包含 `"background": "background.png"` 与 `"frame": "frame.png"`；不得出现 `icons` 字段。
-
-## 4. 校验与合成
+通道 B 三层模式需同时包含 `"background": "background.png"` 与 `"frame": "frame.png"`；不得出现 `icons` 字段。
 
 ```bash
 python3 "$S/layout_guard.py" "$RUN/source.png" "$RUN/layout.json" --strict
 python3 "$S/compose_pptx.py" "$RUN/layout.json" "$RUN/figure.pptx" --preview-dir "$RUN/preview"
+# 同源导出混合矢量文字 SVG（及可选 PDF，适合 Overleaf / LaTeX / Figma）
+python3 "$S/compose_svg.py" "$RUN/layout.json" "$RUN/figure.svg"
+# 若本机装有 rsvg-convert / inkscape / cairosvg，可追加 --out-pdf "$RUN/figure.pdf"
 ```
 
-检查 `$RUN/preview/` 预览图与 `source.png` 是否一致，确认无遮挡或重影后交付 `$RUN/figure.pptx`。
+检查 `$RUN/clean.png` 与 `$RUN/preview/`（若有 Pillow）与 `source.png` 是否一致，确认无遮挡或重影后交付 `$RUN/figure.pptx`。
