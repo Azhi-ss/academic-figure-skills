@@ -1,5 +1,7 @@
 # Academic Figure Skills
 
+**简体中文** | [English](README_EN.md)
+
 ![Version](https://img.shields.io/badge/version-4.6.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
@@ -43,7 +45,7 @@ npx skills add Azhi-ss/academic-figure-skills -l
 
 设计顺序是：读者要看懂什么 → 有证据的结构 → 选定风格或参考图 → 再定布局、锚点和文字 → 把每条边写死 → 出图 → 对照原图检查。风格在布局定稿前就定下，不是写完提示词后补一句形容词。已经选过的风格直接沿用，改图时不再弹菜单。箭头画错时只改端点，不把已定的主区和机制行收成一排等大图标。手绘角色、公式卡和微型图都可以用，但不是每个格子都必须有。多 agent 讨论必须来自材料里的真实交互。
 
-具体见 [提示词设计逻辑](fig-draw/references/prompt-design-logic.md)、[规范编译器与可填充样板](fig-draw/references/json-to-prompt.md)、[矢量后端](fig-draw/references/vector-backends.md) 和 [案例与迁移测试](fig-draw/references/prompt-design-cases.md)。本次提炼参考 Nuwa 的主题框架方法；成品技能没有 Nuwa 运行时依赖。
+具体见 [提示词设计逻辑](fig-draw/references/prompt-design-logic.md)、[规范编译器与可填充样板](fig-draw/references/json-to-prompt.md) 和 [矢量后端](fig-draw/references/vector-backends.md)。本次提炼参考 Nuwa 的主题框架方法；成品技能没有 Nuwa 运行时依赖。
 
 ### 审核记录与图片正确性分开
 
