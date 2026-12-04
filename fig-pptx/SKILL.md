@@ -1,9 +1,7 @@
 ---
 name: fig-pptx
 description: >
-  把已接受的学术示意图做成可编辑 PPTX：干净底图或完整透明框架加真文本框。
-  不把图切成格子或碎片再拼回去。用户要求可编辑文字、可编辑 PPT、fig-pptx，
-  或点名把 AI 图转成 PPTX 时使用。不改源 PNG。结果图的数据点必须保持原样时不要用。
+  Convert an accepted academic diagram into an editable PowerPoint (.pptx) with a clean background or intact transparent frame plus native editable text boxes, without slicing icons into tiles or modifying the source PNG. Skip for quantitative plots whose data points must stay pixel-exact. 把学术示意图转为真文本框可编辑 PPTX。
 metadata:
   version: "2.1.0"
 ---

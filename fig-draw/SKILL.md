@@ -1,6 +1,6 @@
 ---
 name: fig-draw
-description: Design evidence-grounded academic figures and construct, diagnose, or revise scientific prompts, compile FigureSpec v1, and execute native or vector rendering with RenderAudit v2. Routes repo, paper, draft, or reference-figure inputs through fig-analyze first; hands accepted figures to fig-pptx when asked for editable PowerPoint.
+description: Design evidence-grounded academic paper figures and architecture diagrams; construct, diagnose, or revise prompts, compile FigureSpec v1, and run native or vector rendering with RenderAudit v2. Routes repo/paper/reference inputs to fig-analyze first and editable PowerPoint requests to fig-pptx. 学术论文配图、架构图设计与生图审计。
 metadata:
   version: "2.5.0"
   stages: [writing, research, review]

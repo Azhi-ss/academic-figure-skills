@@ -1,6 +1,6 @@
 ---
 name: fig-analyze
-description: 把仓库、论文/草稿、参考图分析成可交接结果（SemanticArchitecture@1、FigurePlan@1、ReferenceAnalysis@1），不写 prompt，也不生图。
+description: Analyze code repositories, paper drafts, and reference figures into evidence-grounded handoff specs (SemanticArchitecture@1, FigurePlan@1, ReferenceAnalysis@1) without writing image prompts or rendering. 分析代码仓库、论文草稿与参考图，产出可交接架构与配图方案。
 metadata:
   version: "1.1.0"
 ---
