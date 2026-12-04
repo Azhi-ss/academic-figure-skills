@@ -117,6 +117,10 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertTrue(html_path.is_file())
             html_text = html_path.read_text(encoding="utf-8")
             self.assertIn("Content-Security-Policy", html_text)
+            self.assertIn("评测看板", html_text)
+            self.assertIn("版本汇总对比", html_text)
+            self.assertIn("数据集切分对比", html_text)
+            self.assertIn("逐题评测明细", html_text)
             self.assertIn("100.0%", html_text)
             self.assertIn("0.0%", html_text)
 
