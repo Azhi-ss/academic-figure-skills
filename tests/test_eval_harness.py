@@ -17,7 +17,7 @@ sys.path.insert(0, str(EVALS))
 
 from build_report import build_report  # noqa: E402
 from grader import grade_case  # noqa: E402
-from run_eval import _materialize_workspace, _parse_agy_events, compute_harness_sha, run_eval  # noqa: E402
+from run_eval import _materialize_workspace, _parse_agy_events, _parse_pi_events, compute_harness_sha, run_eval  # noqa: E402
 
 
 class EvalHarnessTests(unittest.TestCase):
@@ -246,6 +246,30 @@ class EvalHarnessTests(unittest.TestCase):
             err_obj = json.loads(err_lines[0])
             self.assertEqual("quota_exhausted", err_obj["failure_class"])
             self.assertEqual("sg_01_direct_draw_unnamed_style", err_obj["prompt_id"])
+
+    def test_parse_pi_events_sums_per_turn_usage_and_reads_tools(self) -> None:
+        def usage(i: int, o: int, cr: int) -> dict:
+            return {"input": i, "output": o, "cacheRead": cr, "cacheWrite": 0, "reasoning": 0}
+
+        call = {"type": "toolCall", "id": "t1", "name": "bash", "arguments": {"command": "echo hi"}}
+        stream = "\n".join(
+            [
+                json.dumps({"type": "message_end", "message": {"role": "system", "content": ""}}),
+                json.dumps({"type": "message_end", "message": {"role": "assistant", "model": "m-x", "content": [call], "usage": usage(66, 58, 1536), "stopReason": "toolUse"}}),
+                json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "content": [{"type": "text", "text": "hi\n"}], "isError": False}}),
+                json.dumps({"type": "message_end", "message": {"role": "assistant", "model": "m-x", "content": [{"type": "text", "text": "DONE"}], "usage": usage(75, 4, 1600), "stopReason": "stop"}}),
+                json.dumps({"type": "agent_end", "messages": []}),
+            ]
+        )
+        parsed = _parse_pi_events(stream)
+        self.assertEqual("DONE", parsed["reply"])
+        self.assertEqual("m-x", parsed["model"])
+        self.assertEqual(1, parsed["tool_calls"])
+        self.assertEqual("SUCCESS", parsed["result_status"])
+        self.assertEqual(141, parsed["usage"]["input_tokens"])
+        self.assertEqual(62, parsed["usage"]["output_tokens"])
+        self.assertEqual(3136, parsed["usage"]["cache_read_input_tokens"])
+        self.assertEqual(["tool_call", "tool_result", "assistant"], [t["role"] for t in parsed["turns"]])
 
     def test_forbidden_terms_check_catches_leaks_and_honors_negation_phrases(self) -> None:
         eh04 = next(c for c in self.cases if c["id"] == "eh_04_repo_plumbing_omitted")

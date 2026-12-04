@@ -30,7 +30,8 @@ from grader import grade_case  # noqa: E402
 
 AGY_BIN = os.environ.get("AGY_BIN", "/Users/dp/.local/bin/agy")
 CODEX_BIN = os.environ.get("CODEX_BIN", "/opt/homebrew/bin/codex")
-LIVE_ENGINES = {"agy", "codex"}
+PI_BIN = os.environ.get("PI_BIN", "pi")
+LIVE_ENGINES = {"agy", "codex", "pi"}
 DEFAULT_FLOW = REPO_ROOT / ".claude" / "hillclimb" / "fig-draw"
 DEFAULT_CASES = EVALS_DIR / "cases.json"
 TRANSIENT_ERR_RE = re.compile(r"\b(429|502|503|504|529|rate limit|overloaded|temporarily unavailable)\b", re.I)
@@ -632,6 +633,181 @@ def _run_agy_with_retries(
     raise RuntimeError("unreachable retry exhaustion")
 
 
+def _split_pi_model(model: str | None) -> tuple[str | None, str | None]:
+    """Split 'provider/model-id' into (provider, model-id); bare ids return (None, id)."""
+
+    if not model:
+        return None, None
+    if "/" in model:
+        provider, _, mid = model.partition("/")
+        return provider, mid
+    return None, model
+
+
+def _parse_pi_events(stdout_text: str) -> dict[str, Any]:
+    """Parse `pi -p --mode json` events. Usage is per model call, so sum assistant message_end events."""
+
+    turns: list[dict[str, Any]] = []
+    assistant_texts: list[str] = []
+    final_text = ""
+    error_parts: list[str] = []
+    usage = _usage_from_agy(None)
+    tool_calls = 0
+    served_model: str | None = None
+    last_stop = ""
+
+    for line in stdout_text.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") != "message_end":
+            continue
+        msg = ev.get("message") or {}
+        role = msg.get("role")
+        if role == "assistant":
+            if not served_model and isinstance(msg.get("model"), str):
+                served_model = msg["model"]
+            u = msg.get("usage") or {}
+            usage["input_tokens"] += int(u.get("input") or 0)
+            usage["output_tokens"] += int(u.get("output") or 0)
+            usage["cache_read_input_tokens"] += int(u.get("cacheRead") or 0)
+            usage["cache_creation_input_tokens"] += int(u.get("cacheWrite") or 0)
+            usage["reasoning_output_tokens"] += int(u.get("reasoning") or 0)
+            last_stop = str(msg.get("stopReason") or "")
+            if isinstance(msg.get("errorMessage"), str) and msg["errorMessage"].strip():
+                error_parts.append(msg["errorMessage"].strip())
+            texts: list[str] = []
+            for block in msg.get("content") or []:
+                if not isinstance(block, dict):
+                    continue
+                btype = block.get("type")
+                if btype == "text" and block.get("text"):
+                    texts.append(str(block["text"]))
+                elif btype == "thinking" and block.get("thinking"):
+                    turns.append({"role": "assistant", "content": "", "thinking": str(block["thinking"])[:4000]})
+                elif btype == "toolCall":
+                    tool_calls += 1
+                    args_obj = block.get("arguments")
+                    args_str = json.dumps(args_obj, ensure_ascii=False, indent=2) if args_obj is not None else ""
+                    turns.append({"role": "tool_call", "name": str(block.get("name") or "tool"), "content": args_str[:4000]})
+            text = "\n".join(texts).strip()
+            if text:
+                assistant_texts.append(text)
+                final_text = text
+                turns.append({"role": "assistant", "content": text})
+        elif role == "toolResult":
+            parts = [str(b.get("text", "")) for b in (msg.get("content") or []) if isinstance(b, dict) and b.get("type") == "text"]
+            body = "\n".join(parts)
+            if msg.get("isError"):
+                body = "[error] " + body
+            turns.append({"role": "tool_result", "name": str(msg.get("toolName") or "tool"), "content": body[:4000]})
+
+    if last_stop == "stop":
+        stop_reason, status = "end_turn", "SUCCESS"
+    elif last_stop == "length":
+        stop_reason, status = "max_tokens", "SUCCESS"
+    else:
+        stop_reason, status = (last_stop or "error").lower(), "ERROR"
+        error_parts.append(f"pi last stopReason={last_stop or 'none'}")
+
+    return {
+        "turns": turns,
+        "reply": final_text or "\n\n".join(assistant_texts).strip(),
+        "error_messages": "\n".join(error_parts).strip(),
+        "usage": usage,
+        "tool_calls": tool_calls,
+        "model": served_model,
+        "stop_reason": stop_reason,
+        "result_status": status,
+        "finished_reason": last_stop,
+        "structured_output": None,
+    }
+
+
+def _run_pi_once(
+    prompt: str,
+    cwd: Path,
+    *,
+    model: str | None,
+    timeout_s: int,
+    no_tools: bool = False,
+) -> tuple[int, dict[str, Any], float, str]:
+    provider, model_id = _split_pi_model(model)
+    cmd = [
+        PI_BIN,
+        "-p",
+        "--mode",
+        "json",
+        "--no-session",
+        "--no-extensions",
+        "--no-mcp",
+        "--no-skills",
+        "--no-context-files",
+        "--thinking",
+        "low",
+    ]
+    if no_tools:
+        cmd.append("--no-tools")
+    if provider:
+        cmd.extend(["--provider", provider])
+    if model_id:
+        cmd.extend(["--model", model_id])
+    cmd.extend(["--", prompt])
+
+    t0 = time.monotonic()
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd.resolve()),
+        capture_output=True,
+        text=True,
+        timeout=timeout_s,
+    )
+    latency_s = time.monotonic() - t0
+    return proc.returncode, _parse_pi_events(proc.stdout), latency_s, proc.stderr
+
+
+def _run_pi_with_retries(
+    prompt: str,
+    cwd: Path,
+    *,
+    model: str | None,
+    timeout_s: int,
+    max_retries: int = 2,
+    no_tools: bool = False,
+) -> tuple[dict[str, Any], float, int]:
+    attempts = 0
+    for attempt in range(max_retries + 1):
+        attempts += 1
+        try:
+            rc, parsed, latency_s, stderr = _run_pi_once(prompt, cwd, model=model, timeout_s=timeout_s, no_tools=no_tools)
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError(f"wall-clock ceiling {timeout_s}s exceeded") from exc
+
+        combined_err = "\n".join(p for p in (parsed.get("error_messages", ""), stderr or "") if p)
+        low_err = combined_err.lower()
+        if not parsed["turns"] and ("operation not permitted" in low_err or "eperm" in low_err):
+            raise PermissionError(f"pi_sandbox_blocked: {combined_err.strip()[:240]}")
+        ok = rc == 0 and parsed.get("result_status") == "SUCCESS" and bool(parsed["reply"] or parsed["tool_calls"])
+        if not ok and QUOTA_ERR_RE.search(combined_err):
+            raise RuntimeError(f"quota_exhausted: {combined_err.strip()[:400]}")
+        if ok:
+            if not _models_compatible(_split_pi_model(model)[1], parsed.get("model")):
+                raise ValueError(f"served_model_mismatch: requested={model!r} served={parsed.get('model')!r}")
+            u = parsed["usage"]
+            if int(u.get("input_tokens") or 0) == 0 and int(u.get("output_tokens") or 0) == 0:
+                raise RuntimeError("missing_usage_tokens: pi exited 0 with zero input/output tokens")
+            return parsed, latency_s, attempts
+        if attempt < max_retries and TRANSIENT_ERR_RE.search(combined_err):
+            time.sleep((1.5 * (2**attempt)) + random.uniform(0.1, 0.8))
+            continue
+        raise RuntimeError(f"pi_exit_{rc}: {combined_err.strip()[:400]}")
+    raise RuntimeError("unreachable retry exhaustion")
+
+
 def _build_judge_prompt(case: dict[str, Any], reply: str, spec: dict[str, Any] | None) -> str:
     spec_excerpt = json.dumps(spec, ensure_ascii=False)[:6000] if spec else "NO_SPEC_FILE"
     expect_spec = case.get("checks", {}).get("expect_spec", True)
@@ -681,6 +857,28 @@ def _extract_json_dict(raw_text: str) -> dict[str, Any]:
         if isinstance(obj, dict):
             return obj
     raise ValueError(f"Judge response did not contain a valid JSON object: {text[:200]!r}")
+
+
+def _make_pi_judge(judge_model: str, timeout_s: int):
+    def judge_fn(case: dict[str, Any], reply: str, spec: dict[str, Any] | None):
+        with tempfile.TemporaryDirectory() as jtmp:
+            jdir = Path(jtmp)
+            (jdir / ".git").mkdir(exist_ok=True)
+            judge_prompt = (
+                _build_judge_prompt(case, reply, spec)
+                + "\nReply with ONLY one JSON object, no code fences: "
+                '{"score": <number 0-10>, "reason": "<one sentence>"}'
+            )
+            parsed, _lat, _att = _run_pi_with_retries(
+                judge_prompt, jdir, model=judge_model, timeout_s=timeout_s, no_tools=True
+            )
+            data = _extract_json_dict(parsed["reply"])
+            return float(data["score"]), str(data["reason"]), {
+                "judge_model": parsed.get("model") or judge_model,
+                "judge_usage": parsed.get("usage"),
+            }
+
+    return judge_fn
 
 
 def _make_agy_judge(judge_model: str, timeout_s: int):
@@ -838,6 +1036,8 @@ def run_eval(args: argparse.Namespace) -> int:
     skill_src = _variant_skill_source(flow_dir, args.variant)
     if args.engine == "agy" and args.judge_model:
         judge_fn = _make_agy_judge(args.judge_model, args.timeout_s)
+    elif args.engine == "pi" and args.judge_model:
+        judge_fn = _make_pi_judge(args.judge_model, args.timeout_s)
     elif args.engine == "codex" and args.judge_model:
         judge_fn = _make_codex_judge(args.judge_model, args.timeout_s)
     else:
@@ -867,7 +1067,20 @@ def run_eval(args: argparse.Namespace) -> int:
                 f"{case['prompt']}"
             )
             try:
-                if args.engine == "agy":
+                if args.engine == "pi":
+                    parsed, latency_s, attempts = _run_pi_with_retries(
+                        user_prompt,
+                        trial_dir,
+                        model=args.model,
+                        timeout_s=args.timeout_s,
+                    )
+                    reply = parsed["reply"]
+                    turns = [{"role": "user", "content": user_prompt}] + parsed["turns"]
+                    usage = parsed["usage"]
+                    tool_calls = parsed["tool_calls"]
+                    served_model = parsed.get("model") or args.model or "pi-default"
+                    stop_reason = parsed.get("stop_reason", "end_turn")
+                elif args.engine == "agy":
                     parsed, latency_s, attempts = _run_agy_with_retries(
                         user_prompt,
                         trial_dir,
@@ -1010,7 +1223,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--flow", default=str(DEFAULT_FLOW), help="Hillclimb flow directory")
     parser.add_argument("--cases", default=str(DEFAULT_CASES), help="Cases JSON file")
     parser.add_argument("--variant", default="v1", help="Variant directory (baseline, v1, ...)")
-    parser.add_argument("--engine", choices=("agy", "codex", "oracle", "null"), default="agy")
+    parser.add_argument("--engine", choices=("agy", "pi", "codex", "oracle", "null"), default="agy")
     parser.add_argument("--model", default=None, help="Engine model ID")
     parser.add_argument("--judge-model", default=None, help="Independent judge model ID")
     parser.add_argument("--reps", type=int, default=1, help="Repetitions per case")

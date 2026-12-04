@@ -270,7 +270,7 @@ AI:  [view_image(original) → RenderAudit v2 → 当前最佳图作第一引用
 | **pastel-airy-ui** | LLM Token 流、Agent 交互界面、概念决策循环 | 纯白浮动卡片、CLI 终端仿真视窗、悬浮柔彩 Token/Pill、高留白比率 | **SWE-agent** (ICML 2024) Fig 2<br>**ReAct** (ICLR 2023) Fig 1<br>**Reflexion** (NeurIPS 2023) Fig 1 |
 | **reference-led** | 用户给出参考图且其语法不应被 preset 覆盖 | 如实继承观察到的 surface/composition，不自动转成手绘柔彩 | 用户提供的任意顶刊/顶会论文原图 |
 
-内容关系、用户偏好、参考图、可访问性与黑白印刷配方见 [`fig-draw/references/palettes.md`](fig-draw/references/palettes.md) 的 **Scene → palette decision** 与 **Worked decision recipes**。venue/domain 名称本身不选择颜色。
+内容关系、用户偏好、参考图、可访问性与黑白印刷配方见 [`fig-draw/references/palettes.md`](fig-draw/references/palettes.md) 的 **Scene → palette decision**。venue/domain 名称本身不选择颜色。
 
 | 经典配色方案 | 适用场景 |
 |-----|---------|
