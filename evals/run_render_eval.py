@@ -12,11 +12,13 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -59,7 +61,11 @@ def _labels(spec: dict[str, Any]) -> tuple[list[str], list[dict[str, str]], list
     topo = spec.get("topology") or {}
     comps = [c for c in (topo.get("components") or []) if isinstance(c, dict)]
     by_id = {c.get("id"): str(c.get("label", c.get("id"))) for c in comps}
-    nodes = [str(c.get("label", c.get("id"))) for c in comps]
+    nodes = []
+    for c in comps:
+        accepted = [str(c.get("label", c.get("id")))]
+        accepted += [str(t) for t in (c.get("visible_text") or []) if str(t).strip() and str(t) not in accepted]
+        nodes.append(" | ".join(accepted))
     edges = []
     for c in topo.get("connections") or []:
         if not isinstance(c, dict):
@@ -122,7 +128,8 @@ def _vision_judge(image: Path, spec: dict[str, Any], judge_model: str, timeout_s
     prompt = (
         "You are a strict visual auditor of an academic figure. The attached image figure.png must match this specification. "
         "Look only at what is actually drawn.\n\n"
-        f"NODES (each must be visible with its exact label text):\n{node_lines}\n\n"
+        f"NODES (each must be visible; a node passes if ANY of its '|'-separated texts is drawn as its label, "
+        f"e.g. a decision diamond may show only its condition):\n{node_lines}\n\n"
         f"EDGES (each must be drawn as an arrow between exactly these nodes, in the stated direction):\n{edge_lines or '  (none)'}\n\n"
         f"ALLOWED VISIBLE TEXT: {json.dumps(vis, ensure_ascii=False)}\n\n"
         "Answer with ONLY one JSON object, no code fences:\n"
@@ -154,7 +161,28 @@ def _vision_judge(image: Path, spec: dict[str, Any], judge_model: str, timeout_s
     return data, {"judge_model": parsed.get("model") or judge_model, "judge_usage": parsed["usage"]}
 
 
-def _grade(data: dict[str, Any]) -> tuple[dict[str, float], dict[str, str]]:
+def _norm_text(s: str) -> str:
+    return "".join(unicodedata.normalize("NFKC", str(s)).lower().split())
+
+
+def _spec_closed(spec: dict[str, Any], case: dict[str, Any]) -> tuple[float, list[str]]:
+    """Every visible string must be traceable to the user request or the case fixtures (no invented labels)."""
+
+    sources = [str(case.get("prompt", ""))]
+    for content in (case.get("fixtures") or {}).values():
+        sources.append(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False))
+    haystack = _norm_text("\n".join(sources))
+    _nodes, _edges, vis = _labels(spec)
+    invented = []
+    for v in vis:
+        # A compound label such as "Yes: LLM-Fidelity Loop" is fine when every piece is sourced.
+        pieces = [p for p in re.split(r"[:：/|,，·]", v) if _norm_text(p)]
+        if any(_norm_text(p) not in haystack for p in pieces):
+            invented.append(v)
+    return (0.0 if invented else 1.0), invented
+
+
+def _grade(data: dict[str, Any], spec_closed: float, invented: list[str]) -> tuple[dict[str, float], dict[str, str]]:
     n = [bool(x) for x in data["nodes"]]
     e = [bool(x) for x in data["edges"]]
     node_recall = sum(n) / len(n) if n else 1.0
@@ -162,9 +190,10 @@ def _grade(data: dict[str, Any]) -> tuple[dict[str, float], dict[str, str]]:
     text_ok = 1.0 if data.get("text_ok") else 0.0
     no_extra = 1.0 if data.get("no_extra") else 0.0
     score = float(data.get("score", 0))
-    passed = 1.0 if (node_recall == 1.0 and edge_recall == 1.0 and text_ok and no_extra and score >= 7.0) else 0.0
+    passed = 1.0 if (node_recall == 1.0 and edge_recall == 1.0 and text_ok and no_extra and score >= 7.0 and spec_closed) else 0.0
     grade = {
         "render_pass": passed,
+        "spec_closed": spec_closed,
         "node_recall": node_recall,
         "edge_recall": edge_recall,
         "text_ok": text_ok,
@@ -172,6 +201,8 @@ def _grade(data: dict[str, Any]) -> tuple[dict[str, float], dict[str, str]]:
         "vision_score": score,
     }
     expl = {"vision_score": str(data.get("reason", ""))}
+    if invented:
+        expl["spec_closed"] = "规格中出现用户未给出的可见文字：" + "；".join(invented[:6])
     return grade, expl
 
 
@@ -233,7 +264,7 @@ def run(args: argparse.Namespace) -> int:
             turns = [{"role": "user", "content": user_prompt}] + parsed["turns"]
             trace_rel = f"{args.variant}/traces/{cid}_rep{rep}.json"
             row: dict[str, Any] = {
-                "prompt_id": cid, "rep": rep, "split": "train", "tags": case.get("tags", []), "prompt": case["prompt"],
+                "prompt_id": cid, "rep": rep, "split": case.get("split", "train"), "tags": case.get("tags", []), "prompt": case["prompt"],
                 "stop_reason": parsed["stop_reason"], "status": "ok", "model": parsed.get("model") or args.model,
                 "attempts": attempts, "tool_calls": parsed["tool_calls"], "usage": parsed["usage"],
                 "trace_path": trace_rel, "meta": {"changed_files": _changed_files(trial, initial)},
@@ -241,19 +272,22 @@ def run(args: argparse.Namespace) -> int:
             if not isinstance(spec, dict) or not str(spec.get("prompt", "")).strip():
                 row.update(
                     latency_s=round(spec_latency, 3),
-                    grade={"render_pass": 0.0, "node_recall": 0.0, "edge_recall": 0.0, "text_ok": 0.0, "no_extra": 0.0, "vision_score": 0.0},
+                    grade={"render_pass": 0.0, "spec_closed": 0.0, "node_recall": 0.0, "edge_recall": 0.0, "text_ok": 0.0, "no_extra": 0.0, "vision_score": 0.0},
                     explanation={"vision_score": "技能未产出含 prompt 的 FigureSpec，无法渲染"},
                 )
                 (vdir / "traces" / f"{cid}_rep{rep}.json").write_text(json.dumps(turns, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 _append_jsonl(results_path, row)
                 return f"FAIL(no spec) {cid}#rep{rep}"
 
+            (vdir / "specs").mkdir(exist_ok=True)
+            (vdir / "specs" / f"{cid}_rep{rep}.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            closed, invented = _spec_closed(spec, case)
             try:
                 img, codex_parsed, render_latency = _render_with_codex(spec, trial, args.render_model, args.render_timeout_s)
                 saved = vdir / "images" / f"{cid}_rep{rep}.png"
                 shutil.copy2(img, saved)
                 data, judge_meta = _vision_judge(saved, spec, args.judge_model, args.timeout_s)
-                grade, expl = _grade(data)
+                grade, expl = _grade(data, closed, invented)
             except TimeoutError as exc:
                 return fail("timeout", exc)
             except Exception as exc:  # noqa: BLE001

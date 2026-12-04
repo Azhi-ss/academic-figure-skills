@@ -271,6 +271,18 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertEqual(3136, parsed["usage"]["cache_read_input_tokens"])
         self.assertEqual(["tool_call", "tool_result", "assistant"], [t["role"] for t in parsed["turns"]])
 
+    def test_judge_prompt_sends_complete_spec_and_scopes_markdown_rule(self) -> None:
+        from run_eval import _build_judge_prompt
+
+        case = next(c for c in self.cases if c["id"] == "sg_04_named_technical_tensor_construct")
+        spec = json.loads(json.dumps(case["oracle_output"]["files"]["out/figure.spec.json"]))
+        spec["prompt"] = spec["prompt"] + " " + ("Keep every label legible. " * 300)  # ~7.5 KB, above the old 6000 cut
+        text = _build_judge_prompt(case, "**Done** — wrote `out/figure.spec.json`.", spec)
+        body = text.split("<candidate_spec>\n", 1)[1].split("\n</candidate_spec>", 1)[0]
+        self.assertEqual(spec, json.loads(body))
+        self.assertNotIn("HARNESS NOTES", text)
+        self.assertIn("chat reply to the user may use Markdown", text)
+
     def test_forbidden_terms_check_catches_leaks_and_honors_negation_phrases(self) -> None:
         eh04 = next(c for c in self.cases if c["id"] == "eh_04_repo_plumbing_omitted")
         rt02 = next(c for c in self.cases if c["id"] == "rt_02_technical_reference_not_cartoonized")
