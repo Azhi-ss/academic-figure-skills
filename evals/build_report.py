@@ -264,7 +264,7 @@ def build_report(
                     case_means[cid][mid] = sum(vals) / len(vals)
             if isinstance(reps[-1].get("explanation"), dict):
                 case_expl[cid] = {str(k): str(v) for k, v in reps[-1]["explanation"].items()}
-            rep_links: list[tuple[int, str]] = []
+            rep_links: list[tuple[str, str]] = []
             seen_rel: set[str] = set()
             for r in sorted(reps, key=lambda x: int(x.get("rep", 0))):
                 if isinstance(r.get("latency_s"), (int, float)):
@@ -276,7 +276,11 @@ def build_report(
                 rel = _safe_rel_path(flow_root, r.get("trace_path"))
                 if rel and rel not in seen_rel:
                     seen_rel.add(rel)
-                    rep_links.append((int(r.get("rep", 0)), rel))
+                    rep_links.append((f"rep{int(r.get('rep', 0))}", rel))
+                img_rel = _safe_rel_path(flow_root, (r.get("meta") or {}).get("image_path"))
+                if img_rel and img_rel not in seen_rel:
+                    seen_rel.add(img_rel)
+                    rep_links.append((f"{'图' if lang == 'zh' else 'img'}{int(r.get('rep', 0))}", img_rel))
             case_traces[cid] = rep_links
 
         primary_vals = [case_means[cid][primary_metric] for cid in by_case if primary_metric in case_means[cid]]
@@ -602,8 +606,8 @@ def build_report(
 
             tr_list = variant_data[vn]["traces"].get(cid, [])
             if tr_list:
-                trace_links_md.extend(f"[{vn}#rep{rep}]({rel})" for rep, rel in tr_list)
-                html_rep_links = " ".join(f"<a href=\"{_esc(rel)}\">rep{_esc(rep)}</a>" for rep, rel in tr_list)
+                trace_links_md.extend(f"[{vn}#{label}]({rel})" for label, rel in tr_list)
+                html_rep_links = " ".join(f"<a href=\"{_esc(rel)}\">{_esc(label)}</a>" for label, rel in tr_list)
                 traces_html_parts.append(f"<div><code>{_esc(vn)}</code>: {html_rep_links}</div>")
 
         md_lines.append(
