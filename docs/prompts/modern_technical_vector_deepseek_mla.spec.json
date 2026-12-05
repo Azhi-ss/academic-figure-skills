@@ -1,108 +1,132 @@
 {
   "schema": "academic-figure/FigureSpec@1",
   "figure_id": "deepseek_v3_fig2_mla",
-  "plan_revision": "plan-1",
+  "plan_revision": "plan-2",
   "sources": [
     {
       "kind": "paper",
       "uri_or_path": "https://arxiv.org/abs/2412.19437",
       "revision_or_page": "Figure 2",
-      "evidence": "DeepSeek-V3 Multi-Head Latent Attention (MLA) and DeepSeekMoE architecture overview"
+      "evidence": "DeepSeek-V3 Multi-Head Latent Attention (MLA) low-rank KV compression, decoupled RoPE keys/queries, and DeepSeekMoE dynamic routing with shared expert"
     }
   ],
-  "prompt": "Figure Type and Communication Goal:\nTechnical vector AI architecture diagram on pure white canvas (#FFFFFF), aspect ratio 16:9, illustrating the Multi-Head Latent Attention (MLA) and DeepSeekMoE dynamic routing framework of DeepSeek-V3 (arXiv:2412.19437 Figure 2). No top title banner across the canvas.\n\nComposition and Layout Proportions:\nThree structured rectangular panels side-by-side filling 100% of the canvas height. Left Panel (Low-Rank KV Compression, 28% width), Center Hero Panel (Multi-Head Latent Attention Core, 44% width), Right Panel (DeepSeekMoE Dynamic Routing, 28% width).\n\nStructured Panels and SVMC Visual Metaphors:\n1. Left Panel (Low-Rank KV Compression, Soft Ice-Blue tint #F0F9FF, Navy outline #0284C7): Top inner pill header 'Low-Rank KV Compression'. Inside shows token input vector bar Input h_t (d=7168) in cobalt blue passing downward through down-projection matrix W_DKV into an emerald-green compressed latent bar c_t^KV (dim d_c=512). The latent bar splits into two branches: Decompressed Key k_t^C + RoPE Key k_t^R (amber bar with [R] badge) and Decompressed Value v_t^C (cyan bar).\n2. Center Hero Panel (Multi-Head Latent Attention, Soft Slate tint #F8FAFC, Dark Slate outline #334155): Top inner pill header 'Multi-Head Latent Attention (MLA)'. Top shows Query vector q_t split into content q_t^C and RoPE q_t^R. Middle shows Decoupled Multi-Head Attention computation with a square matrix heatmap grid [Softmax(Q · K^T / sqrt(d))] displaying diagonal attention weights and dimension tags d_h=128, n_heads=128. Bottom shows down-arrow into Multi-Head Concatenation & Out-Projection W_O leading to output representation.\n3. Right Panel (DeepSeekMoE Dynamic Routing, Soft Lavender tint #FAF5FF, Deep Purple outline #9333EA): Top inner pill header 'DeepSeekMoE Dynamic Routing'. Top shows representation entering a Softmax Gating Router with a mini horizontal probability bar chart showing top-8 selected scores. Middle shows 8 parallel vertical expert modules (Expert 1 to Expert 8) alongside a distinct green Shared Expert block. Bottom shows element-wise summation circle [⊕] combining expert outputs with a clean residual bypass line.\n\nTopology and Typed Connections:\nInput h_t -> W_DKV -> c_t^KV (solid executed arrow).\nc_t^KV -> k_t^C, k_t^R, v_t^C (branching solid arrows).\nq_t, k_t, v_t -> Multi-Head Attention Heatmap Matrix (solid converging arrows).\nAttention Heatmap -> W_O -> MoE Router (solid executed arrow).\nMoE Router -> Parallel Experts 1-8 and Shared Expert (gated routing lines).\nExperts -> Element-wise Summation [⊕] -> Output (converging solid arrows with residual bypass).\nDraw no other inter-module connections.\n\nVisible Text Closed List:\nPanel 1: 'Low-Rank KV Compression', 'Input h_t (d=7168)', 'Down-Projection W_DKV', 'Latent c_t^KV (d_c=512)', 'Key k_t^C', 'RoPE Key k_t^R', 'Value v_t^C'.\nPanel 2: 'Multi-Head Latent Attention (MLA)', 'Query q_t', 'Content q_t^C', 'RoPE q_t^R', 'Softmax(Q · K^T / sqrt(d))', 'd_h=128, n_heads=128', 'Out-Projection W_O'.\nPanel 3: 'DeepSeekMoE Dynamic Routing', 'Softmax Gating Router', 'Top-8 Gated Scores', 'Expert 1', 'Expert 2', 'Expert 3', 'Expert 8', 'Shared Expert', 'Residual Bypass'.\n\nStyle Grammar and Paired Color Tokens:\nSurface profile: modern-technical-vector.\nPanel 1: Fill #F0F9FF, Outline #0284C7, Accent #0284C7.\nPanel 2: Fill #F8FAFC, Outline #334155, Accent #475569.\nPanel 3: Fill #FAF5FF, Outline #9333EA, Accent #9333EA.\nTypography: Clean mathematical sans-serif (Inter/Helvetica), bold pill titles, monospace tensor dimensions.\n\nNegative Constraints and Exclusions:\nNo overall top title banner across canvas. No markdown formatting symbols (#, **, -, |). No SaaS drop shadows. No 3D rendering. No transparent background. No floating labels outside containers. No dark canvas background. Aspect ratio 16:9.",
+  "prompt": "Create a publication-ready 16:9 technical vector architecture diagram on a pure white canvas (#FFFFFF) explaining the Multi-Head Latent Attention (MLA) and DeepSeekMoE dynamic routing architecture of DeepSeek-V3. Arrange three aligned rectangular panels from left to right with crisp 1.5px strokes, small restrained corner radii, and clean flat surfaces. The left panel (28% width, pale ice-blue fill #F0F9FF with #0072B2 outline) is headed Low-Rank KV Compression and shows Input h with subscript t (d = 7168) as a cobalt tensor bar feeding downward through Down-Projection W with subscript DKV into a compact emerald tensor bar Latent c with subscript t and superscript KV (d with subscript c = 512), which branches into three horizontal tensor slices: Key k with subscript t and superscript C, RoPE Key k with subscript t and superscript R, and Value v with subscript t and superscript C. The center hero panel (44% width, pale slate fill #F8FAFC with #334155 outline) is headed Multi-Head Latent Attention (MLA) and shows Query q with subscript t splitting into Content q with subscript t and superscript C and RoPE q with subscript t and superscript R, converging with the keys and values into a square attention weight grid labeled Softmax(Q · K transpose / square root of d) alongside 128 Heads (d with subscript h = 128), followed downward by Out-Projection W with subscript O. The right panel (28% width, pale amber-ochre tint #FFFBEB with #E69F00 outline) is headed DeepSeekMoE Dynamic Routing and shows the projected representation entering Softmax Gating Router with a compact Top-8 Gated Scores bar strip dispatching across Routed Experts 1–8 in parallel with a distinct emerald Shared Expert block, both converging with a clean orthogonal Residual Bypass line into Element-wise Sum ⊕. Route every connection with precise 90-degree horizontal and vertical orthogonal solid arrows: connect Input hₜ to Down-Projection Wᴅᴋᴠ to Latent cₜᴷⱽ, branch Latent cₜᴷⱽ to Key kₜᶜ, RoPE Key kₜᴿ, and Value vₜᶜ, route Query qₜ through Content qₜᶜ and RoPE qₜᴿ together with Key kₜᶜ, RoPE Key kₜᴿ, and Value vₜᶜ into Softmax(Q · Kᵀ / √d), continue forward to Out-Projection Wₒ, feed both Softmax Gating Router (into Routed Experts 1–8) and Shared Expert, and merge Routed Experts 1–8, Shared Expert, and Residual Bypass at Element-wise Sum ⊕. Draw no other inter-module connections. Visible text is strictly limited to Low-Rank KV Compression, Input hₜ (d = 7168), Down-Projection Wᴅᴋᴠ, Latent cₜᴷⱽ (d꜀ = 512), Key kₜᶜ, RoPE Key kₜᴿ, Value vₜᶜ, Multi-Head Latent Attention (MLA), Query qₜ, Content qₜᶜ, RoPE qₜᴿ, Softmax(Q · Kᵀ / √d), 128 Heads (dₕ = 128), Out-Projection Wₒ, DeepSeekMoE Dynamic Routing, Softmax Gating Router, Top-8 Gated Scores, Routed Experts 1–8, Shared Expert, Residual Bypass, and Element-wise Sum ⊕, rendered in crisp technical sans-serif with clean printed subscripts and superscripts. Aspect ratio 16:9.",
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
   "visible_text": [
     "Low-Rank KV Compression",
-    "Input h_t (d=7168)",
-    "Down-Projection W_DKV",
-    "Latent c_t^KV (d_c=512)",
-    "Key k_t^C",
-    "RoPE Key k_t^R",
-    "Value v_t^C",
+    "Input hₜ (d = 7168)",
+    "Down-Projection Wᴅᴋᴠ",
+    "Latent cₜᴷⱽ (d꜀ = 512)",
+    "Key kₜᶜ",
+    "RoPE Key kₜᴿ",
+    "Value vₜᶜ",
     "Multi-Head Latent Attention (MLA)",
-    "Query q_t",
-    "Content q_t^C",
-    "RoPE q_t^R",
-    "Softmax(Q · K^T / sqrt(d))",
-    "d_h=128, n_heads=128",
-    "Out-Projection W_O",
+    "Query qₜ",
+    "Content qₜᶜ",
+    "RoPE qₜᴿ",
+    "Softmax(Q · Kᵀ / √d)",
+    "128 Heads (dₕ = 128)",
+    "Out-Projection Wₒ",
     "DeepSeekMoE Dynamic Routing",
     "Softmax Gating Router",
     "Top-8 Gated Scores",
-    "Expert 1",
-    "Expert 2",
-    "Expert 3",
-    "Expert 8",
+    "Routed Experts 1–8",
     "Shared Expert",
-    "Residual Bypass"
+    "Residual Bypass",
+    "Element-wise Sum ⊕"
   ],
   "topology": {
     "components": [
       {
         "id": "input_token",
-        "label": "Input h_t (d=7168)",
+        "label": "Input hₜ (d = 7168)",
+        "group_id": "panel_kv",
         "role": "input"
       },
       {
         "id": "down_proj_kv",
-        "label": "Down-Projection W_DKV",
+        "label": "Down-Projection Wᴅᴋᴠ",
+        "group_id": "panel_kv",
         "role": "projection"
       },
       {
         "id": "latent_kv",
-        "label": "Latent c_t^KV (d_c=512)",
+        "label": "Latent cₜᴷⱽ (d꜀ = 512)",
+        "group_id": "panel_kv",
         "role": "latent"
       },
       {
         "id": "decomp_key",
-        "label": "Key k_t^C",
+        "label": "Key kₜᶜ",
+        "group_id": "panel_kv",
         "role": "key"
       },
       {
         "id": "rope_key",
-        "label": "RoPE Key k_t^R",
+        "label": "RoPE Key kₜᴿ",
+        "group_id": "panel_kv",
         "role": "rope"
       },
       {
         "id": "decomp_val",
-        "label": "Value v_t^C",
+        "label": "Value vₜᶜ",
+        "group_id": "panel_kv",
         "role": "value"
       },
       {
         "id": "query_q",
-        "label": "Query q_t",
-        "role": "query"
+        "label": "Query qₜ",
+        "group_id": "panel_mla",
+        "role": "query",
+        "visible_text": [
+          "Query qₜ",
+          "Content qₜᶜ",
+          "RoPE qₜᴿ"
+        ]
       },
       {
         "id": "attn_heatmap",
-        "label": "Softmax(Q · K^T / sqrt(d))",
-        "role": "attention_core"
+        "label": "Softmax(Q · Kᵀ / √d)",
+        "group_id": "panel_mla",
+        "role": "attention_core",
+        "visible_text": [
+          "Softmax(Q · Kᵀ / √d)",
+          "128 Heads (dₕ = 128)"
+        ]
       },
       {
         "id": "out_proj",
-        "label": "Out-Projection W_O",
+        "label": "Out-Projection Wₒ",
+        "group_id": "panel_mla",
         "role": "projection"
       },
       {
         "id": "moe_router",
         "label": "Softmax Gating Router",
-        "role": "router"
+        "group_id": "panel_moe",
+        "role": "router",
+        "visible_text": [
+          "Softmax Gating Router",
+          "Top-8 Gated Scores"
+        ]
       },
       {
         "id": "experts_routed",
-        "label": "Routed Experts 1-8",
+        "label": "Routed Experts 1–8",
+        "group_id": "panel_moe",
         "role": "expert_pool"
       },
       {
         "id": "expert_shared",
         "label": "Shared Expert",
+        "group_id": "panel_moe",
         "role": "shared_expert"
       },
       {
         "id": "sum_out",
-        "label": "Element-wise Summation [⊕]",
+        "label": "Element-wise Sum ⊕",
+        "group_id": "panel_moe",
         "role": "output"
       }
     ],
@@ -112,98 +136,129 @@
         "from": "input_token",
         "to": "down_proj_kv",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e2",
         "from": "down_proj_kv",
         "to": "latent_kv",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e3",
         "from": "latent_kv",
         "to": "decomp_key",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e4",
         "from": "latent_kv",
         "to": "rope_key",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e5",
         "from": "latent_kv",
         "to": "decomp_val",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e6",
         "from": "decomp_key",
         "to": "attn_heatmap",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e7",
-        "from": "decomp_val",
+        "from": "rope_key",
         "to": "attn_heatmap",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e8",
-        "from": "query_q",
+        "from": "decomp_val",
         "to": "attn_heatmap",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e9",
-        "from": "attn_heatmap",
-        "to": "out_proj",
+        "from": "query_q",
+        "to": "attn_heatmap",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e10",
-        "from": "out_proj",
-        "to": "moe_router",
+        "from": "attn_heatmap",
+        "to": "out_proj",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e11",
-        "from": "moe_router",
-        "to": "experts_routed",
+        "from": "out_proj",
+        "to": "moe_router",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e12",
-        "from": "out_proj",
-        "to": "expert_shared",
+        "from": "moe_router",
+        "to": "experts_routed",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e13",
-        "from": "experts_routed",
-        "to": "sum_out",
+        "from": "out_proj",
+        "to": "expert_shared",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "e14",
+        "from": "experts_routed",
+        "to": "sum_out",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "e15",
         "from": "expert_shared",
         "to": "sum_out",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "e16",
+        "from": "out_proj",
+        "to": "sum_out",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "Residual Bypass"
       }
     ],
     "groups": [
@@ -268,26 +323,26 @@
     "whitespace": "balanced",
     "routing_notes": [
       "Zero external floating titles",
-      "Orthogonal tensor bus connections"
+      "Orthogonal tensor bus connections with clean residual bypass"
     ]
   },
   "style_profile": "classic-technical",
   "style_preset": "现代前沿技术框线风",
   "style_source": "reference",
   "style_grammar": {
-    "marks": "precise 2D tensor bars, heatmaps, and orthogonal micro-lines",
-    "fills": "opaque white canvas with pale icy-blue, slate, and lavender grouping tints",
+    "marks": "precise 2D tensor bars, attention weight grid, gating bars, and orthogonal micro-lines",
+    "fills": "opaque white canvas with pale Okabe-Ito-aligned blue, neutral slate, and warm amber grouping tints",
     "strokes": "1.5px-equivalent dark technical outlines",
-    "typography": "clean sans-serif (Inter/Helvetica) with monospace tensor shapes",
+    "typography": "clean sans-serif (Inter/Helvetica) with printed mathematical subscripts and superscripts",
     "shadow": "none",
     "density": "high"
   },
   "semantic_color_roles": {
     "panel_kv": {
       "fill": "#F0F9FF",
-      "outline": "#0284C7",
-      "title": "#0369A1",
-      "icon_accent": "#0284C7"
+      "outline": "#0072B2",
+      "title": "#005A8D",
+      "icon_accent": "#0072B2"
     },
     "panel_mla": {
       "fill": "#F8FAFC",
@@ -296,10 +351,10 @@
       "icon_accent": "#475569"
     },
     "panel_moe": {
-      "fill": "#FAF5FF",
-      "outline": "#9333EA",
-      "title": "#7E22CE",
-      "icon_accent": "#A855F7"
+      "fill": "#FFFBEB",
+      "outline": "#E69F00",
+      "title": "#92400E",
+      "icon_accent": "#009E73"
     }
   },
   "reference_images": [],
@@ -311,14 +366,14 @@
   ],
   "negative_constraints": [
     "no overall top title banner across canvas",
-    "no markdown formatting symbols (#, **, -, |)",
-    "no SaaS drop shadows",
+    "no markdown formatting symbols",
+    "no raw LaTeX source syntax or visible underscores",
+    "no SaaS drop shadows or gradients",
     "no 3D rendering",
-    "no dark canvas background",
-    "no transparent background"
+    "no dark or transparent canvas background"
   ],
   "prompt_review": "waived",
-  "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/modern_technical_vector_deepseek_mla.jpg",
+  "workspace_root": "/Users/dp/Projects/academic-figure-skills",
+  "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/modern_technical_vector_deepseek_mla.jpg",
   "style_selection": "confirmed"
 }

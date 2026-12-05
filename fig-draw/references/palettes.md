@@ -30,10 +30,10 @@ Palette values need a surface and line treatment, so select a profile before ass
 |---|---|---|
 | technical stack, compact network, classic vector, strict print | **`classic-technical`** | restrained geometry, fine borders, white or near-white modules, compact sans labels |
 | airy, token flow, interface-like, soft cards | **`pastel-airy-ui`** | white cards, subtle border/shadow, floating pills and tokens, generous whitespace |
-| hand-drawn academic infographic, modular narrative, agent/scientific workflow, tinted zones | **`illustrated-modular`** | asymmetric regions, soft semantic-zone fills, strong same-hue outlines, no shadow, open line art; a subcard only for a real one-level grouping |
+| hand-drawn academic infographic, modular narrative, agent/scientific workflow, tinted zones | **`illustrated-modular`** | asymmetric regions, soft semantic-zone fills, deep navy-indigo (`#1E2B58`) or dark same-hue outlines, ≥60% open borderless visual vignettes, zero blurred shadows (optional 2–3px zero-blur solid `#1E2B58` offset shadow strictly on deterministic gate/store white subcards), upright modern rounded sans-serif with 3-tier weight hierarchy |
 | supplied reference fits no preset | **`reference-led`** | observed grammar overrides defaults; never assume an illustrated surface |
 
-Do not force a reference into a binary classic/pastel label; a figure may combine a flat canvas, tinted modular zones and hand-drawn illustration. State the observed properties so the combination is intentional.
+Do not force a reference into a binary classic/pastel label; a figure may combine a flat canvas, tinted modular zones and editorial illustration. State the observed properties so the combination is intentional.
 
 ### Pastel airy UI schemes
 
@@ -50,7 +50,7 @@ With a reference present, derive its token pairs instead of snapping to the near
 
 ## I1 Illustrated Zones — paired semantic tokens
 
-Each token is a coordinated surface system; `title_text` meets normal-text contrast on its fill (small body text may stay `#24323D`).
+Each token is a coordinated surface system; `title_text` meets normal-text contrast on its fill (primary headings/ink may unify on deep navy-indigo `#1E2B58`, with secondary captions in muted slate-indigo `#3B4A78` or `#24323D`).
 
 | Token | `soft_fill` | `dark_outline` | `title_text` | `icon_accent` |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Each token is a coordinated surface system; `title_text` meets normal-text contr
 | **I1 Gold** | `#FBF1D1` | `#856B1B` | `#66500F` | `#9B7B1C` |
 | **I1 Coral** | `#FDE8E5` | `#B83A2F` | `#8F2A24` | `#C94D42` |
 
-Material: white canvas; 1.5–2.5px zone outlines; 6–14px corner radius scaled to output; no drop shadows; white or lighter same-hue subcards; dark neutral arrows `#334155` unless the edge itself carries zone meaning.
+Material: pure white outer canvas; 1.5–2px zone outlines; 8–16px corner radius scaled to output; **zero blurred gray drop shadows**; ≥60% open borderless vignettes directly on zone washes, with crisp white one-level subcards (optional 2–3px zero-blur solid `#1E2B58` offset shadow) reserved strictly for deterministic gates, commitment contracts, and external stores; unified deep navy-indigo `#1E2B58` executed arrows, `#7E57C2` purple dashed advisory/audit arrows, and `#2E7D5B` emerald green cross-round state/memory update arrows (harmonious 3-zone editorial triad validated on `arXiv:2610.17832`: sky `#E3F2FD` / cream-apricot `#FFF4E0` / sage `#E8F5E9`).
 
 ## Semantic color binding
 

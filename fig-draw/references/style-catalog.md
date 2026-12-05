@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | 现代柔彩空气风 | `pastel-airy-ui` | `previews/pastel_airy_ui_agentic_bo.jpg` | 白底、柔彩卡片、轻阴影或浅分层、克制留白 | 推荐默认；业务方案机制图、给业务方看的演示 |
 | 现代前沿技术框线风 | `classic-technical` | `previews/modern_technical_vector_deepseek_mla.jpg` | 彩色张量条、注意力热力图、正交细线 | 精确张量 / 网络拓扑顶会正文图；不是业务演示默认 |
-| 编辑手绘模块风 | `illustrated-modular` | `previews/illustrated_modular_agentic_matribo.jpg` | 手绘描边、非对称分区、线稿插画 | 用户明确要求手绘或编辑式叙事时；不是默认 |
+| 编辑手绘模块风 | `illustrated-modular` | `previews/illustrated_modular_agentic_matribo.jpg` | 柔彩非对称区、≥60% 无边框微场景、深靛蓝墨线与端正无衬线三级字重 | 用户明确要求编辑插画或手绘叙事时；不是默认 |
 | 有色语义分区图示风 | `illustrated-modular` | `previews/paired_semantic_zones_dash.jpg` | 柔彩填色、同色深描边、语义色区 | 需要柔彩分区、但不需要手绘叙事时 |
 | 对比消融实验风 | `classic-technical` | `previews/contrast_ablation_kan.jpg` | 左右对比分栏，突出差异曲线 | Baseline vs Ours、消融或双分支对比 |
 | 双保真度引导闭环风 | `classic-technical` | `previews/dual_fidelity_loop_labo.jpg` | 上下双容器、冷暖配对、判定闭环 | 双保真 / 门禁闭环类科学叙事 |

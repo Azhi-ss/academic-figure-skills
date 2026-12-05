@@ -619,6 +619,62 @@ def _validate_render_readiness(
     )
 
 
+_PROMPT_MD_OR_LIST_RE = re.compile(
+    r"(?m)(?:^\s*#{1,6}\s+\S|^\s*(?:[-*+]\s+\S|\d+[.)]\s+\S)|\*\*[^*\n]+\*\*|```)"
+)
+_PROMPT_SECTION_HEADER_RE = re.compile(r"(?m)^\s*[A-Za-z][^\n:]{1,60}:\s*$")
+_RAW_LATEX_CMD_OR_BRACE_RE = re.compile(
+    r"(?:\\[A-Za-z]{2,}|[_^]\s*\{[^}]*\}|\$[^$\n]+\$)"
+)
+_VISIBLE_RAW_FORMULA_RE = re.compile(
+    r"(?:"
+    r"\\[A-Za-z]+"
+    r"|[_^]\s*\{[^}]*\}"
+    r"|\$[^$\n]+\$"
+    r"|[A-Za-z0-9)\]}]\^[A-Za-z0-9(+-]+"
+    r"|(?:(?<![A-Za-z0-9_])(?:[A-Za-z]|[α-ωΑ-Ω∇∂∑∏∫ℓ𝒟𝒦ℛ𝔸])|\b(?:max|min|lim|log|sup|inf))_[A-Za-z0-9+-]+(?![A-Za-z0-9_])"
+    r")"
+)
+
+
+def _validate_prose_and_glyph_hygiene(report: ValidationReport, spec: dict[str, Any]) -> None:
+    """Emit non-blocking warnings for Markdown/list prompts and raw LaTeX/script labels."""
+
+    prompt = spec.get("prompt")
+    if isinstance(prompt, str) and prompt.strip():
+        has_md_or_list = bool(_PROMPT_MD_OR_LIST_RE.search(prompt)) or (
+            "\n" in prompt and bool(_PROMPT_SECTION_HEADER_RE.search(prompt))
+        )
+        if has_md_or_list:
+            report.warning(
+                "prompt.markdown_or_list_structure",
+                "$.prompt",
+                "prompt should be compact natural-language prose without Markdown headings, bold, code fences, or multi-line list/section headers",
+            )
+        if _RAW_LATEX_CMD_OR_BRACE_RE.search(prompt):
+            report.warning(
+                "prompt.raw_latex_syntax",
+                "$.prompt",
+                "prompt contains raw LaTeX commands, braced scripts, or inline math delimiters; describe symbols by printed glyph appearance instead",
+            )
+
+    visible_items = spec.get("visible_text")
+    if isinstance(visible_items, list):
+        for index, item in enumerate(visible_items):
+            if isinstance(item, str):
+                text_val, item_path = item, f"$.visible_text[{index}]"
+            elif isinstance(item, dict) and isinstance(item.get("text"), str):
+                text_val, item_path = item["text"], f"$.visible_text[{index}].text"
+            else:
+                continue
+            if _VISIBLE_RAW_FORMULA_RE.search(text_val):
+                report.warning(
+                    "visible_text.raw_latex_or_script",
+                    item_path,
+                    f"visible_text entry {text_val!r} contains raw LaTeX or ASCII underscore/caret formula syntax; use printed Unicode glyphs instead",
+                )
+
+
 def validate_spec(
     spec: Any,
     *,
@@ -634,6 +690,7 @@ def validate_spec(
     if not isinstance(spec, dict):
         return report
     _validate_topology_references(report, spec)
+    _validate_prose_and_glyph_hygiene(report, spec)
     _validate_artifacts(
         report,
         spec,

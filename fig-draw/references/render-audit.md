@@ -179,9 +179,14 @@ content and topology independent.
   copied merely to imitate its appearance.
 
 A palette match with the wrong composition or mark language does **not** pass style
-fidelity. For illustrated-modular, open interiors are part of the grammar: a frame
-around every station, or equal icon lanes, fails style fidelity even when the palette
-and labels match. Clearly landing in the wrong style family is major.
+fidelity. For `illustrated-modular`, ≥60% open borderless visual vignettes on soft
+zone washes are mandatory: boxing every station in a white frame, collapsing parallel
+stores into an equal-card strip, rendering unrequested wobbly Comic Sans / chalkboard
+body text, adding blurred gray drop shadows, inserting anachronistic office clip art
+(such as 3.5-inch floppy disks or decorative gears), leaving arrowheads dangling in
+empty space, or spelling out line descriptions in words (`"Solid arrow = ..."`) instead
+of miniature arrow swatches fails style fidelity even when palette colors match.
+Clearly landing in the wrong style family is major.
 
 ## 6. Accessibility and print behavior
 

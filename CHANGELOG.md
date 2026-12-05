@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `fig-pptx/scripts/compose_pptx.py`、`pick_font.py` 与 `layout_guard.py`：新增纯 Python 标准库 `zipfile` OpenXML `.pptx` 写出器（无 `python-pptx` 时自动启用），补齐竖排文本框 `rotated: true` 的 DrawingML `vert="vert270"` 支持、多行文本框单行字号折算、无 `fc-list` 时的系统字体目录直扫，以及跨平台 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx` 指引。
-- `fig-draw/references/codex-image-workflow.md` 与 `render-audit.md`：局部返修提示词明确要求单目标极简、禁止复述未改动场景以防触发像素复制惰性，并允许纯色留白带上的孤立残线卸载至本地确定性背景色填充而不占用 2 轮语义返修额度。
+- `fig-draw/scripts/validate_figure_spec.py`、`fig-draw/references/styles/*.md`、`docs/prompts/*.spec.json`、`palettes.md`、`json-to-prompt.md`、`architecture-icons.md` 与 `render-audit.md`：在 `validate_figure_spec.py` 中新增对 `prompt` 含多行列表/标题/Markdown 标记（`prompt.markdown_or_list_structure`）、原始 LaTeX 语法（`prompt.raw_latex_syntax`）及 `visible_text` 含反斜杠/下划线/脱字符公式源码（`visible_text.raw_latex_or_script`）的自动 warning 诊断与单测；全面统一 6 套内置风格规范与 7 份画廊示例 Spec（确立 `编辑手绘模块风` ≥60% 无边框开放微场景、深靛蓝 `#1E2B58` 墨线与端正无衬线三级字重并同步升级 `agentic_matribo` 对齐 `arXiv:2610.17832`；修正 `双保真度引导闭环风` 的 `style_profile` 与下标字形；补齐 `现代柔彩空气风` 通用业务映射；将全部 7 份示例 Spec 归一化为单段正向 Compact Prose 并清零下划线公式与过时软盘/齿轮图标）。
 - 版本：包 4.7.0，`fig-draw` 2.5.0，`fig-analyze` 1.1.0，`fig-pptx` 2.2.0。
 
 ## [4.6.0] - 2026-12-03

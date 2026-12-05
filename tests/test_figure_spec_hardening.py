@@ -497,5 +497,73 @@ class RenderReferenceTests(unittest.TestCase):
             self.assertIn("reference_image.nonreproducible", codes(report))
 
 
+class ProseAndGlyphHygieneWarningTests(unittest.TestCase):
+    def test_clean_compact_prose_and_unicode_glyphs_emit_zero_warnings(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            spec = valid_spec(workspace)
+            spec["visible_text"] = [
+                "Input hₜ (d = 7168)",
+                "Latent cₜᴷⱽ",
+                "select xₜ₊₁ = arg maxₓ α",
+                "search_code_symbol(AST)",
+                {"text": "pΔ(x*) < τ?", "component_id": "policy", "priority": "primary"},
+            ]
+            report = validate_spec(spec)
+            self.assertTrue(report.ok, report.to_dict())
+            self.assertEqual([], report.warnings, report.to_dict())
+
+    def test_multiline_list_or_markdown_prompt_emits_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            for bad_prompt in (
+                "Figure Type and Goal:\n1. Left Panel\n2. Right Panel",
+                "### Overview\nConnect A to B.",
+                "Render **Policy** feeding Harness.",
+            ):
+                with self.subTest(prompt=bad_prompt):
+                    spec = valid_spec(workspace)
+                    spec["prompt"] = bad_prompt
+                    report = validate_spec(spec)
+                    self.assertTrue(report.ok)
+                    self.assertIn(
+                        ("prompt.markdown_or_list_structure", "$.prompt"),
+                        diagnostics(report),
+                    )
+
+    def test_raw_latex_in_prompt_emits_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            spec = valid_spec(workspace)
+            spec["prompt"] = "Connect Policy to evaluate F_{\\theta}(x_{t+1}) with \\alpha."
+            report = validate_spec(spec)
+            self.assertTrue(report.ok)
+            self.assertIn(("prompt.raw_latex_syntax", "$.prompt"), diagnostics(report))
+
+    def test_raw_latex_or_ascii_scripts_in_visible_text_emit_warnings(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            spec = valid_spec(workspace)
+            spec["visible_text"] = [
+                "Input h_t",
+                {"text": "F_{\\theta}(x)", "component_id": "evidence", "priority": "primary"},
+                "Latent c^KV",
+                "$A \\times B$",
+                "arg max_x α",
+            ]
+            report = validate_spec(spec)
+            self.assertTrue(report.ok)
+            self.assertLessEqual(
+                {
+                    ("visible_text.raw_latex_or_script", "$.visible_text[0]"),
+                    ("visible_text.raw_latex_or_script", "$.visible_text[1].text"),
+                    ("visible_text.raw_latex_or_script", "$.visible_text[2]"),
+                    ("visible_text.raw_latex_or_script", "$.visible_text[3]"),
+                    ("visible_text.raw_latex_or_script", "$.visible_text[4]"),
+                },
+                diagnostics(report),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

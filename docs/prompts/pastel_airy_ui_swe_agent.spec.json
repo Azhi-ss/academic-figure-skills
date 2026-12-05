@@ -1,34 +1,34 @@
 {
   "schema": "academic-figure/FigureSpec@1",
   "figure_id": "swe_agent_fig2_aci",
-  "plan_revision": "plan-1",
+  "plan_revision": "plan-2",
   "sources": [
     {
       "kind": "paper",
       "uri_or_path": "https://arxiv.org/abs/2405.15793",
       "revision_or_page": "Figure 2",
-      "evidence": "SWE-agent Agent-Computer Interface (ACI) architecture with interactive terminal, issue ingestion, and trajectory evaluation"
+      "evidence": "SWE-agent Agent-Computer Interface (ACI) architecture with issue ingestion, interactive terminal execution loop, and regression patch verification"
     }
   ],
-  "prompt": "Figure Type and Communication Goal:\nModern pastel airy UI academic architecture diagram on pure white canvas (#FFFFFF), aspect ratio 16:9, ICML/NeurIPS AI Agent interaction style, illustrating the software engineering autonomous agent framework of SWE-agent and Voyager (arXiv:2405.15793 Figure 2). No top title banner across the canvas.\n\nComposition and Layout Proportions:\nThree floating rounded white cards side-by-side filling 100% of the canvas height with generous negative space. Left Card (Task & Issue Environment, 28% width), Center Hero Card (Agent-Computer Interface ACI Loop, 44% width), Right Card (Evaluation & Git Patch Synthesis, 28% width).\n\nStructured Panels and SVMC Visual Metaphors:\n1. Left Card (Task & Issue Environment, Pure white card #FFFFFF, Soft Ice-Blue pill header #E0F2FE, Dark Navy title #0369A1): Vertical flow contains 'GitHub Issue Ingestion' card with an issue tag '#1248 Fix NullPointer', downward arrow into 'Repo File Tree Browser' with a mini file hierarchy tree icon, and 'Environment State' badge with green pill 'Status: Active Container'.\n2. Center Hero Card (Agent-Computer Interface Loop, Pure white card #FFFFFF, Soft Purple pill header #F3E8FF, Deep Purple title #6B21A8): Top shows 'LLM Thought & Strategy' floating bubble with light-purple token pill 'Chain-of-Thought Plan'. Middle shows 'Interactive Terminal Shell' styled as a sleek dark-slate CLI terminal window with macOS top-left dots showing '$ search_code_symbol(AST)' and 'Tool Invocation' pill badge. Bottom shows curved forward arrow 'Execute Bash Action' leading to 'Environment Observation Window' with mint-green output pill 'File Diff Generated (+14, -3)', and curved upward feedback arrow 'Observation Feedback' updating LLM strategy.\n3. Right Card (Evaluation & Git Patch, Pure white card #FFFFFF, Soft Amber pill header #FEF3C7, Dark Amber title #92400E): Vertical flow contains 'Automated Regression Test Suite' card with green checkmark badge 'Tests: 12 Passed', downward arrow into 'Git Patch Submission' with a diff branch symbol, and downward arrow into 'Verified Solution Trajectory' with an amber star badge.\n\nTopology and Typed Connections:\nGitHub Issue -> Repo File Tree -> Environment State (solid downward executed flow).\nEnvironment State -> LLM Thought (context feeding lateral bridge).\nLLM Thought -> Terminal Shell (executed tool dispatch).\nTerminal Shell -> Environment Observation (execute action forward arrow).\nEnvironment Observation -> LLM Thought (observation feedback upward curved loop).\nLLM Trajectory -> Automated Regression Tests -> Git Patch Submission -> Verified Solution (solid downward verification chain).\nDraw no other inter-module connections.\n\nVisible Text Closed List:\nPanel 1: 'Task & Issue Environment', 'GitHub Issue Ingestion', '#1248 Fix NullPointer', 'Repo File Tree Browser', 'Environment State', 'Status: Active Container'.\nPanel 2: 'Agent-Computer Interface (ACI) Loop', 'LLM Thought & Strategy', 'Chain-of-Thought Plan', 'Interactive Terminal Shell', '$ search_code_symbol(AST)', 'Tool Invocation', 'Execute Bash Action', 'Environment Observation Window', 'File Diff Generated (+14, -3)', 'Observation Feedback'.\nPanel 3: 'Evaluation & Git Patch', 'Automated Regression Test Suite', 'Tests: 12 Passed', 'Git Patch Submission', 'Verified Solution Trajectory'.\n\nStyle Grammar and Paired Color Tokens:\nSurface profile: pastel-airy-ui.\nCard Backgrounds: #FFFFFF with subtle soft drop-shadow.\nPanel 1 Accent Pill: Fill #E0F2FE, Title #0369A1.\nPanel 2 Accent Pill: Fill #F3E8FF, Title #6B21A8, Terminal Window #1E293B.\nPanel 3 Accent Pill: Fill #FEF3C7, Title #92400E, Green Badge #DCFCE7.\nTypography: Elegant modern sans-serif (Inter/Nunito), dark slate body text (#0F172A), monospace CLI commands.\n\nNegative Constraints and Exclusions:\nNo overall top title banner across canvas. No markdown formatting symbols (#, **, -, |). No heavy dark canvas background. No heavy black cartoon strokes. No 3D chrome. No photorealism. Aspect ratio 16:9.",
+  "prompt": "Create a publication-ready 16:9 modern pastel airy mechanism diagram on a pure white canvas (#FFFFFF) with generous whitespace and no overall top title banner, explaining the Agent-Computer Interface (ACI) workflow of SWE-agent. Arrange three floating rounded white cards (12px radius) side-by-side with subtle light borders (#E2E8F0) and gentle card elevation. The left card (28% width, headed by an ice-blue pill Task & Issue Environment in #0369A1 text on #E0F2FE fill) stacks GitHub Issue Ingestion (with pill Fix NullPointer), Repo File Tree Browser, and Environment State (with mint pill Status: Active Container). The center hero card (44% width, headed by a soft periwinkle-lavender pill Agent-Computer Interface (ACI) Loop in #4C1D95 text on #F3E8FF fill) shows LLM Thought & Strategy (with pill Chain-of-Thought Plan) dispatching downward into a sleek dark-slate CLI window Interactive Terminal Shell (#1E293B background showing search_code_symbol(AST)), leading into Environment Observation Window (with mint pill File Diff (+14, −3)). The right card (28% width, headed by a soft warm apricot pill Evaluation & Git Patch in #92400E text on #FEF3C7 fill) stacks Automated Regression Test Suite (with green pill Tests: 12 Passed), Git Patch Submission, and Verified Solution Trajectory. Connect stages with sleek orthogonal directional arrows: draw solid executed arrows from GitHub Issue Ingestion to Repo File Tree Browser to Environment State, across into LLM Thought & Strategy, downward labeled Tool Invocation into Interactive Terminal Shell, downward labeled Execute Bash Action into Environment Observation Window, upward via a dashed backward loop labeled Observation Feedback returning to LLM Thought & Strategy, and rightward from Environment Observation Window into Automated Regression Test Suite, continuing downward through Git Patch Submission to Verified Solution Trajectory. Draw no other inter-module connections. Visible text is strictly limited to the approved inventory rendered in clean modern sans-serif and monospace CLI typography. Aspect ratio 16:9.",
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
   "visible_text": [
     "Task & Issue Environment",
     "GitHub Issue Ingestion",
-    "#1248 Fix NullPointer",
+    "Fix NullPointer",
     "Repo File Tree Browser",
     "Environment State",
     "Status: Active Container",
     "Agent-Computer Interface (ACI) Loop",
     "LLM Thought & Strategy",
     "Chain-of-Thought Plan",
-    "Interactive Terminal Shell",
-    "$ search_code_symbol(AST)",
     "Tool Invocation",
+    "Interactive Terminal Shell",
+    "search_code_symbol(AST)",
     "Execute Bash Action",
     "Environment Observation Window",
-    "File Diff Generated (+14, -3)",
+    "File Diff (+14, −3)",
     "Observation Feedback",
     "Evaluation & Git Patch",
     "Automated Regression Test Suite",
@@ -41,46 +41,79 @@
       {
         "id": "issue_ingest",
         "label": "GitHub Issue Ingestion",
-        "role": "input"
+        "group_id": "card_context",
+        "role": "input",
+        "visible_text": [
+          "GitHub Issue Ingestion",
+          "Fix NullPointer"
+        ]
       },
       {
         "id": "file_browser",
         "label": "Repo File Tree Browser",
+        "group_id": "card_context",
         "role": "context"
       },
       {
         "id": "env_state",
         "label": "Environment State",
-        "role": "state"
+        "group_id": "card_context",
+        "role": "state",
+        "visible_text": [
+          "Environment State",
+          "Status: Active Container"
+        ]
       },
       {
         "id": "llm_thought",
         "label": "LLM Thought & Strategy",
-        "role": "reasoning"
+        "group_id": "card_aci",
+        "role": "reasoning",
+        "visible_text": [
+          "LLM Thought & Strategy",
+          "Chain-of-Thought Plan"
+        ]
       },
       {
         "id": "terminal_shell",
         "label": "Interactive Terminal Shell",
-        "role": "tool_execution"
+        "group_id": "card_aci",
+        "role": "tool_execution",
+        "visible_text": [
+          "Interactive Terminal Shell",
+          "search_code_symbol(AST)"
+        ]
       },
       {
         "id": "env_obs",
         "label": "Environment Observation Window",
-        "role": "observation"
+        "group_id": "card_aci",
+        "role": "observation",
+        "visible_text": [
+          "Environment Observation Window",
+          "File Diff (+14, −3)"
+        ]
       },
       {
         "id": "test_suite",
         "label": "Automated Regression Test Suite",
-        "role": "evaluator"
+        "group_id": "card_eval",
+        "role": "evaluator",
+        "visible_text": [
+          "Automated Regression Test Suite",
+          "Tests: 12 Passed"
+        ]
       },
       {
         "id": "git_patch",
         "label": "Git Patch Submission",
+        "group_id": "card_eval",
         "role": "output"
       },
       {
         "id": "verified_traj",
         "label": "Verified Solution Trajectory",
+        "group_id": "card_eval",
         "role": "final"
       }
     ],
@@ -90,64 +123,75 @@
         "from": "issue_ingest",
         "to": "file_browser",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "s2",
         "from": "file_browser",
         "to": "env_state",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "s3",
         "from": "env_state",
         "to": "llm_thought",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "s4",
         "from": "llm_thought",
         "to": "terminal_shell",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid",
+        "label": "Tool Invocation"
       },
       {
         "id": "s5",
         "from": "terminal_shell",
         "to": "env_obs",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid",
+        "label": "Execute Bash Action"
       },
       {
         "id": "s6",
         "from": "env_obs",
         "to": "llm_thought",
         "kind": "feedback",
-        "direction": "forward",
-        "line": "dashed"
+        "direction": "backward",
+        "line": "dashed",
+        "label": "Observation Feedback"
       },
       {
         "id": "s7",
         "from": "env_obs",
         "to": "test_suite",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "s8",
         "from": "test_suite",
         "to": "git_patch",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       },
       {
         "id": "s9",
         "from": "git_patch",
         "to": "verified_traj",
         "kind": "executed",
-        "direction": "forward"
+        "direction": "forward",
+        "line": "solid"
       }
     ],
     "groups": [
@@ -203,8 +247,8 @@
     "nesting_depth": 1,
     "whitespace": "open",
     "routing_notes": [
-      "Generous whitespace",
-      "Floating white panels"
+      "Generous whitespace with floating white cards and gentle elevation",
+      "Orthogonal connectors and dashed feedback loop"
     ]
   },
   "style_profile": "pastel-airy-ui",
@@ -213,9 +257,9 @@
   "style_grammar": {
     "marks": "clean floating UI cards with soft pastel status pills and terminal preview",
     "fills": "opaque white background with pure white floating cards and soft color pill accents",
-    "strokes": "subtle 1px border with delicate elevation shadow",
+    "strokes": "subtle 1px border (#E2E8F0) with gentle card elevation",
     "typography": "modern clean sans-serif (Inter/Nunito) with monospace CLI tokens",
-    "shadow": "soft",
+    "shadow": "subtle",
     "density": "balanced"
   },
   "semantic_color_roles": {
@@ -228,7 +272,7 @@
     "card_aci": {
       "fill": "#FFFFFF",
       "outline": "#E2E8F0",
-      "title": "#6B21A8",
+      "title": "#4C1D95",
       "icon_accent": "#F3E8FF"
     },
     "card_eval": {
@@ -247,13 +291,12 @@
   ],
   "negative_constraints": [
     "no overall top title banner across canvas",
-    "no markdown formatting symbols (#, **, -, |)",
-    "no heavy dark background",
-    "no heavy black cartoon outlines",
-    "no 3D chrome"
+    "no markdown formatting symbols or raw LaTeX source syntax",
+    "no thin black engineering wireframe stripping pastel pills and soft elevation",
+    "no heavy dark background, 3D chrome, or photorealism"
   ],
   "prompt_review": "waived",
-  "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/pastel_airy_ui_swe_agent.jpg",
+  "workspace_root": "/Users/dp/Projects/academic-figure-skills",
+  "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/pastel_airy_ui_swe_agent.jpg",
   "style_selection": "confirmed"
 }

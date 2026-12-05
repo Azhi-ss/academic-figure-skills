@@ -1,26 +1,27 @@
 {
   "schema": "academic-figure/FigureSpec@1",
   "figure_id": "agentic_bo_fig1_standard_vs_agentic",
-  "plan_revision": "plan-1",
+  "plan_revision": "plan-2",
   "sources": [
     {
       "kind": "paper",
       "uri_or_path": "https://arxiv.org/abs/2608.00316",
-      "revision_or_page": "Figure 1",
-      "evidence": "Standard vs. agentic Bayesian optimization architecture comparison with surrogate backend, intelligent LLM agent, dynamic context stack, and expensive black-box evaluation loop"
+      "revision_or_page": "Figure 1 and Figure 3",
+      "evidence": "Standard vs. Agentic Bayesian Optimization architecture comparison with surrogate backend, LLM agent decision hub, dynamic context stack, and expensive black-box evaluation loop"
     }
   ],
-  "prompt": "Modern pastel airy academic architecture diagram on pure white canvas, aspect ratio 16:9, illustrating Standard Bayesian Optimization versus Agentic Bayesian Optimization (arXiv:2608.00316 Figure 1 and Figure 3) with no canvas-wide top title banner. Two side-by-side comparative sections share generous negative space and crisp orthogonal connectors. Left Section (a) Standard BO occupies 42% width inside an outer gray dashed rounded rectangle labeled fixed policy Π with subscript 0: top soft warm apricot rounded card reads GP surrogate + acquisition α, a downward orthogonal black arrow leads to a second soft apricot card reading select x with subscript t+1 = arg max with subscript x of α, a downward solid arrow labeled x with overbar and subscript t+1 exits the dashed boundary into a solid deep slate charcoal pill with crisp white text evaluate h(·), then a downward solid arrow leads to a soft neutral light gray rounded card reading append to calligraphic D with subscript t, and a clean orthogonal feedback arrow returns from append to calligraphic D with subscript t back up to GP surrogate + acquisition α. Right Section (b) Agentic BO occupies 58% width: top soft warm apricot rounded card reads GP surrogate + acquisition α; middle-left shows a stacked dynamic light gray context card with dashed offset layers reading context calligraphic K with subscript t and subtext added / revised over time; middle-center shows a soft pastel periwinkle blue rounded card reading agent A selects x with subscript t+1, receiving a right-pointing arrow from context, a downward arrow labeled proposal x̃, diagnostics from the top surrogate, and sending an upward arrow labeled reconfigure c with subscript t back to the surrogate; below the agent, a downward arrow labeled x with subscript t+1 leads into a solid deep slate charcoal pill reading evaluate h(·) with an upward return arrow labeled metrics back to the agent, then a downward arrow into a soft light gray card reading append to calligraphic D with subscript t, which sends a vertical upward arrow labeled observe to the agent and a curved feedback arrow back to the top surrogate. Visible text is strictly limited to those exact printed mathematical glyphs (italic serif variables with clean subscripts below the baseline, never LaTeX source commands, backslashes, braces, or underscores), plus section captions (a) Standard BO and (b) Agentic BO. Style grammar uses pure white canvas, soft floating cards with subtle elevation, dashed scope boundaries, 1.2px dark charcoal orthogonal connectors, no dark background, no heavy comic outlines, and no glossy 3D chrome.",
+  "prompt": "Create a publication-ready 16:9 modern pastel airy academic architecture diagram on a pure white canvas (#FFFFFF) with generous whitespace and no overall top title banner, comparing (a) Standard BO on the left (42% width) against (b) Agentic BO on the right (58% width). Use soft floating rounded cards (12px radius) with subtle elevation, dashed gray scope enclosures (#94A3B8), and crisp 1.2px orthogonal dark slate connectors (#334155). In left section (a) Standard BO, enclose two soft warm apricot cards (#FAE8DC fill, #1E293B text)—top card GP surrogate + acquisition α feeding downward to select x with subscript t+1 = arg max with subscript x of α—inside a dashed rounded scope rectangle labeled fixed policy capital Pi with subscript 0; route a downward solid arrow labeled x with overbar and subscript t+1 out of the dashed scope into a high-contrast deep slate charcoal pill (#4B5563 fill, crisp #FFFFFF text) reading evaluate h(·), continue downward into a soft neutral gray card (#E9E9EC fill) reading append to calligraphic D with subscript t, and return an orthogonal backward feedback arrow from append to calligraphic D with subscript t up to GP surrogate + acquisition α. In right section (b) Agentic BO, place a top soft warm apricot card GP surrogate + acquisition α interacting bidirectionally with a central soft periwinkle blue card (#DBE7FB fill, #0F172A text) reading agent double-struck A selects x with subscript t+1 via a downward arrow labeled proposal x with tilde, diagnostics and an upward backward arrow labeled reconfigure c with subscript t; feed a right-pointing arrow into the agent from a stacked dashed light gray card on the middle-left reading context calligraphic K with subscript t and subtext added / revised over time; below the agent, route a downward solid arrow labeled x with subscript t+1 into a deep slate charcoal pill evaluate h(·) with an upward dashed feedback arrow labeled metrics returning to the agent, continue downward into a soft neutral gray card append to calligraphic D with subscript t, and route two backward feedback arrows upward—one labeled observe to the agent and one returning to the top GP surrogate + acquisition α card. Draw no other connections and zero cross-panel arrows between (a) Standard BO and (b) Agentic BO. Visible text is strictly limited to the approved inventory rendered in clean sans-serif and printed italic serif mathematical glyphs with true baseline subscripts. Aspect ratio 16:9.",
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
   "visible_text": [
+    "(a) Standard BO",
     "fixed policy Π₀",
     "GP surrogate + acquisition α",
     "select xₜ₊₁ = arg maxₓ α",
     "x̄ₜ₊₁",
     "evaluate h(·)",
     "append to 𝒟ₜ",
-    "(a) Standard BO",
+    "(b) Agentic BO",
     "proposal x̃, diagnostics",
     "reconfigure cₜ",
     "context 𝒦ₜ",
@@ -28,57 +29,217 @@
     "agent 𝔸 selects xₜ₊₁",
     "xₜ₊₁",
     "metrics",
-    "observe",
-    "(b) Agentic BO"
+    "observe"
   ],
   "topology": {
     "components": [
-      {"id": "std_surrogate", "label": "GP surrogate + acquisition α", "role": "surrogate"},
-      {"id": "std_select", "label": "select xₜ₊₁ = arg maxₓ α", "role": "selection"},
-      {"id": "std_eval", "label": "evaluate h(·)", "role": "evaluator"},
-      {"id": "std_append", "label": "append to 𝒟ₜ", "role": "memory"},
-      {"id": "agentic_surrogate", "label": "GP surrogate + acquisition α", "role": "surrogate"},
-      {"id": "agentic_context", "label": "context 𝒦ₜ", "role": "context"},
-      {"id": "agentic_agent", "label": "agent 𝔸 selects xₜ₊₁", "role": "reasoning"},
-      {"id": "agentic_eval", "label": "evaluate h(·)", "role": "evaluator"},
-      {"id": "agentic_append", "label": "append to 𝒟ₜ", "role": "memory"}
+      {
+        "id": "std_surrogate",
+        "label": "GP surrogate + acquisition α",
+        "group_id": "group_std_bo",
+        "role": "surrogate",
+        "visible_text": [
+          "fixed policy Π₀",
+          "GP surrogate + acquisition α"
+        ]
+      },
+      {
+        "id": "std_select",
+        "label": "select xₜ₊₁ = arg maxₓ α",
+        "group_id": "group_std_bo",
+        "role": "selection"
+      },
+      {
+        "id": "std_eval",
+        "label": "evaluate h(·)",
+        "group_id": "group_std_bo",
+        "role": "evaluator"
+      },
+      {
+        "id": "std_append",
+        "label": "append to 𝒟ₜ",
+        "group_id": "group_std_bo",
+        "role": "memory"
+      },
+      {
+        "id": "agentic_surrogate",
+        "label": "GP surrogate + acquisition α",
+        "group_id": "group_agentic_bo",
+        "role": "surrogate"
+      },
+      {
+        "id": "agentic_context",
+        "label": "context 𝒦ₜ",
+        "group_id": "group_agentic_bo",
+        "role": "context",
+        "visible_text": [
+          "context 𝒦ₜ",
+          "added / revised over time"
+        ]
+      },
+      {
+        "id": "agentic_agent",
+        "label": "agent 𝔸 selects xₜ₊₁",
+        "group_id": "group_agentic_bo",
+        "role": "reasoning"
+      },
+      {
+        "id": "agentic_eval",
+        "label": "evaluate h(·)",
+        "group_id": "group_agentic_bo",
+        "role": "evaluator"
+      },
+      {
+        "id": "agentic_append",
+        "label": "append to 𝒟ₜ",
+        "group_id": "group_agentic_bo",
+        "role": "memory"
+      }
     ],
     "connections": [
-      {"id": "c1", "from": "std_surrogate", "to": "std_select", "kind": "executed", "direction": "forward"},
-      {"id": "c2", "from": "std_select", "to": "std_eval", "kind": "executed", "direction": "forward"},
-      {"id": "c3", "from": "std_eval", "to": "std_append", "kind": "executed", "direction": "forward"},
-      {"id": "c4", "from": "std_append", "to": "std_surrogate", "kind": "feedback", "direction": "forward"},
-      {"id": "c5", "from": "agentic_surrogate", "to": "agentic_agent", "kind": "data", "direction": "forward"},
-      {"id": "c6", "from": "agentic_agent", "to": "agentic_surrogate", "kind": "control", "direction": "forward"},
-      {"id": "c7", "from": "agentic_context", "to": "agentic_agent", "kind": "data", "direction": "forward"},
-      {"id": "c8", "from": "agentic_agent", "to": "agentic_eval", "kind": "executed", "direction": "forward"},
-      {"id": "c9", "from": "agentic_eval", "to": "agentic_agent", "kind": "feedback", "direction": "forward"},
-      {"id": "c10", "from": "agentic_eval", "to": "agentic_append", "kind": "executed", "direction": "forward"},
-      {"id": "c11", "from": "agentic_append", "to": "agentic_agent", "kind": "feedback", "direction": "forward"},
-      {"id": "c12", "from": "agentic_append", "to": "agentic_surrogate", "kind": "feedback", "direction": "forward"}
+      {
+        "id": "c1",
+        "from": "std_surrogate",
+        "to": "std_select",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c2",
+        "from": "std_select",
+        "to": "std_eval",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "x̄ₜ₊₁"
+      },
+      {
+        "id": "c3",
+        "from": "std_eval",
+        "to": "std_append",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c4",
+        "from": "std_append",
+        "to": "std_surrogate",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "solid"
+      },
+      {
+        "id": "c5",
+        "from": "agentic_surrogate",
+        "to": "agentic_agent",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "solid",
+        "label": "proposal x̃, diagnostics"
+      },
+      {
+        "id": "c6",
+        "from": "agentic_agent",
+        "to": "agentic_surrogate",
+        "kind": "executed",
+        "direction": "backward",
+        "line": "solid",
+        "label": "reconfigure cₜ"
+      },
+      {
+        "id": "c7",
+        "from": "agentic_context",
+        "to": "agentic_agent",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "dashed"
+      },
+      {
+        "id": "c8",
+        "from": "agentic_agent",
+        "to": "agentic_eval",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "xₜ₊₁"
+      },
+      {
+        "id": "c9",
+        "from": "agentic_eval",
+        "to": "agentic_agent",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "metrics"
+      },
+      {
+        "id": "c10",
+        "from": "agentic_eval",
+        "to": "agentic_append",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c11",
+        "from": "agentic_append",
+        "to": "agentic_agent",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "observe"
+      },
+      {
+        "id": "c12",
+        "from": "agentic_append",
+        "to": "agentic_surrogate",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "solid"
+      }
     ],
     "groups": [
       {
         "id": "group_std_bo",
-        "label": "Standard BO Loop",
-        "component_ids": ["std_surrogate", "std_select", "std_eval", "std_append"]
+        "label": "(a) Standard BO",
+        "component_ids": [
+          "std_surrogate",
+          "std_select",
+          "std_eval",
+          "std_append"
+        ]
       },
       {
         "id": "group_agentic_bo",
-        "label": "Agentic BO Loop",
-        "component_ids": ["agentic_surrogate", "agentic_context", "agentic_agent", "agentic_eval", "agentic_append"]
+        "label": "(b) Agentic BO",
+        "component_ids": [
+          "agentic_surrogate",
+          "agentic_context",
+          "agentic_agent",
+          "agentic_eval",
+          "agentic_append"
+        ]
       }
     ],
     "authority_boundaries": [
-      "fixed policy Π₀ encloses std_surrogate and std_select"
+      "fixed policy Π₀ encloses std_surrogate and std_select inside (a) Standard BO"
     ]
   },
   "layout": {
     "composition": "comparison_grid",
     "hero": "agentic_agent",
     "reading_order": [
-      "std_surrogate", "std_select", "std_eval", "std_append",
-      "agentic_surrogate", "agentic_context", "agentic_agent", "agentic_eval", "agentic_append"
+      "std_surrogate",
+      "std_select",
+      "std_eval",
+      "std_append",
+      "agentic_surrogate",
+      "agentic_context",
+      "agentic_agent",
+      "agentic_eval",
+      "agentic_append"
     ],
     "group_regions": {
       "group_std_bo": "left 42%",
@@ -86,7 +247,10 @@
     },
     "nesting_depth": 1,
     "whitespace": "open",
-    "routing_notes": ["Generous whitespace", "Floating pastel cards", "Dashed scope box"]
+    "routing_notes": [
+      "Generous whitespace with floating P4 Airy Agentic BO cards",
+      "Dashed scope enclosure on fixed policy Π₀ and zero cross-panel arrows"
+    ]
   },
   "style_profile": "pastel-airy-ui",
   "style_preset": "现代柔彩空气风",
@@ -94,9 +258,9 @@
   "style_selection": "confirmed",
   "style_grammar": {
     "marks": "clean floating UI cards with soft pastel apricot surrogate, periwinkle blue agent, deep slate charcoal evaluation anchor, and stacked context layers",
-    "fills": "opaque pure white background with pastel floating cards and slate solid pill",
-    "strokes": "subtle 1px border with delicate elevation and dashed scope boundary",
-    "typography": "academic Computer Modern serif math glyphs (subscripts below baseline) with clean geometric sans-serif labels",
+    "fills": "opaque pure white background with P4 pastel floating cards and charcoal solid pill",
+    "strokes": "subtle 1px border with gentle elevation and #94A3B8 dashed scope boundary",
+    "typography": "printed italic serif mathematical glyphs with baseline subscripts and clean geometric sans-serif labels",
     "shadow": "subtle",
     "density": "airy"
   },
@@ -127,16 +291,20 @@
     }
   },
   "reference_images": [],
-  "must_not_claim": ["untested human equivalence in optimization reasoning"],
-  "forbidden_connections": ["agentic_context -> std_surrogate"],
+  "must_not_claim": [
+    "untested human equivalence in optimization reasoning"
+  ],
+  "forbidden_connections": [
+    "agentic_context -> std_surrogate"
+  ],
   "negative_constraints": [
     "no overall top title banner across canvas",
+    "no cross-panel arrows between (a) Standard BO and (b) Agentic BO",
     "no markdown formatting symbols or raw LaTeX source syntax",
-    "no dark background",
-    "no heavy black comic cartoon outlines",
-    "no 3D glossy chrome"
+    "no thin black wireframe stripping pastel fills or gentle elevation",
+    "no dark background or 3D glossy chrome"
   ],
   "prompt_review": "waived",
-  "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/pastel_airy_ui_agentic_bo.jpg"
+  "workspace_root": "/Users/dp/Projects/academic-figure-skills",
+  "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/pastel_airy_ui_agentic_bo.jpg"
 }

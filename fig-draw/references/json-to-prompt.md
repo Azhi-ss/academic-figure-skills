@@ -24,7 +24,7 @@ Name the figure type and one communication goal. State the dominant scientific m
 
 Describe the reading order, dominant region, supporting groups and connector channels. Use approximate proportions only when they help, not for every container. Nest cards only when they express real hierarchy; a comparison grid need not have a hero region.
 
-For illustrated-modular, state the unequal region proportions, which clusters stay open, and the few modules that receive a local outline. Put each sourced mechanism line in that cluster's prose. Do not compile one equal framed icon per component. A secondary station on an executed path stays in its region at a smaller scale.
+For illustrated-modular, state the unequal region proportions, keep at least 60% of stages as open borderless visual vignettes floating directly on their soft zone washes (such as task inputs, utility curves, score heatmaps, and memory networks), and reserve crisp white one-level subcards (≤40%, with optional 2–3px zero-blur solid navy-indigo `#1E2B58` offset shadow) strictly for deterministic gates, commitment contracts, and external lookup stores. Put each concise middle-dot noun caption in its cluster's prose, keeping overview schematics free of dense formula subscript soup unless explicitly required. Do not compile one framed card or generic office icon per component.
 
 Describe optional visual anchors already selected in the spec. A label-only node is valid. A useful hero schematic may replace several repetitive icons. No mandatory icon + mini-plot + math-card bundle.
 
@@ -61,7 +61,7 @@ Representative profile patterns:
 
 - `pastel-airy-ui`: white canvas, floating pastel/white cards with faint neutral borders or subtle elevation, dashed scope boundaries, color carried by pills/tokens/curves.
 - `classic-technical`: restrained strokes (`1.5px`-equivalent), mostly white modules with subtle group tints, neutral sans-serif labels, exact orthogonal wiring.
-- `illustrated-modular`: low-saturation tinted regions, `2–3px` same-hue dark outlines, open labeled interiors, rounded hand-lettered headings, no shadows.
+- `illustrated-modular`: low-saturation pastel regions, thin harmonious borders with deep navy-indigo (`#1E2B58`) structural ink, ≥60% open borderless visual vignettes paired with crisp white deterministic gate/store cards (optional `2–3px` zero-blur solid `#1E2B58` offset shadow, zero blurred gray drop shadows), upright modern geometric-rounded sans-serif with 3-tier weight contrast (ExtraBold zone headers, SemiBold stage titles, Regular `#3B4A78` captions; never unrequested Comic Sans/chalkboard handwriting), and graphic arrow-swatch legends rather than literal prose (`Solid arrow = ...`).
 
 Style exclusions must agree with the selected grammar. A declared scientific 3D surface is not “3D chrome”; do not request it and simultaneously forbid all 3D. White is the common default, not an override of a user-approved domain-specific background.
 

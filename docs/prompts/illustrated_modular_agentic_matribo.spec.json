@@ -1,539 +1,517 @@
 {
   "schema": "academic-figure/FigureSpec@1",
   "figure_id": "agentic_matribo_architecture",
-  "plan_revision": "mlevolve-reference-v2",
+  "plan_revision": "arxiv-2610.17832-v2",
   "sources": [
     {
-      "kind": "repository",
-      "uri_or_path": "/home/dministrator/project/Agentic-MatriBO",
-      "revision_or_page": "working tree",
-      "evidence": "Agentic-MatriBO architecture, authority boundaries, deterministic BO execution path, and durable memory model"
+      "kind": "paper",
+      "uri_or_path": "https://arxiv.org/abs/2610.17832",
+      "revision_or_page": "Figure 1, Section 4.1, Algorithm 1, Section 4.6",
+      "evidence": "Research loop and execution boundaries of Agentic-MatriBO separating Evidence-guided adaptation, Harnessed execution & observation, and Reflection & research memory"
     },
     {
       "kind": "paper",
       "uri_or_path": "https://arxiv.org/abs/2606.06473",
-      "revision_or_page": "Figures 1-2, v1",
-      "evidence": "Observable style grammar only: editorial hand-drawn scientific infographic, pastel semantic regions, rounded dark outlines, doodle icons, and narrative flow"
-    },
-    {
-      "kind": "user_instruction",
-      "uri_or_path": "conversation",
-      "revision_or_page": "2026-08-28",
-      "evidence": "Use the previously generated MLEvolve-referenced Agentic-MatriBO image as the illustrated-modular gallery example; do not regenerate it"
+      "revision_or_page": "Figures 1-2",
+      "evidence": "Soft pastel semantic-zone partitioning reference only; zero copied labels, mechanisms, or results"
     }
   ],
-  "prompt": "Figure type and communication goal:\nCreate a publication-ready 16:9 scientific architecture infographic titled “Agentic-MatriBO”. The MLEvolve figure is a style reference only. Borrow its friendly hand-drawn academic visual language—pastel region fills, dark rounded outlines, doodle line icons, handwritten headings, generous white space, and clear narrative composition—but copy none of its text, robots, search trees, benchmarks, logos, or topology. All factual content and topology must come exclusively from the instructions below.\n\nLayout and visual language:\nUse a pure white canvas and three asymmetric rounded regions with 3–4 px dark-ink 042433 outlines, no gradients, no glossy effects, no 3D, and no heavy banner bars. Reserve a small centered title area for the single short title “Agentic-MatriBO”; it must not become a full-width colored banner. Use a legible Comic Neue or Kalam-like handwritten typeface. Main headings are bold and colored to match their region; body text is dark ink. Keep text sparse, large, horizontal, and perfectly spelled. Preserve 12–15% white space and keep every border and arrowhead inside the canvas.\n\nLeft region, Agentic Reasoning:\nUse a large pale-blue EDF4FA panel occupying about 35% of the width, with heading color 163E64. Arrange a compact clockwise reasoning loop using floating illustrated stations rather than dense nested rectangles. Place “Task & State” with a small paper-and-flask doodle and subtitle “intent • hypotheses • gaps”. Place “Evidence Scope” with a graph-and-magnifier doodle and subtitle “memory • graph • manifest”. Make “Typed Policy” the visual focal point and show four colored decision pills: “KEEP”, “CHANGE”, “PROBE”, and “STOP”. Place “Reflection” with a circular-arrow notebook doodle and subtitle “state update • rule candidate”. Draw Task & State to Evidence Scope to Typed Policy as solid dark arrows. Place “Optional Council” in a small lavender FBF0F9 advisory cloud above Typed Policy, with a purple 77206E dashed arrow into Typed Policy. Draw a purple dashed curved PROBE arrow from Typed Policy back to Evidence Scope and label it exactly “No Oracle Budget”. Do not connect Typed Policy directly to Reflection.\n\nRight top region, Deterministic BO Harness:\nUse a large pale-peach FBE3D6 panel with heading color C04E15. Place a clean left-to-right executed pipeline: “BO Compilation” to “Candidate Decision” to “Oracle Observation”. Use simple dark-ink doodle icons for a gear or recipe, a four-dot candidate grid, and a table or database. Under BO Compilation show only “capability gates • BORecipe • OOS diagnostics”. Make Candidate Decision wider and visualize three small stages rather than a text wall: “4 sources” to “validate” to “rank fusion / selected ID”. Under Oracle Observation show “ID lookup • commit result • budget +1”. Render executed arrows as solid dark ink.\n\nBetween the blue reasoning region and peach harness, draw a vertical dashed dark-blue boundary labeled exactly “Typed Proposal Boundary”. A solid routed arrow labeled “KEEP / CHANGE” must originate at Typed Policy, cross this boundary, and enter BO Compilation. Place a lavender “Dimension Review” note above Candidate Decision and connect it to Candidate Decision with a purple dashed advisory arrow. Draw one solid routed arrow from Oracle Observation back across the boundary into Reflection. Reflection then sends a distinct purple dashed feedback arrow back to Task & State; the arrow must visibly originate at Reflection. There is no Typed Policy to Reflection arrow. Draw one coral FA7E6E dashed bypass from the STOP pill in Typed Policy directly to a small coral callout “Report” with subtitle “Direct Exception”. It must bypass BO Compilation, Candidate Decision, and Oracle Observation. Never draw STOP from Oracle Observation.\n\nRight bottom region, Memory, Provenance & Recovery:\nUse a pale-green F3FBF0 rounded panel with heading color 3B7D22. At the top edge beneath Oracle Observation, label a strong downward milestone “Durable Boundary” and “experiment_results”. From that milestone, use one shared horizontal persistence bus that branches independently to four equal illustrated cards arranged side by side. The cards are “TaskMemory” with “Campaign Local”, “EventGraph” with “Round Chain”, “Playbook” with “Rule Ledger”, and “Checkpoints” with “Recovery State”. These are parallel stores; do not draw arrows from one card to the next. Use paper-stack, node-graph, ledger, and save-or-database doodles.\n\nClosed topology:\nDraw exactly these connections and no others. Task & State to Evidence Scope to Typed Policy is solid executed flow. Optional Council to Typed Policy is purple dashed advisory flow. Typed Policy KEEP or CHANGE to BO Compilation is solid executed flow across Typed Proposal Boundary. Typed Policy PROBE to Evidence Scope is purple dashed and labeled “No Oracle Budget”. Typed Policy STOP to Report is coral dashed direct exception flow. BO Compilation to Candidate Decision to Oracle Observation is solid executed flow. Dimension Review to Candidate Decision is purple dashed advisory flow. Oracle Observation to Reflection is solid executed flow. Reflection to Task & State is purple dashed feedback flow. Oracle Observation to Durable Boundary and experiment_results to the shared persistence bus is solid committed flow, with four independent branches to TaskMemory, EventGraph, Playbook, and Checkpoints. Do not draw Typed Policy to Reflection, Oracle Observation to Report, a serial TaskMemory to EventGraph to Playbook to Checkpoints chain, or a PROBE loop inside the deterministic harness. Every arrow must visibly touch its named source and target; do not merge unrelated arrows, branch implicitly, cross labels, or terminate in empty space.\n\nVisible text closed list:\nRender only these exact strings: “Agentic-MatriBO”, “Agentic Reasoning”, “Task & State”, “intent • hypotheses • gaps”, “Evidence Scope”, “memory • graph • manifest”, “Typed Policy”, “KEEP”, “CHANGE”, “PROBE”, “STOP”, “Optional Council”, “No Oracle Budget”, “Reflection”, “state update • rule candidate”, “Typed Proposal Boundary”, “KEEP / CHANGE”, “Deterministic BO Harness”, “BO Compilation”, “capability gates • BORecipe • OOS diagnostics”, “Candidate Decision”, “4 sources”, “validate”, “rank fusion / selected ID”, “Dimension Review”, “Oracle Observation”, “ID lookup • commit result • budget +1”, “Report”, “Direct Exception”, “Memory, Provenance & Recovery”, “Durable Boundary”, “experiment_results”, “TaskMemory”, “Campaign Local”, “EventGraph”, “Round Chain”, “Playbook”, “Rule Ledger”, “Checkpoints”, “Recovery State”, “executed by harness”, and “advisory / feedback”. Render every other word, number, formula, axis tick, production note, or placeholder as absent.\n\nLegend and defect constraints:\nAdd a tiny unobtrusive legend showing that a solid arrow means “executed by harness” and a dashed purple arrow means “advisory / feedback”. Use only the specified blue, peach, green, lavender, coral, neutral grey D9D9D9, and dark ink. Avoid generic corporate flowchart aesthetics, excessive text, emojis, photorealism, drop shadows, gradients, transparent or dark backgrounds, decorative circuitry, copied branding, independent-agent claims, wet-lab robots, performance claims, blockchain imagery, extra modules, extra edges, clipping, overlap, garbled text, and duplicated labels. Aspect ratio 16:9.\n",
+  "prompt": "Create a publication-ready 16:9 editorial scientific overview illustration explaining the research loop and execution boundaries of Agentic-MatriBO on a pure white outer canvas (#FFFFFF) with no overall top title banner. Compose an asymmetric 1-left plus 2-right rounded pastel layout using soft sky-blue (#E3F2FD) on the full-height left region Evidence-guided adaptation, warm cream-apricot (#FFF4E0) on the top-right region Harnessed execution & observation, and soft sage-green (#E8F5E9) on the bottom-right region Reflection & research memory, with deep navy-indigo (#1E2B58) structural linework. Render over sixty percent of stages as open borderless visual vignettes floating directly on their pastel washes, reserving crisp white rounded cards with a 3px zero-blur solid #1E2B58 offset shadow strictly for Capability catalog compilation, Deterministic commitment, Oracle, and the policy speech bubble. Use a clean upright modern geometric-rounded sans-serif family with three-tier weight contrast: ExtraBold (800) #1E2B58 for the three region headers, SemiBold (600) for stage titles, and Regular (400) #3B4A78 for middle-dot noun captions and edge labels. Inside Evidence-guided adaptation, place two open top vignettes—Materials task (3D crystal unit cell, stacked material layers, and molecular graph with caption Candidates · objective · constraints) and State + budget (ruled checklist notebook and rising four-bar chart with caption Observations · diagnostics)—both sending short solid navy downward arrows into the white card Capability catalog compilation (fed from the left by stacked pastel disks BO capabilities and showing a filter funnel sorting colored dots into three aligned circles labeled Deterministic). A downward solid navy arrow labeled Capability options leads to an open white-faced cheerful LLM policy robot icon with a crisp white speech bubble reading I propose how to optimize., connected vertically with a lavender rounded box Optional proposal audit (document with magnifier beside Flag concerns, Check assumptions, Suggest revisions, and footer Method · Domain · Counterevidence) via downward purple dashed arrow On trigger and upward purple dashed arrow Accept / revise. From LLM policy, route a continuous unbroken solid navy arrow labeled BO recipe + candidate plan across the boundary directly into the candidate card stack ID 001, ID 002, ID 003 under Validate proposal & build candidates inside Harnessed execution & observation. Split rightward from the candidate stack into two open borderless tracks: an upper solid navy path into Numerical utility (open bar chart paired with a smooth surrogate curve and dashed confidence ribbon) and a lower purple dashed path into Scientific assessment (caption Task-specific dimensions above an open purple heatmap grid for ID 001, ID 002, ID 003 with caption Bounded advisory scores). Converge both tracks (solid navy from Numerical utility, purple dashed from Scientific assessment) into the white card Deterministic commitment, continue via a solid navy arrow labeled Selected ID into the emerald-accented white card Oracle (3-tier lookup cylinder with caption Offline table lookup), route a continuous green dashed arrow labeled Data update along the top from Oracle back into State + budget, and send a solid emerald downward arrow labeled Observation into Observed outcome inside Reflection & research memory. Continue leftward via a solid navy arrow into Evidence-linked reflection (side-by-side Hypothesis and Observed cards bridged by a centered magnifying glass, receiving a vertical gray dashed arrow labeled Run records from Deterministic commitment, with three pastel pills Support, Refute, Inconclusive underneath), then via a solid navy arrow into Research memory (open ruled notebook radiating connected pastel graph nodes and mini note slips with caption Hypotheses · assessments · gaps), and close the loop with a smooth green dashed arrow labeled Retrieved evidence curving back to LLM policy. Along the clean bottom margin, show a compact graphic legend with miniature arrow icons for Deterministic execution, Advisory audit & scores, Cross-round update, and Run records. Draw no other connections and limit visible text strictly to the approved inventory. Aspect ratio 16:9.",
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
   "visible_text": [
-    "Agentic-MatriBO",
-    "Agentic Reasoning",
-    "Task & State",
-    "intent • hypotheses • gaps",
-    "Evidence Scope",
-    "memory • graph • manifest",
-    "Typed Policy",
-    "KEEP",
-    "CHANGE",
-    "PROBE",
-    "STOP",
-    "Optional Council",
-    "No Oracle Budget",
-    "Reflection",
-    "state update • rule candidate",
-    "Typed Proposal Boundary",
-    "KEEP / CHANGE",
-    "Deterministic BO Harness",
-    "BO Compilation",
-    "capability gates • BORecipe • OOS diagnostics",
-    "Candidate Decision",
-    "4 sources",
-    "validate",
-    "rank fusion / selected ID",
-    "Dimension Review",
-    "Oracle Observation",
-    "ID lookup • commit result • budget +1",
-    "Report",
-    "Direct Exception",
-    "Memory, Provenance & Recovery",
-    "Durable Boundary",
-    "experiment_results",
-    "TaskMemory",
-    "Campaign Local",
-    "EventGraph",
-    "Round Chain",
-    "Playbook",
-    "Rule Ledger",
-    "Checkpoints",
-    "Recovery State",
-    "executed by harness",
-    "advisory / feedback"
+    "Evidence-guided adaptation",
+    "Materials task",
+    "Candidates · objective · constraints",
+    "State + budget",
+    "Observations · diagnostics",
+    "BO capabilities",
+    "Capability catalog compilation",
+    "Deterministic",
+    "Capability options",
+    "LLM policy",
+    "I propose how to optimize.",
+    "On trigger",
+    "Accept / revise",
+    "Optional proposal audit",
+    "Flag concerns",
+    "Check assumptions",
+    "Suggest revisions",
+    "Method · Domain · Counterevidence",
+    "BO recipe + candidate plan",
+    "Harnessed execution & observation",
+    "Validate proposal & build candidates",
+    "ID 001",
+    "ID 002",
+    "ID 003",
+    "Numerical utility",
+    "Scientific assessment",
+    "Task-specific dimensions",
+    "Bounded advisory scores",
+    "Deterministic commitment",
+    "Selected ID",
+    "Oracle",
+    "Offline table lookup",
+    "Data update",
+    "Observation",
+    "Run records",
+    "Reflection & research memory",
+    "Observed outcome",
+    "Evidence-linked reflection",
+    "Hypothesis",
+    "Observed",
+    "Support",
+    "Refute",
+    "Inconclusive",
+    "Research memory",
+    "Hypotheses · assessments · gaps",
+    "Retrieved evidence",
+    "Deterministic execution",
+    "Advisory audit & scores",
+    "Cross-round update"
   ],
   "layout": {
     "composition": "modular_collage",
-    "hero": "agent_reasoning",
+    "hero": "evidence_adaptation",
     "reading_order": [
-      "task_state",
-      "evidence_scope",
-      "optional_council",
-      "typed_policy",
-      "bo_compilation",
-      "dimension_review",
-      "candidate_decision",
-      "oracle_observation",
-      "reflection",
-      "report",
-      "durable_boundary",
-      "task_memory",
-      "event_graph",
-      "playbook",
-      "checkpoints"
+      "materials_task",
+      "state_budget",
+      "bo_capabilities",
+      "catalog_compilation",
+      "llm_policy",
+      "proposal_audit",
+      "validate_candidates",
+      "numerical_utility",
+      "scientific_assessment",
+      "deterministic_commitment",
+      "oracle",
+      "observed_outcome",
+      "evidence_reflection",
+      "research_memory"
     ],
     "group_regions": {
-      "agent_reasoning": "left hero region, approximately 35% width",
-      "deterministic_harness": "right top support region, approximately 63% width",
-      "memory_recovery": "right bottom support region, approximately 63% width"
+      "evidence_adaptation": "left full-height region, approximately 38% width",
+      "harnessed_execution": "top-right region, approximately 62% width",
+      "reflection_memory": "bottom-right region, approximately 62% width"
     },
     "nesting_depth": 1,
     "whitespace": "open",
     "routing_notes": [
-      "Left-hero and right-stacked-support composition",
-      "Visible gutter and dashed proposal boundary separate advisory reasoning from authoritative execution",
-      "Oracle-to-reflection return is distinct from the reflection-to-task feedback edge",
-      "Durable persistence stores are parallel branches from one shared bus, never a serial chain"
+      "At least 60% open borderless visual vignettes on soft pastel zone washes",
+      "Crisp white cards with 3px zero-blur #1E2B58 offset shadow reserved for deterministic gates and Oracle",
+      "Continuous unbroken arrow from LLM policy into candidate shortlist and graphic arrow-swatch legend along bottom margin"
     ]
   },
   "topology": {
     "components": [
       {
-        "id": "task_state",
-        "label": "Task & State",
-        "role": "reasoning_state",
-        "group_id": "agent_reasoning",
-        "visual_anchor": "paper-and-flask doodle",
+        "id": "materials_task",
+        "label": "Materials task",
+        "group_id": "evidence_adaptation",
+        "role": "input_task",
+        "visual_anchor": "open 3D crystal lattice, layered stack, and molecular graph vignette",
         "visible_text": [
-          "Task & State",
-          "intent • hypotheses • gaps"
+          "Materials task",
+          "Candidates · objective · constraints"
         ]
       },
       {
-        "id": "evidence_scope",
-        "label": "Evidence Scope",
-        "role": "scoped_evidence",
-        "group_id": "agent_reasoning",
-        "visual_anchor": "graph-and-magnifier doodle",
+        "id": "state_budget",
+        "label": "State + budget",
+        "group_id": "evidence_adaptation",
+        "role": "runtime_state",
+        "visual_anchor": "open checklist notebook and four-bar diagnostic chart",
         "visible_text": [
-          "Evidence Scope",
-          "memory • graph • manifest"
+          "State + budget",
+          "Observations · diagnostics"
         ]
       },
       {
-        "id": "optional_council",
-        "label": "Optional Council",
-        "role": "advisory",
-        "group_id": "agent_reasoning",
-        "visual_anchor": "small lavender advisory cloud"
+        "id": "bo_capabilities",
+        "label": "BO capabilities",
+        "group_id": "evidence_adaptation",
+        "role": "capability_space",
+        "visual_anchor": "stacked pastel capability disks"
       },
       {
-        "id": "typed_policy",
-        "label": "Typed Policy",
-        "role": "decision_policy",
-        "group_id": "agent_reasoning",
-        "visual_anchor": "four typed decision pills",
-        "visible_text": [
-          "Typed Policy",
-          "KEEP",
-          "CHANGE",
-          "PROBE",
-          "STOP"
-        ]
-      },
-      {
-        "id": "reflection",
-        "label": "Reflection",
-        "role": "state_update",
-        "group_id": "agent_reasoning",
-        "visual_anchor": "circular-arrow notebook doodle",
-        "visible_text": [
-          "Reflection",
-          "state update • rule candidate"
-        ]
-      },
-      {
-        "id": "bo_compilation",
-        "label": "BO Compilation",
+        "id": "catalog_compilation",
+        "label": "Capability catalog compilation",
+        "group_id": "evidence_adaptation",
         "role": "deterministic_compilation",
-        "group_id": "deterministic_harness",
-        "visual_anchor": "gear-and-recipe doodle",
+        "visual_anchor": "white gate card with filter funnel sorting colored dots",
         "visible_text": [
-          "BO Compilation",
-          "capability gates • BORecipe • OOS diagnostics"
+          "Capability catalog compilation",
+          "Deterministic"
         ]
       },
       {
-        "id": "dimension_review",
-        "label": "Dimension Review",
+        "id": "llm_policy",
+        "label": "LLM policy",
+        "group_id": "evidence_adaptation",
+        "role": "decision_policy",
+        "visual_anchor": "white-faced cheerful policy robot with crisp white speech bubble",
+        "visible_text": [
+          "LLM policy",
+          "I propose how to optimize."
+        ]
+      },
+      {
+        "id": "proposal_audit",
+        "label": "Optional proposal audit",
+        "group_id": "evidence_adaptation",
+        "role": "advisory",
+        "visual_anchor": "lavender rounded box with document magnifier and three review bullets",
+        "visible_text": [
+          "Optional proposal audit",
+          "Flag concerns",
+          "Check assumptions",
+          "Suggest revisions",
+          "Method · Domain · Counterevidence"
+        ]
+      },
+      {
+        "id": "validate_candidates",
+        "label": "Validate proposal & build candidates",
+        "group_id": "harnessed_execution",
+        "role": "shortlist_assembly",
+        "visual_anchor": "stacked molecular candidate cards",
+        "visible_text": [
+          "Validate proposal & build candidates",
+          "ID 001",
+          "ID 002",
+          "ID 003"
+        ]
+      },
+      {
+        "id": "numerical_utility",
+        "label": "Numerical utility",
+        "group_id": "harnessed_execution",
+        "role": "surrogate_utility",
+        "visual_anchor": "open borderless bar chart with surrogate mean curve and dashed confidence band"
+      },
+      {
+        "id": "scientific_assessment",
+        "label": "Scientific assessment",
+        "group_id": "harnessed_execution",
         "role": "advisory_review",
-        "group_id": "deterministic_harness",
-        "visual_anchor": "lavender review note"
-      },
-      {
-        "id": "candidate_decision",
-        "label": "Candidate Decision",
-        "role": "deterministic_selection",
-        "group_id": "deterministic_harness",
-        "visual_anchor": "four-source grid followed by validation and rank fusion",
+        "visual_anchor": "open borderless purple multi-dimension heatmap matrix",
         "visible_text": [
-          "Candidate Decision",
-          "4 sources",
-          "validate",
-          "rank fusion / selected ID"
+          "Scientific assessment",
+          "Task-specific dimensions",
+          "Bounded advisory scores"
         ]
       },
       {
-        "id": "oracle_observation",
-        "label": "Oracle Observation",
+        "id": "deterministic_commitment",
+        "label": "Deterministic commitment",
+        "group_id": "harnessed_execution",
+        "role": "deterministic_execution",
+        "visual_anchor": "white gate card with clean starred contract sheet"
+      },
+      {
+        "id": "oracle",
+        "label": "Oracle",
+        "group_id": "harnessed_execution",
         "role": "committed_observation",
-        "group_id": "deterministic_harness",
-        "visual_anchor": "table-and-database doodle",
+        "visual_anchor": "emerald-framed white lookup card straddling right boundary",
         "visible_text": [
-          "Oracle Observation",
-          "ID lookup • commit result • budget +1"
+          "Oracle",
+          "Offline table lookup"
         ]
       },
       {
-        "id": "report",
-        "label": "Report",
-        "role": "direct_exception",
-        "group_id": "deterministic_harness",
-        "visual_anchor": "small coral exception callout",
+        "id": "observed_outcome",
+        "label": "Observed outcome",
+        "group_id": "reflection_memory",
+        "role": "observation",
+        "visual_anchor": "molecular outcome readout card"
+      },
+      {
+        "id": "evidence_reflection",
+        "label": "Evidence-linked reflection",
+        "group_id": "reflection_memory",
+        "role": "state_update",
+        "visual_anchor": "Hypothesis and Observed comparison cards bridged by centered magnifying glass",
         "visible_text": [
-          "Report",
-          "Direct Exception"
+          "Evidence-linked reflection",
+          "Hypothesis",
+          "Observed",
+          "Support",
+          "Refute",
+          "Inconclusive"
         ]
       },
       {
-        "id": "durable_boundary",
-        "label": "Durable Boundary",
-        "role": "persistence_boundary",
-        "group_id": "memory_recovery",
+        "id": "research_memory",
+        "label": "Research memory",
+        "group_id": "reflection_memory",
+        "role": "memory",
+        "visual_anchor": "open ruled notebook radiating connected pastel graph constellation",
         "visible_text": [
-          "Durable Boundary",
-          "experiment_results"
-        ]
-      },
-      {
-        "id": "task_memory",
-        "label": "TaskMemory",
-        "role": "parallel_store",
-        "group_id": "memory_recovery",
-        "visual_anchor": "paper-stack doodle",
-        "visible_text": [
-          "TaskMemory",
-          "Campaign Local"
-        ]
-      },
-      {
-        "id": "event_graph",
-        "label": "EventGraph",
-        "role": "parallel_store",
-        "group_id": "memory_recovery",
-        "visual_anchor": "node-graph doodle",
-        "visible_text": [
-          "EventGraph",
-          "Round Chain"
-        ]
-      },
-      {
-        "id": "playbook",
-        "label": "Playbook",
-        "role": "parallel_store",
-        "group_id": "memory_recovery",
-        "visual_anchor": "ledger doodle",
-        "visible_text": [
-          "Playbook",
-          "Rule Ledger"
-        ]
-      },
-      {
-        "id": "checkpoints",
-        "label": "Checkpoints",
-        "role": "parallel_store",
-        "group_id": "memory_recovery",
-        "visual_anchor": "save-and-database doodle",
-        "visible_text": [
-          "Checkpoints",
-          "Recovery State"
+          "Research memory",
+          "Hypotheses · assessments · gaps"
         ]
       }
     ],
     "connections": [
       {
         "id": "c1",
-        "from": "task_state",
-        "to": "evidence_scope",
+        "from": "materials_task",
+        "to": "catalog_compilation",
         "kind": "executed",
         "direction": "forward",
         "line": "solid"
       },
       {
         "id": "c2",
-        "from": "evidence_scope",
-        "to": "typed_policy",
+        "from": "state_budget",
+        "to": "catalog_compilation",
         "kind": "executed",
         "direction": "forward",
         "line": "solid"
       },
       {
         "id": "c3",
-        "from": "optional_council",
-        "to": "typed_policy",
-        "kind": "advisory",
+        "from": "bo_capabilities",
+        "to": "catalog_compilation",
+        "kind": "executed",
         "direction": "forward",
-        "line": "dashed",
-        "color_role": "advisory"
+        "line": "solid"
       },
       {
         "id": "c4",
-        "from": "typed_policy",
-        "to": "evidence_scope",
-        "kind": "probe",
-        "direction": "backward",
-        "line": "dashed",
-        "label": "No Oracle Budget",
-        "budget_effect": "none",
-        "color_role": "advisory"
-      },
-      {
-        "id": "c5",
-        "from": "typed_policy",
-        "to": "bo_compilation",
+        "from": "catalog_compilation",
+        "to": "llm_policy",
         "kind": "executed",
         "direction": "forward",
         "line": "solid",
-        "label": "KEEP / CHANGE"
+        "label": "Capability options"
       },
       {
-        "id": "c6",
-        "from": "typed_policy",
-        "to": "report",
-        "kind": "exception",
-        "direction": "forward",
-        "line": "dashed",
-        "label": "STOP",
-        "color_role": "stop"
-      },
-      {
-        "id": "c7",
-        "from": "bo_compilation",
-        "to": "candidate_decision",
-        "kind": "executed",
-        "direction": "forward",
-        "line": "solid"
-      },
-      {
-        "id": "c8",
-        "from": "dimension_review",
-        "to": "candidate_decision",
+        "id": "c5",
+        "from": "llm_policy",
+        "to": "proposal_audit",
         "kind": "advisory",
         "direction": "forward",
         "line": "dashed",
-        "color_role": "advisory"
+        "label": "On trigger"
       },
       {
-        "id": "c9",
-        "from": "candidate_decision",
-        "to": "oracle_observation",
+        "id": "c6",
+        "from": "proposal_audit",
+        "to": "llm_policy",
+        "kind": "advisory",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "Accept / revise"
+      },
+      {
+        "id": "c7",
+        "from": "llm_policy",
+        "to": "validate_candidates",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "BO recipe + candidate plan"
+      },
+      {
+        "id": "c8",
+        "from": "validate_candidates",
+        "to": "numerical_utility",
         "kind": "executed",
         "direction": "forward",
         "line": "solid"
       },
       {
+        "id": "c9",
+        "from": "validate_candidates",
+        "to": "scientific_assessment",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "dashed"
+      },
+      {
         "id": "c10",
-        "from": "oracle_observation",
-        "to": "reflection",
+        "from": "numerical_utility",
+        "to": "deterministic_commitment",
         "kind": "executed",
-        "direction": "backward",
+        "direction": "forward",
         "line": "solid"
       },
       {
         "id": "c11",
-        "from": "reflection",
-        "to": "task_state",
-        "kind": "feedback",
-        "direction": "backward",
-        "line": "dashed",
-        "color_role": "advisory"
+        "from": "scientific_assessment",
+        "to": "deterministic_commitment",
+        "kind": "advisory",
+        "direction": "forward",
+        "line": "dashed"
       },
       {
         "id": "c12",
-        "from": "oracle_observation",
-        "to": "durable_boundary",
-        "kind": "persistence",
+        "from": "deterministic_commitment",
+        "to": "oracle",
+        "kind": "executed",
         "direction": "forward",
         "line": "solid",
-        "label": "experiment_results"
+        "label": "Selected ID"
       },
       {
         "id": "c13",
-        "from": "durable_boundary",
-        "to": "task_memory",
-        "kind": "persistence",
-        "direction": "forward",
-        "line": "solid"
+        "from": "oracle",
+        "to": "state_budget",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "Data update"
       },
       {
         "id": "c14",
-        "from": "durable_boundary",
-        "to": "event_graph",
-        "kind": "persistence",
+        "from": "oracle",
+        "to": "observed_outcome",
+        "kind": "executed",
         "direction": "forward",
-        "line": "solid"
+        "line": "solid",
+        "label": "Observation"
       },
       {
         "id": "c15",
-        "from": "durable_boundary",
-        "to": "playbook",
+        "from": "deterministic_commitment",
+        "to": "evidence_reflection",
         "kind": "persistence",
         "direction": "forward",
-        "line": "solid"
+        "line": "dashed",
+        "label": "Run records"
       },
       {
         "id": "c16",
-        "from": "durable_boundary",
-        "to": "checkpoints",
-        "kind": "persistence",
-        "direction": "forward",
+        "from": "observed_outcome",
+        "to": "evidence_reflection",
+        "kind": "executed",
+        "direction": "backward",
         "line": "solid"
+      },
+      {
+        "id": "c17",
+        "from": "evidence_reflection",
+        "to": "research_memory",
+        "kind": "executed",
+        "direction": "backward",
+        "line": "solid"
+      },
+      {
+        "id": "c18",
+        "from": "research_memory",
+        "to": "llm_policy",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "Retrieved evidence"
       }
     ],
     "groups": [
       {
-        "id": "agent_reasoning",
-        "label": "Agentic Reasoning",
+        "id": "evidence_adaptation",
+        "label": "Evidence-guided adaptation",
         "component_ids": [
-          "task_state",
-          "evidence_scope",
-          "optional_council",
-          "typed_policy",
-          "reflection"
+          "materials_task",
+          "state_budget",
+          "bo_capabilities",
+          "catalog_compilation",
+          "llm_policy",
+          "proposal_audit"
         ]
       },
       {
-        "id": "deterministic_harness",
-        "label": "Deterministic BO Harness",
+        "id": "harnessed_execution",
+        "label": "Harnessed execution & observation",
         "component_ids": [
-          "bo_compilation",
-          "dimension_review",
-          "candidate_decision",
-          "oracle_observation",
-          "report"
+          "validate_candidates",
+          "numerical_utility",
+          "scientific_assessment",
+          "deterministic_commitment",
+          "oracle"
         ]
       },
       {
-        "id": "memory_recovery",
-        "label": "Memory, Provenance & Recovery",
+        "id": "reflection_memory",
+        "label": "Reflection & research memory",
         "component_ids": [
-          "durable_boundary",
-          "task_memory",
-          "event_graph",
-          "playbook",
-          "checkpoints"
+          "observed_outcome",
+          "evidence_reflection",
+          "research_memory"
         ]
       }
     ],
     "authority_boundaries": [
-      "Typed Proposal Boundary separates advisory reasoning from authoritative deterministic execution; only typed KEEP / CHANGE crosses into BO Compilation",
-      "Durable Boundary separates a committed Oracle Observation from persistent state; the persistence bus branches independently to four stores"
-    ],
-    "parallel_groups": [
-      [
-        "task_memory",
-        "event_graph",
-        "playbook",
-        "checkpoints"
-      ]
+      "LLM policy proposes BO recipe and candidate plan without directly calling Oracle; Deterministic commitment validates and selects a legal candidate ID before Oracle lookup"
     ]
   },
   "style_profile": "illustrated-modular",
   "style_preset": "编辑手绘模块风",
   "style_source": "reference",
   "style_grammar": {
-    "composition": "asymmetric left hero with right stacked execution and memory support regions",
-    "marks": "friendly editorial doodle line art with compact scientific icons",
-    "fills": "low-saturation pale blue, peach, green, and lavender semantic zones on white",
-    "strokes": "shared 3-4 px softly irregular dark-navy structural ink with rounded joins and arrowheads",
-    "typography": "legible Comic Neue or Kalam-like hand-lettered headings and sparse dark-ink body labels",
-    "title_policy": "one short centered Agentic-MatriBO title with whitespace; no full-width banner",
-    "connections": "solid dark executed flow; purple dashed advisory, probe, and feedback; coral dashed STOP exception",
-    "shadow": "none",
-    "density": "open with 12-15% preserved whitespace"
+    "composition": "asymmetric left full-height adaptation zone with right stacked execution and memory zones",
+    "marks": "over 60% open borderless scientific vignettes paired with crisp white deterministic gate cards",
+    "fills": "soft sky-blue (#E3F2FD), warm cream-apricot (#FFF4E0), and sage-green (#E8F5E9) semantic zones on pure white canvas",
+    "strokes": "deep navy-indigo (#1E2B58) structural linework and arrows",
+    "typography": "upright modern geometric-rounded sans-serif with 3-tier weight contrast (ExtraBold zone headers, SemiBold stage titles, Regular #3B4A78 captions)",
+    "title_policy": "no overall top paper title banner",
+    "connections": "solid navy deterministic flow, purple dashed advisory audit/scores, green dashed cross-round update, gray dashed run records",
+    "shadow": "3px zero-blur solid #1E2B58 offset shadow strictly on deterministic gate/store white cards; zero blurred gray shadows",
+    "density": "open and airy with concise zero-formula phrases"
   },
   "semantic_color_roles": {
-    "canvas": {
-      "fill": "#FFFFFF"
+    "evidence_adaptation": {
+      "fill": "#E3F2FD",
+      "outline": "#1E2B58",
+      "title": "#1E2B58",
+      "icon_accent": "#2E6B9E"
     },
-    "structural_ink": {
-      "stroke": "#042433",
-      "body_text": "#042433"
+    "harnessed_execution": {
+      "fill": "#FFF4E0",
+      "outline": "#1E2B58",
+      "title": "#1E2B58",
+      "icon_accent": "#C65A22"
     },
-    "agent_reasoning": {
-      "fill": "#EDF4FA",
-      "title": "#163E64"
+    "reflection_memory": {
+      "fill": "#E8F5E9",
+      "outline": "#1E2B58",
+      "title": "#1E2B58",
+      "icon_accent": "#2E7D5B"
     },
-    "deterministic_harness": {
-      "fill": "#FBE3D6",
-      "title": "#C04E15"
-    },
-    "memory_recovery": {
-      "fill": "#F3FBF0",
-      "title": "#3B7D22"
-    },
-    "advisory_feedback": {
-      "fill": "#FBF0F9",
-      "stroke": "#77206E",
-      "line": "dashed"
-    },
-    "stop_exception": {
-      "fill": "#FA7E6E",
-      "stroke": "#FA7E6E",
-      "line": "dashed"
-    },
-    "neutral": {
-      "fill": "#D9D9D9"
+    "advisory_audit": {
+      "fill": "#F5ECF5",
+      "outline": "#7E57C2",
+      "title": "#1E2B58",
+      "icon_accent": "#7E57C2"
     }
   },
   "reference_images": [],
   "must_not_claim": [
-    "that MLEvolve scientific content, topology, labels, robots, benchmarks, or results are part of Agentic-MatriBO",
-    "that the original MLEvolve generation prompt, source file, model, or production process is known",
-    "independent-agent authority beyond the typed proposal boundary",
-    "fully autonomous wet-lab execution",
-    "performance improvements not supported by reported experiments"
+    "that LLM policy or advisory reviewers directly commit candidates or bypass Oracle lookup",
+    "fully autonomous physical wet-lab synthesis without table/experiment oracle boundaries",
+    "copied MLEvolve content, topology, or benchmarks"
   ],
   "forbidden_connections": [
-    "typed_policy -> reflection",
-    "oracle_observation -> report",
-    "task_memory -> event_graph -> playbook -> checkpoints serial chain",
-    "typed_policy PROBE -> deterministic_harness"
+    "llm_policy -> oracle",
+    "proposal_audit -> deterministic_commitment",
+    "scientific_assessment -> oracle"
   ],
   "negative_constraints": [
-    "no full-width or duplicated title banner",
-    "no copied MLEvolve text, topology, robots, search trees, benchmarks, logos, or branding",
-    "no extra modules, labels, arrows, or implicit branches",
-    "no serial connection among the four parallel persistence stores",
-    "no generic corporate dashboard or equal-width swimlanes",
-    "no garbled, misspelled, clipped, overlapping, floating, or duplicated text",
-    "no gradients, glossy effects, drop shadows, 3D, photorealism, transparency, or dark background",
-    "no emojis, decorative circuitry, blockchain imagery, wet-lab robots, independent-agent claims, or performance claims"
+    "no overall top title banner across canvas",
+    "no markdown formatting symbols or raw LaTeX source syntax",
+    "no juvenile wobbly Comic Sans or chalkboard handwriting",
+    "no boxing every node or equal-card corporate strips",
+    "no blurred gray drop shadows, gradients, or 3D chrome",
+    "no anachronistic 3.5-inch floppy disks or generic office clip art",
+    "no dangling mid-air arrows or literal text-only line descriptions in legend"
   ],
   "prompt_review": "waived",
-  "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/illustrated_modular_agentic_matribo.jpg",
+  "workspace_root": "/Users/dp/Projects/academic-figure-skills",
+  "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/illustrated_modular_agentic_matribo.jpg",
   "caption_notes": [
-    "MLEvolve Figures 1-2 are cited only as an observable visual-style reference.",
-    "Scientific content, labels, and topology are Agentic-MatriBO-specific.",
-    "This archived FigureSpec documents the already selected image and does not request regeneration."
+    "Grounded in Agentic-MatriBO (arXiv:2610.17832) Figure 1, Section 4.1, Algorithm 1, and Section 4.6.",
+    "Exemplifies the upgraded illustrated-modular profile: ≥60% open borderless vignettes, single policy robot anchor, 3px solid #1E2B58 offset gate cards, and 3-tier upright sans-serif."
   ],
   "style_selection": "confirmed"
 }

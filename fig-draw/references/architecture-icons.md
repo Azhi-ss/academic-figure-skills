@@ -33,7 +33,7 @@ Icons are communication devices, not decorations or evidence. Never add a labora
 | Token sequence | `row of small rounded token squares; render token names only when FigureSpec supplies the exact strings` |
 | Token embedding lookup | `small matrix grid icon with an arrow pointing to one highlighted row` |
 | Data pipeline | `small horizontal bar chart thumbnail or data flow icon` |
-| Checkpoint | `small floppy-disc or save icon, monochrome thin line art` |
+| Checkpoint | `stacked versioned state cards with a clean snapshot tick marker, thin line art (never an anachronistic 3.5-inch floppy disk)` |
 | Sampling / decoding | `small branching tree icon (beam search), monochrome` |
 | KV cache | `small stacked memory layers icon, monochrome` |
 
@@ -94,7 +94,7 @@ come from the evidence-backed visible-text/component fields.
 | 1D Acquisition Function | `1D multi-peak acquisition function curve with coordinate axes, observation dots, and a prominent red peak point x* marked with a magnifying glass pointer` |
 | Physical / Wet-Lab Experiment | `chemistry laboratory glassware (beakers, flask, microscope) and a computer monitor showing real measurement curves` |
 | Council / critique | `the supported reviewer roles and assessment outputs; connect only declared interactions, never infer debate, voting or consensus from reviewer count` |
-| Deterministic harness | `gear aligned with a tabular execution grid, crisp mechanical line art` |
+| Deterministic harness | `filter funnel sorting colored capability dots into an ordered admissible row, or verified contract sheet beside a candidate shortlist, crisp line art (avoid generic decorative gears)` |
 | Gaussian Process fit (surrogate) | `mini 2D coordinate plot with arrow axes, a solid fitted mean curve, a same-hue uncertainty ribbon with dashed bounds, and contrasting observation points; bind hues to FigureSpec semantic tokens` |
 | Initial observations / Warm starts | `small 2D Cartesian coordinate plot with circular observations along a nonlinear trajectory; use only the sourced observation count` |
 | Candidate pool | `compact structured candidate grid with an abstract header band and highlighted rows; place no generated field names, ranks, variables, or values` |

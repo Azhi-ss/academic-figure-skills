@@ -52,10 +52,10 @@ All built-in styles compile prompts into **structured Compact Prose** with zero 
 <br/><sub><a href="docs/prompts/modern_technical_vector_deepseek_mla.spec.json">📄 View FigureSpec &amp; Prompt</a></sub>
 </td>
 <td align="center" width="50%">
-<img src="docs/gallery/illustrated_modular_agentic_matribo.jpg" alt="Illustrated Modular: Agentic-MatriBO three-zone closed loop" title="Agentic-MatriBO: Agentic Reasoning, Deterministic BO Harness, and Memory, Provenance &amp; Recovery" />
+<img src="docs/gallery/illustrated_modular_agentic_matribo.jpg" alt="Illustrated Modular: Agentic-MatriBO three-zone research loop" title="Agentic-MatriBO: Evidence-guided adaptation, Harnessed execution &amp; observation, and Reflection &amp; research memory" />
 <br/><b>Illustrated Modular (<code>illustrated-modular</code>)</b>
-<br/><sub><b>Style Reference:</b> <a href="https://arxiv.org/abs/2606.06473">MLEvolve (arXiv:2606.06473)</a> Fig 1–2 (hand-drawn scientific infographic grammar only; content is Agentic-MatriBO)</sub>
-<br/><sub><b>Key Traits:</b> Cream canvas, deep navy hand-drawn outlines, blue/peach/green semantic zones, solid execution flow, dashed feedback arrows, and coral STOP exception path</sub>
+<br/><sub><b>Benchmark Paper:</b> <a href="https://arxiv.org/abs/2610.17832">Agentic-MatriBO (arXiv:2610.17832)</a> Fig 1 (zone ref: <a href="https://arxiv.org/abs/2606.06473">MLEvolve</a> Fig 1–2)</sub>
+<br/><sub><b>Key Traits:</b> Asymmetric pastel zones, &ge;60% open borderless vignettes, deep navy-indigo (#1E2B58) ink, 3px solid-offset deterministic gate cards, 3-tier upright sans-serif, and single policy robot anchor</sub>
 <br/><sub><a href="docs/prompts/illustrated_modular_agentic_matribo.spec.json">📄 View FigureSpec &amp; Prompt</a></sub>
 </td>
 </tr>
@@ -177,7 +177,7 @@ Visible text is written by rendered glyph appearance (e.g., "italic F with subsc
 |---|---|---|
 | **pastel-airy-ui** | White canvas, soft pastel cards, subtle elevation; color lives on tokens, pills, and curves | **Recommended default**: business/system mechanism diagrams, clean presentation slides, token flows |
 | **classic-technical** | Exact nodes/edges, restrained linework, crisp topology; pairs with Okabe-Ito, blue, or grayscale | Tensor dimensions, neural architectures, print-ready top-venue main figures |
-| **illustrated-modular** | Asymmetric semantic zones, dark rounded outlines, open linework inside zones; subcards only for true grouping | Explicitly requested hand-drawn or editorial scientific narratives (not default) |
+| **illustrated-modular** | Asymmetric pastel zones, ≥60% open borderless vignettes, deep navy-indigo ink, crisp deterministic gate cards, 3-tier upright sans-serif | Explicitly requested editorial or narrative scientific workflows (not default) |
 | **reference-led** | Preserves observed composition, surface, stroke, and emphasis grammar from your reference image | Reference-guided figures that presets cannot faithfully summarize |
 
 Not sure where to start? Just ask:
@@ -266,7 +266,7 @@ Single source of truth: [`fig-draw/references/styles/`](fig-draw/references/styl
 | Profile | When to Use | Core Visuals | Reference Papers |
 |---|---|---|---|
 | **classic-technical**<br>*(Modern Technical Vector)* | Deep learning architectures, tensor flows, exact technical topologies | Color-coded tensor bars, attention heatmaps, gating histograms, orthogonal routing | **DeepSeek-V3** (2024) Fig 2<br>**DiT** (ICCV 2023) Fig 2<br>**Mamba** (ICML 2024) Fig 1 |
-| **illustrated-modular** | Scientific workflows, AI4Science, multi-agent loops, editorial storytelling | Asymmetric semantic zones, open linework, hand-lettered headers; subcards only for real grouping | **MLEvolve** (2026) Fig 1–2 (style ref)<br>**Agentic-MatriBO** Fig 1 |
+| **illustrated-modular** | Scientific workflows, AI4Science, multi-agent loops, editorial storytelling | Asymmetric pastel zones, ≥60% open borderless vignettes, deep navy-indigo ink, deterministic gate cards, 3-tier upright sans-serif | **Agentic-MatriBO** (arXiv:2610.17832) Fig 1<br>**MLEvolve** (2026) Fig 1–2 (zone ref) |
 | **pastel-airy-ui** | LLM token flows, agent UI loops, conceptual decision cycles | Clean white floating cards, terminal/UI snippets, soft pastel tokens/pills, high whitespace | **SWE-agent** (ICML 2024) Fig 2<br>**ReAct** (ICLR 2023) Fig 1<br>**Reflexion** (NeurIPS 2023) Fig 1 |
 | **reference-led** | User supplies a reference figure whose visual grammar shouldn't be overridden by presets | Inherits observed surface/composition faithfully without auto-converting to pastel hand-drawn | Any user-provided venue figure |
 

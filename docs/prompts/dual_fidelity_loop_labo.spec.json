@@ -1,16 +1,16 @@
 {
   "schema": "academic-figure/FigureSpec@1",
   "figure_id": "labo_fig1_dual_fidelity_loop",
-  "plan_revision": "plan-1",
+  "plan_revision": "plan-2",
   "sources": [
     {
       "kind": "paper",
       "uri_or_path": "https://arxiv.org/abs/2605.22054",
       "revision_or_page": "Figure 1",
-      "evidence": "LABO Prior-Guided Initialization and Optimization Loop workflow"
+      "evidence": "LABO Prior-Guided Initialization and dual-fidelity Bayesian optimization loop with gating decision diamond"
     }
   ],
-  "prompt": "Two-tier structured academic workflow diagram with dual-fidelity paired color system on pure white canvas, aspect ratio 16:9, illustrating the prior-guided initialization and dual-fidelity Bayesian optimization loop of LABO (arXiv:2605.22054 Figure 1) with no overall top title banner across the canvas. Two stacked rounded macro-containers with subtle slate dashed borders fill the layout: the top container (Prior-Guided Initialization, 32% height) contains three horizontal sub-cards from left to right—Prior Knowledge (showing Literature Insights, Experimental Data, and Physical Constraints), LLM Reasoning (soft slate blue card with brain chip and two short reasoning bubbles), and Warm Starts (showing Real-Fidelity Evaluation and LLM-Fidelity Exploration)—linked by wide smooth gray forward arrows, with a downward curving arrow entering the bottom container (Optimization Loop, 68% height). Inside Optimization Loop, top-right Surrogate model shows a 3D Gaussian Process response surface with a highlighted elliptical Focused Region X with subscript R and asterisk, Discrepancy Refinement italic y with subscript R minus y with subscript L, LLM Global Guidance italic y with subscript L, and printed math cards for δ(x) ~ GP(0, k with subscript δ), f with subscript R equals ρ f with subscript L plus δ(x), and f with subscript L ~ GP(0, k with subscript L). Clockwise smooth gray flow connects Surrogate model to bottom-right Candidates Selection (1D acquisition curve with peak x* = arg max a with subscript t), to bottom-center LLM-Fidelity Estimation (LLM Query, Uncertainty gauge, Prediction table), and to bottom-left Gating Criterion decision diamond asking italic p with subscript Δ (x*) < τ?. From the diamond, the No branch routes in coral red solid arrow through Real-Fidelity Experiments back to Surrogate model as Real-Fidelity Loop, while the Yes branch routes in slate blue feedback arrow directly to Surrogate model as LLM-Fidelity Loop. Draw no other inter-module connections. Render mathematical subscripts as printed typography below the baseline without visible underscores or LaTeX syntax. High-fidelity real experiment elements use coral red accents and soft rose fills; low-fidelity LLM surrogate elements use slate blue accents and soft ice-blue fills; structural containers use neutral slate gray; decision badges use green check and red cross. Aspect ratio 16:9.",
+  "prompt": "Create a publication-ready 16:9 dual-fidelity optimization loop diagram on a pure white canvas (#FFFFFF) explaining the prior-guided initialization and selective experimentation workflow of LABO. Stack two rounded macro-containers with subtle neutral slate dashed borders (#9CA3AF): the top container Prior-Guided Initialization (32% height) arranges three crisp white horizontal cards from left to right—Prior Knowledge (with Literature Insights, Experimental Data, and Physical Constraints), LLM Reasoning (slate-blue #2563EB border on #EBF5FF soft fill), and Warm Starts (showing Real-Fidelity Evaluation and LLM-Fidelity Exploration)—connected sequentially by solid slate forward arrows and feeding downward into Optimization Loop (68% height). Inside Optimization Loop, place Surrogate model at top-right featuring a 3D Gaussian Process response surface schematic with a coral dashed Focused Region X with subscript R and asterisk, Discrepancy Refinement italic y with subscript R of (x) minus y with subscript L of (x), LLM Global Guidance italic y with subscript L of (x), and clean printed math expressions Greek delta(x) ~ GP(0, k with subscript delta), italic f with subscript R of (x) = Greek rho f with subscript L of (x) + Greek delta(x), and italic f with subscript L of (x) ~ GP(0, k with subscript L). Connect Surrogate model clockwise with solid slate arrows to bottom-right Candidates Selection (showing a 1D acquisition curve peaking at x* = arg max Greek alpha with subscript t of (x)), to bottom-center LLM-Fidelity Estimation (showing LLM Query, Uncertainty gauge, and Prediction table in #EBF5FF fill), and to bottom-left Gating Criterion, rendered as a crisp white decision diamond asking italic p with subscript capital Delta of (x*) < Greek tau?. From Gating Criterion, route the No (p with subscript capital Delta >= Greek tau) branch via a solid coral-red (#DC2626) arrow into Real-Fidelity Experiments (#FEE2E2 fill showing Experiment and Result) and return via a solid coral-red feedback arrow labeled Real-Fidelity Loop back to Surrogate model; route the Yes branch via a dashed slate-blue (#2563EB) feedback arrow labeled Yes: LLM-Fidelity Loop directly back to Surrogate model. Draw no other inter-module connections. Visible text is strictly limited to the approved inventory rendered in clean sans-serif and printed italic serif mathematical glyphs with true baseline subscripts. Aspect ratio 16:9.",
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
   "visible_text": [
@@ -25,53 +25,203 @@
     "LLM-Fidelity Exploration",
     "Optimization Loop",
     "Surrogate model",
-    "Focused Region Xᴿ*",
-    "Discrepancy Refinement yᴿ(x) - yᴸ(x)",
-    "LLM Global Guidance yᴸ(x)",
+    "Focused Region Xᵣ*",
+    "Discrepancy Refinement yᵣ(x) − yₗ(x)",
+    "LLM Global Guidance yₗ(x)",
     "δ(x) ~ GP(0, kδ)",
-    "fᴿ(x) = ρ fᴸ(x) + δ(x)",
-    "fᴸ(x) ~ GP(0, kᴸ)",
+    "fᵣ(x) = ρ fₗ(x) + δ(x)",
+    "fₗ(x) ~ GP(0, kₗ)",
     "Candidates Selection",
-    "x* = arg max aₜ(x)",
+    "x* = arg max αₜ(x)",
     "LLM-Fidelity Estimation",
     "LLM Query",
     "Uncertainty",
     "Prediction",
     "Gating Criterion",
     "pΔ(x*) < τ?",
+    "No (pΔ ≥ τ)",
     "Real-Fidelity Experiments",
     "Experiment",
     "Result",
     "Real-Fidelity Loop",
-    "LLM-Fidelity Loop"
+    "Yes: LLM-Fidelity Loop"
   ],
   "topology": {
     "components": [
-      {"id": "prior_knowledge", "label": "Prior Knowledge", "role": "input"},
-      {"id": "llm_reasoning", "label": "LLM Reasoning", "role": "reasoning"},
-      {"id": "warm_starts", "label": "Warm Starts", "role": "initialization"},
-      {"id": "surrogate_model", "label": "Surrogate model", "role": "surrogate"},
-      {"id": "cand_selection", "label": "Candidates Selection", "role": "acquisition"},
-      {"id": "llm_fidelity_est", "label": "LLM-Fidelity Estimation", "role": "estimation"},
-      {"id": "gating_criterion", "label": "Gating Criterion", "role": "decision"},
-      {"id": "real_experiments", "label": "Real-fidelity Experiments", "role": "experiment"}
+      {
+        "id": "prior_knowledge",
+        "label": "Prior Knowledge",
+        "group_id": "container_init",
+        "role": "input",
+        "visible_text": [
+          "Prior Knowledge",
+          "Literature Insights",
+          "Experimental Data",
+          "Physical Constraints"
+        ]
+      },
+      {
+        "id": "llm_reasoning",
+        "label": "LLM Reasoning",
+        "group_id": "container_init",
+        "role": "reasoning"
+      },
+      {
+        "id": "warm_starts",
+        "label": "Warm Starts",
+        "group_id": "container_init",
+        "role": "initialization",
+        "visible_text": [
+          "Warm Starts",
+          "Real-Fidelity Evaluation",
+          "LLM-Fidelity Exploration"
+        ]
+      },
+      {
+        "id": "surrogate_model",
+        "label": "Surrogate model",
+        "group_id": "container_loop",
+        "role": "surrogate",
+        "visible_text": [
+          "Surrogate model",
+          "Focused Region Xᵣ*",
+          "Discrepancy Refinement yᵣ(x) − yₗ(x)",
+          "LLM Global Guidance yₗ(x)",
+          "δ(x) ~ GP(0, kδ)",
+          "fᵣ(x) = ρ fₗ(x) + δ(x)",
+          "fₗ(x) ~ GP(0, kₗ)"
+        ]
+      },
+      {
+        "id": "cand_selection",
+        "label": "Candidates Selection",
+        "group_id": "container_loop",
+        "role": "acquisition",
+        "visible_text": [
+          "Candidates Selection",
+          "x* = arg max αₜ(x)"
+        ]
+      },
+      {
+        "id": "llm_fidelity_est",
+        "label": "LLM-Fidelity Estimation",
+        "group_id": "container_loop",
+        "role": "estimation",
+        "visible_text": [
+          "LLM-Fidelity Estimation",
+          "LLM Query",
+          "Uncertainty",
+          "Prediction"
+        ]
+      },
+      {
+        "id": "gating_criterion",
+        "label": "Gating Criterion",
+        "group_id": "container_loop",
+        "role": "decision",
+        "visible_text": [
+          "Gating Criterion",
+          "pΔ(x*) < τ?"
+        ]
+      },
+      {
+        "id": "real_experiments",
+        "label": "Real-Fidelity Experiments",
+        "group_id": "container_loop",
+        "role": "experiment",
+        "visible_text": [
+          "Real-Fidelity Experiments",
+          "Experiment",
+          "Result"
+        ]
+      }
     ],
     "connections": [
-      {"id": "c1", "from": "prior_knowledge", "to": "llm_reasoning", "kind": "executed", "direction": "forward"},
-      {"id": "c2", "from": "llm_reasoning", "to": "warm_starts", "kind": "executed", "direction": "forward"},
-      {"id": "c3", "from": "warm_starts", "to": "surrogate_model", "kind": "executed", "direction": "forward"},
-      {"id": "c4", "from": "surrogate_model", "to": "cand_selection", "kind": "executed", "direction": "forward"},
-      {"id": "c5", "from": "cand_selection", "to": "llm_fidelity_est", "kind": "executed", "direction": "forward"},
-      {"id": "c6", "from": "llm_fidelity_est", "to": "gating_criterion", "kind": "executed", "direction": "forward"},
-      {"id": "c7", "from": "gating_criterion", "to": "real_experiments", "kind": "executed", "direction": "forward", "label": "No (pΔ ≥ τ)"},
-      {"id": "c8", "from": "real_experiments", "to": "surrogate_model", "kind": "feedback", "direction": "forward", "label": "Real-Fidelity Loop"},
-      {"id": "c9", "from": "gating_criterion", "to": "surrogate_model", "kind": "feedback", "direction": "forward", "label": "LLM-Fidelity Loop (Yes)"}
+      {
+        "id": "c1",
+        "from": "prior_knowledge",
+        "to": "llm_reasoning",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c2",
+        "from": "llm_reasoning",
+        "to": "warm_starts",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c3",
+        "from": "warm_starts",
+        "to": "surrogate_model",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c4",
+        "from": "surrogate_model",
+        "to": "cand_selection",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c5",
+        "from": "cand_selection",
+        "to": "llm_fidelity_est",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c6",
+        "from": "llm_fidelity_est",
+        "to": "gating_criterion",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid"
+      },
+      {
+        "id": "c7",
+        "from": "gating_criterion",
+        "to": "real_experiments",
+        "kind": "executed",
+        "direction": "forward",
+        "line": "solid",
+        "label": "No (pΔ ≥ τ)"
+      },
+      {
+        "id": "c8",
+        "from": "real_experiments",
+        "to": "surrogate_model",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "solid",
+        "label": "Real-Fidelity Loop"
+      },
+      {
+        "id": "c9",
+        "from": "gating_criterion",
+        "to": "surrogate_model",
+        "kind": "feedback",
+        "direction": "backward",
+        "line": "dashed",
+        "label": "Yes: LLM-Fidelity Loop"
+      }
     ],
     "groups": [
       {
         "id": "container_init",
         "label": "Prior-Guided Initialization",
-        "component_ids": ["prior_knowledge", "llm_reasoning", "warm_starts"]
+        "component_ids": [
+          "prior_knowledge",
+          "llm_reasoning",
+          "warm_starts"
+        ]
       },
       {
         "id": "container_loop",
@@ -85,15 +235,22 @@
         ]
       }
     ],
-    "authority_boundaries": []
+    "authority_boundaries": [
+      "Gating Criterion separates cheap LLM-Fidelity Loop updates from expensive Real-Fidelity Experiments"
+    ]
   },
   "layout": {
     "composition": "loop",
     "hero": "container_loop",
     "reading_order": [
-      "prior_knowledge", "llm_reasoning", "warm_starts",
-      "surrogate_model", "cand_selection", "llm_fidelity_est",
-      "gating_criterion", "real_experiments"
+      "prior_knowledge",
+      "llm_reasoning",
+      "warm_starts",
+      "surrogate_model",
+      "cand_selection",
+      "llm_fidelity_est",
+      "gating_criterion",
+      "real_experiments"
     ],
     "group_regions": {
       "container_init": "top 32%",
@@ -102,42 +259,63 @@
     "nesting_depth": 1,
     "whitespace": "balanced",
     "routing_notes": [
-      "Top container holds 3 horizontal cards",
-      "Bottom container holds cyclic loop connecting surrogate, candidates, LLM estimation, gating diamond, and real experiments"
+      "Top dashed container holds three horizontal initialization stages",
+      "Bottom dashed container holds dual-fidelity decision loop with distinct solid coral and dashed slate-blue return paths"
     ]
   },
-  "style_profile": "illustrated-modular",
+  "style_profile": "classic-technical",
   "style_preset": "双保真度引导闭环风",
   "style_source": "reference",
   "style_selection": "confirmed",
   "style_grammar": {
-    "marks": "distinct semantic zones with paired fill and dark matching outlines",
-    "fills": "opaque white background with soft pastel tinted zone containers",
-    "strokes": "1.5px to 2px matching zone borders",
-    "typography": "clean legible sans-serif and printed mathematical glyphs",
+    "marks": "two-tier dashed stage containers, crisp interior cards, decision diamond, and dual-fidelity return loops",
+    "fills": "opaque white canvas with coral-rose high-fidelity cards, ice-blue low-fidelity cards, and neutral slate structure",
+    "strokes": "1.5px solid module borders and flat-colored directional circulation arrows",
+    "typography": "clean technical sans-serif labels and printed italic serif mathematical glyphs",
     "shadow": "none",
     "density": "balanced"
   },
   "semantic_color_roles": {
-    "real_experiments": "#DC2626",
-    "surrogate_model": "#2563EB",
-    "llm_fidelity_est": "#2563EB",
-    "cand_selection": "#4B5563",
-    "gating_criterion": "#16A34A"
+    "high_fidelity_real": {
+      "fill": "#FEE2E2",
+      "outline": "#DC2626",
+      "title": "#991B1B",
+      "icon_accent": "#DC2626"
+    },
+    "low_fidelity_llm": {
+      "fill": "#EBF5FF",
+      "outline": "#2563EB",
+      "title": "#1E40AF",
+      "icon_accent": "#2563EB"
+    },
+    "gating_decision": {
+      "fill": "#FFFFFF",
+      "outline": "#4B5563",
+      "title": "#1F2937",
+      "icon_accent": "#16A34A"
+    },
+    "neutral_backbone": {
+      "fill": "#F9FAFB",
+      "outline": "#4B5563",
+      "title": "#1F2937",
+      "icon_accent": "#64748B"
+    }
   },
   "reference_images": [],
   "must_not_claim": [
-    "Fully automated physical wet lab without human supervision"
+    "fully automated physical wet lab without human supervision"
   ],
   "forbidden_connections": [
     "prior_knowledge -> real_experiments"
   ],
   "negative_constraints": [
     "no overall top title banner across canvas",
-    "no markdown formatting symbols or visible underscores in output image",
-    "no dark background"
+    "no markdown formatting symbols",
+    "no raw LaTeX source syntax or visible underscores",
+    "no unintentional gradient arrows or drop shadows",
+    "no dark or transparent background"
   ],
   "prompt_review": "waived",
-  "workspace_root": "/home/dministrator/Lab/clones/academic-figure-skills",
-  "output_path": "/home/dministrator/Lab/clones/academic-figure-skills/docs/gallery/dual_fidelity_loop_labo.jpg"
+  "workspace_root": "/Users/dp/Projects/academic-figure-skills",
+  "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/dual_fidelity_loop_labo.jpg"
 }
