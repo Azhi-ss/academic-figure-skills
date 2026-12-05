@@ -1060,10 +1060,10 @@ def main() -> int:
             guard_ok, comp_ok, pipe_note = _run_layout_guard_and_compose(src, layout_path, out_pptx, strict_clean_env=True)
 
             checks = {
-                "erasure_completeness": erasure_rate >= 0.85,
+                "erasure_rate": erasure_rate >= 0.85,
                 "bg_preservation": non_text_drift_pct < 1.0,
-                "box_localization": box_ok,
-                "auto_text_populated": auto_text_acc >= 0.80,
+                "box_f1": box_ok,
+                "auto_text_acc": auto_text_acc >= 0.80,
                 "e2e_pptx_build": guard_ok and comp_ok,
             }
             passed = all(checks.values())

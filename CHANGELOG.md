@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.7.0] - 2026-12-05
+
+### Added
+
+- `fig-pptx/scripts/ocr_erase.py`：默认采用本地 OCR 定位 + 确定性背景色抹字（macOS 零依赖走系统内置 Apple Vision + CoreGraphics Swift 助手，Linux/Windows 自动切换纯 CPU 轻量 `rapidocr` ONNX 或 `tesseract`），支持 `--spec` 遍历 `FigureSpec@1`（`visible_text` 与 `topology.*`）自动校对文本，并对疑似数学公式/上下标、西里尔形近字误识、括号失配与低置信度文本框自动标记 `needs_review` 与 `review_reasons`，实现 0% 非文字区像素漂移。
+- `fig-pptx/scripts/compose_svg.py`：复用同一份 `layout.json` 零依赖导出内嵌无损底图加顶层矢量 `<text>/<tspan>` 的混合 `.svg`，并支持调用 `rsvg-convert`、`inkscape` 或 `cairosvg` 直出 Overleaf / LaTeX 投稿级矢量文字 `.pdf`。
+- `evals/run_fig_pptx_eval.py` 与 `tests/test_ocr_erase.py`：新增覆盖 7 张真实画廊图与 8 张合成真值图的 15 用例三变体（`baseline` / `v1` / `v2`）端到端评测套件及零依赖单测。
+
+### Changed
+
+- `fig-pptx/scripts/compose_pptx.py`、`pick_font.py` 与 `layout_guard.py`：新增纯 Python 标准库 `zipfile` OpenXML `.pptx` 写出器（无 `python-pptx` 时自动启用），补齐竖排文本框 `rotated: true` 的 DrawingML `vert="vert270"` 支持、多行文本框单行字号折算、无 `fc-list` 时的系统字体目录直扫，以及跨平台 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx` 指引。
+- `fig-draw/references/codex-image-workflow.md` 与 `render-audit.md`：局部返修提示词明确要求单目标极简、禁止复述未改动场景以防触发像素复制惰性，并允许纯色留白带上的孤立残线卸载至本地确定性背景色填充而不占用 2 轮语义返修额度。
+- 版本：包 4.7.0，`fig-draw` 2.5.0，`fig-analyze` 1.1.0，`fig-pptx` 2.2.0。
+
 ## [4.6.0] - 2026-12-03
 
 ### Added

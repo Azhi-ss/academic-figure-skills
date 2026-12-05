@@ -1,7 +1,7 @@
 {
   "name": "academic-figure-skills",
-  "version": "4.6.0",
-  "description": "Three academic figure skills: fig-draw designs style, palette, and prompts, compiles FigureSpec, and handles native rendering, visual audit, and targeted revision; fig-analyze turns repositories, papers, drafts, and reference figures into SemanticArchitecture, FigurePlan, and ReferenceAnalysis; fig-pptx rebuilds an accepted schematic into an editable PPTX of one complete frame on a clean background plus real text boxes, without slicing the figure into tiles.",
+  "version": "4.7.0",
+  "description": "Three academic figure skills: fig-draw designs style, palette, and prompts, compiles FigureSpec, and handles native rendering, visual audit, and targeted revision; fig-analyze turns repositories, papers, drafts, and reference figures into SemanticArchitecture, FigurePlan, and ReferenceAnalysis; fig-pptx rebuilds an accepted schematic into an editable PPTX (and hybrid vector-text SVG/PDF) via deterministic OCR erasure and real text boxes, without slicing the figure into tiles.",
   "author": "Azhi-ss",
   "repository": "https://github.com/Azhi-ss/academic-figure-skills",
   "license": "MIT",
@@ -58,17 +58,18 @@
     {
       "id": "fig-pptx",
       "name": "fig-pptx",
-      "version": "2.1.0",
-      "description": "Rebuild an accepted academic schematic into an editable PPTX: a solid-canvas text-erased image or clean background plus complete transparent frame, and real text boxes with auto-detected coordinates. Does not slice the figure into tiles. Supports cross-platform fonts (--cjk). Use when the user asks for editable text, an editable PPTX, or fig-pptx.",
+      "version": "2.2.0",
+      "description": "Rebuild an accepted academic schematic into an editable PPTX (and optional hybrid vector-text SVG/PDF) via local OCR detection, FigureSpec string alignment, needs_review math flagging, deterministic background erasure, and zero-dependency OpenXML/SVG export without slicing the figure into tiles.",
       "path": "./fig-pptx",
       "trigger_phrases": [
         "把 AI 图做成可编辑 PPTX",
+        "把论文图转成可编辑 SVG",
         "fig-pptx",
         "editable text on an AI figure"
       ],
       "stages": ["review"],
       "tools": ["bash"],
-      "tags": ["academic", "figure", "pptx", "text"]
+      "tags": ["academic", "figure", "pptx", "svg", "ocr", "text"]
     }
   ]
 }

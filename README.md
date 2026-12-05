@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README_EN.md)
 
-![Version](https://img.shields.io/badge/version-4.6.0-blue)
+![Version](https://img.shields.io/badge/version-4.7.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
@@ -123,9 +123,9 @@ python3 fig-draw/scripts/validate_render_audit.py \
 |-----|------|-----------|
 | **fig-draw** | 风格、配色与 prompt 构造/诊断/修订，FigureSpec、原生生图、审图与定向修图；仓库、论文、草稿或参考图先交给 fig-analyze | 设计论文配图、构造画图提示词、完整论文配图工作流、使用 Codex 生图 |
 | **fig-analyze** | 分析仓库、论文草稿与参考图，产出 SemanticArchitecture@1、FigurePlan@1、ReferenceAnalysis@1；不写 prompt、不生图 | 分析代码仓库、分析草稿配图、提取论文架构图 |
-| **fig-pptx** | 接受示意图后，用背景、一张完整框架和真文本框做成可编辑 PPT；不切图再拼接；不改源 PNG | 把 AI 图做成可编辑 PPTX、fig-pptx |
+| **fig-pptx** | 接受示意图后，用本地 OCR + 确定性背景抹字、整张无字底图和原生文本框做成可编辑 PPTX 与混合矢量 SVG/PDF；不切图再拼接；不改源 PNG | 把 AI 图做成可编辑 PPTX、把论文图转成可编辑 SVG、fig-pptx |
 
-`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里，运行输出统一写在工作区 `.fig-pptx/<run-id>/`。流程、提示词和 `layout.json` 在 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。脚本顺序：`probe_palette.py` 判定是否走纯色底单图快速通道或取 `recommended_key`，`pick_font.py` 跨平台选字体（含中文加 `--cjk`），`chroma_key.py`（仅非纯色底通道），`detect_text_boxes.py` 差分提取精确 `source_bbox`，`layout_guard.py` 校验坐标，`compose_pptx.py` 合成 pptx。依赖是 `python-pptx`、`pillow`、`numpy`。
+`fig-pptx` 单独安装就能跑，参考和脚本都在技能目录里，运行输出统一写在工作区 `.fig-pptx/<run-id>/`。流程与 `layout.json` 规范见 [fig-pptx/references/layers.md](fig-pptx/references/layers.md)。默认零生图调用链路：`pick_font.py` 选字体（无 `fc-list` 时直扫系统字体目录，含中文加 `--cjk`）→ `ocr_erase.py` 本地 OCR 提取坐标与文本、对齐 `FigureSpec`、自动标记疑似公式框 `needs_review` 并确定性抹字产出 `clean.png`（复杂纹理底可回退 `probe_palette.py` + `chroma_key.py` + `detect_text_boxes.py`）→ `layout_guard.py --strict` 校验坐标 → `compose_pptx.py`（支持纯标准库免依赖直出 `.pptx`）与 `compose_svg.py`（同源导出 `.svg` / 矢量文字 `.pdf`）。macOS 零第三方依赖开箱即跑；Linux/Windows 推荐 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx python3 ...`。
 
 ## 完整工作流
 
@@ -327,6 +327,9 @@ A: 可以跳过 prompt 展示。明确说“直接生成 / 不展示 prompt / �
 ### Q: 必须按顺序跑完整流水线吗？
 A: 不需要。不必跑完整流水线，可只做分析（`fig-analyze`）或只做设计、prompt 和生图（`fig-draw`）。
 
+### Q: 4.7.0 有什么变化？
+A: `fig-pptx` 默认主通道升级为 `ocr_erase.py` 本地 OCR（macOS 零依赖 Apple Vision，跨平台轻量 `rapidocr` ONNX）+ 确定性外环中值/笔画掩码抹字（非文字区 0% 像素漂移），支持对齐 `FigureSpec`（含 `topology.*`）并自动标记疑似数学公式与低置信度框 `needs_review`；`compose_pptx.py` 内置纯标准库 OpenXML 写出器与竖排 `vert270` 支持，新增 `compose_svg.py` 同源导出混合矢量 `.svg`/`.pdf`，`pick_font.py` 解除对 `fc-list` 的硬依赖；`fig-draw` 优化了单目标极简局部编辑规范与纯色杂物确定性清理分流，并新增 15 图三变体基准评测 `evals/run_fig_pptx_eval.py`。
+
 ### Q: 4.6.0 有什么变化？
 A: 精简并统一了 `fig-draw/SKILL.md` 与提示词参考文档（合并重叠指导、移除重复否定禁令，并修复内置 `.spec.json` 中的 LaTeX 源码残留）；新增 `init_render_audit.py` 一键完成图片去元数据、SHA-256 绑定与 `RenderAudit@2` 账本初始化；修复了 macOS `/var`/`/tmp` 软链误报和 `fig-pptx` 跨平台字体选择；为 `fig-pptx` 新增纯色底免抠图单图通道与差分自动文本框定位 `detect_text_boxes.py`；并补齐了 `fig-draw/references/vector-backends.md` 矢量渲染分支与 `evals/` 评测套件。
 
@@ -358,7 +361,7 @@ A: 4.0.0 是结构合并、行为不变：原先 5 个 skill 并入现在的 `fi
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.6.0}
+  version = {4.7.0}
 }
 ```
 

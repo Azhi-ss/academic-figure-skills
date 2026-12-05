@@ -2,7 +2,7 @@
 
 支持两条主通道，均保持整张示意图为一整张图（不切格子、不另做图标表、不改源 PNG）。所有运行产物写在 `<workspace>/.fig-pptx/<run-id>/`（设 `RUN=<workspace>/.fig-pptx/<run-id>`，`S=<fig-pptx>/scripts`）。
 
-> **运行环境提示**：`pick_font.py`、`ocr_erase.py`（macOS 原生 Vision）、`layout_guard.py` 与 `compose_pptx.py`（单图+文本框模式）均支持**零第三方依赖**直接用系统 `python3` 运行，且自动探测 `/opt/homebrew/bin` 或直扫系统字体目录（不再被缺失 `fc-list` 阻塞）。若需 PNG 预览图、复杂 `shapes[]` 或跨平台 `rapidocr`，推荐通过 `uv run --with pillow,numpy,python-pptx python3 ...` 执行。
+> **运行环境提示**：`pick_font.py`、`ocr_erase.py`（macOS 原生 Vision）、`layout_guard.py`、`compose_pptx.py`（单图+文本框模式）与 `compose_svg.py` 均支持**零第三方依赖**直接用系统 `python3` 运行，且自动探测 `/opt/homebrew/bin` 或直扫系统字体目录（不再被缺失 `fc-list` 阻塞）。在 Linux / Windows 跨平台环境（或需生成 PNG 预览图、复杂 `shapes[]`）时，推荐直接用 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx python3 ...` 一键拉起轻量 ONNX OCR 与图像依赖。
 
 ## 1. 选字体
 
@@ -29,10 +29,11 @@ python3 "$S/ocr_erase.py" \
   --out-clean "$RUN/clean.png" \
   --out-layout "$RUN/layout.json" \
   --font "<pick_font 输出>" \
-  --spec "$RUN/spec.json"   # 可选：有 FigureSpec 时自动匹配校对 OCR 文本，免手填 TODO
+  --spec "$RUN/spec.json"   # 可选：自动遍历 FigureSpec visible_text 与 topology.* 校对文本
 ```
 
-- **后端自动选择**：macOS 优先调系统自带零依赖 Apple Vision 框架（`--backend vision`），跨平台自动降级到 `rapidocr` 或 `tesseract`。
+- **后端自动选择**：macOS 优先调系统自带零依赖 Apple Vision 框架（`--backend vision`），Linux / Windows 自动降级到纯 CPU 轻量的 `rapidocr`（`PP-OCRv4/v5` ONNX）或 `tesseract`。
+- **公式与疑难框自动标记（`needs_review`）**：脚本会自动检测低置信度、西里尔形近字误识（如把 $\phi/\Pi_0$ 误读为 `Ф/По`）、括号失配、数学关系符与平铺上下标（如 `Xt+1`、`w11`），在该条目写入 `"needs_review": true` 与 `"review_reasons": [...]`，方便宿主多模态 Agent 精准定位那少数几个公式框拆成 `runs` 上下标，无需逐一排查全图普通标签。
 - **确定性抹字策略**：对每个文字框外扩采样周边环像素：底色均匀（`p95 <= 18` 且无穿框暗线）直接用中值底色抹平；跨线条/渐变区自动切换字形笔画掩码局部边界插值修补（保住穿框箭线与边框）。
 - **零重绘漂移**：所有非文字区域（卡片圆角、阴影、箭头、手绘图标）保持 100% 原图像素。
 
@@ -74,7 +75,7 @@ python3 "$S/probe_palette.py" "$RUN/source.png"
 
 ## 4. 核对 `layout.json`、校验与合成
 
-核对 `texts[]` 中每段文字（不改写、不合并、只有标题加粗），并将数学上下标拆为 `runs`（例如 `{"text": "F", "italic": true}, {"text": "θ", "italic": true, "subscript": true}`；合成脚本通过 DrawingML `baseline` 自动缩放至约 65%）。
+优先检查带有 `"needs_review": true` 的条目，核对 `texts[]` 中每段文字（不改写、不合并、只有标题加粗），并将数学上下标拆为 `runs`（例如 `{"text": "F", "italic": true}, {"text": "θ", "italic": true, "subscript": true}`；合成脚本通过 DrawingML `baseline` 自动缩放至约 65%，竖排框 `"rotated": true` 自动写入 `vert="vert270"`）。
 
 ### `layout.json` 关键字段
 
@@ -84,6 +85,7 @@ python3 "$S/probe_palette.py" "$RUN/source.png"
   "ref_width": 1376,
   "ref_height": 768,
   "background": "clean.png",
+  "needs_review_count": 1,
   "texts": [
     {"text": "Zone title", "x": 0.06, "y": 0.14, "w": 0.22, "h": 0.04,
      "source_bbox": [84, 108, 300, 32], "size_px": 18, "color": "#682008",

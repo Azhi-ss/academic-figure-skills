@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.md)
 
-![Version](https://img.shields.io/badge/version-4.6.0-blue)
+![Version](https://img.shields.io/badge/version-4.7.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
@@ -129,9 +129,9 @@ Exit codes: `0` = complete record and all assertions pass; `1` = valid record bu
 |---|---|---|
 | **fig-draw** | Style, palette, prompt construction/diagnosis/revision, `FigureSpec`, native rendering, visual auditing, and targeted edits; delegates repo/paper/draft/reference analysis to `fig-analyze` | design paper figure, build figure prompt, full academic figure workflow, render with Codex |
 | **fig-analyze** | Inspects codebases, paper drafts, and reference images to emit `SemanticArchitecture@1`, `FigurePlan@1`, and `ReferenceAnalysis@1`; never writes prompts or renders | analyze repo for figure, extract paper architecture, analyze reference figure |
-| **fig-pptx** | Converts an accepted diagram into an editable PowerPoint with a clean background, one intact diagram layer, and native text boxes; never slices into icon tiles; never mutates source PNG | convert figure to editable PPTX, `fig-pptx` |
+| **fig-pptx** | Converts an accepted diagram into an editable PowerPoint (`.pptx`) and optional hybrid vector-text `.svg`/`.pdf` via deterministic OCR erasure and native text boxes; never slices into icon tiles; never mutates source PNG | convert figure to editable PPTX, editable SVG, `fig-pptx` |
 
-`fig-pptx` works standalone with all references and scripts bundled inside its skill directory, writing outputs to `.fig-pptx/<run-id>/`. See [fig-pptx/references/layers.md](fig-pptx/references/layers.md) for the layer spec and `layout.json` schema. Script pipeline: `probe_palette.py` → `pick_font.py` (pass `--cjk` for Chinese text) → `chroma_key.py` (non-solid backgrounds only) → `detect_text_boxes.py` → `layout_guard.py` → `compose_pptx.py`. Dependencies: `python-pptx`, `pillow`, `numpy`.
+`fig-pptx` works standalone with all references and scripts bundled inside its skill directory, writing outputs to `.fig-pptx/<run-id>/`. See [fig-pptx/references/layers.md](fig-pptx/references/layers.md) for the layer spec and `layout.json` schema. Default deterministic pipeline: `pick_font.py` (scans system font dirs when `fc-list` is absent; pass `--cjk` for CJK) → `ocr_erase.py` (macOS zero-dep Vision or cross-platform `rapidocr`, auto-aligning against `FigureSpec`, flagging math/low-confidence boxes with `needs_review`, and deterministically erasing text with 0% non-text drift; falls back to `probe_palette.py` + `chroma_key.py` + `detect_text_boxes.py` on complex textured backgrounds) → `layout_guard.py --strict` → `compose_pptx.py` (includes a zero-dep stdlib OpenXML writer) & `compose_svg.py` (`.svg` / vector-text `.pdf`). Runs out-of-the-box with zero third-party deps on macOS, or via `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx python3 ...` on Linux/Windows.
 
 ## End-to-End Workflow
 
@@ -302,6 +302,9 @@ A: No. You can run `fig-analyze` alone for evidence extraction, `fig-draw` alone
 ### Q: Can Codex render directly without showing me the prompt?
 A: Yes—say "render directly / don't show prompt" to waive prompt review. However, if you haven't named a style or supplied a reference image on the first render, `fig-draw` will still show the 6 style previews and pause for your choice before calling the image generator.
 
+### Q: What's new in 4.7.0?
+A: Upgraded `fig-pptx` to a deterministic local-OCR default path (`ocr_erase.py`: zero-dep macOS Vision + cross-platform `rapidocr` ONNX, `FigureSpec` `topology.*` alignment, automatic `needs_review` flagging for math/scripts/low-confidence glyphs, and border-ring/stroke-mask erasure with 0% non-text pixel drift); added zero-dep stdlib OpenXML `.pptx` writing + vertical `vert270` support in `compose_pptx.py`, dual-target hybrid `.svg`/`.pdf` export in `compose_svg.py`, and `fc-list`-free font directory scanning in `pick_font.py`; refined `fig-draw` single-goal edit prompts and solid-gutter debris offload; and added the 15-figure A/B benchmark `evals/run_fig_pptx_eval.py`.
+
 ### Q: What's new in 4.6.0?
 A: Streamlined and unified `fig-draw/SKILL.md` and prompt references (removed redundant rules and fixed LaTeX remnants in built-in `.spec.json` files); added `init_render_audit.py` for one-step metadata stripping, SHA-256 binding, and `RenderAudit@2` ledger scaffolding; fixed macOS `/var`/`/tmp` symlink handling and cross-platform font selection in `fig-pptx`; added solid-background fast path and diff-based `detect_text_boxes.py` in `fig-pptx`; added `vector-backends.md` and the `evals/` benchmark & real-render evaluation suite.
 
@@ -315,7 +318,7 @@ If this skill pack helps your research or workflow, you can cite it as:
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.6.0}
+  version = {4.7.0}
 }
 ```
 

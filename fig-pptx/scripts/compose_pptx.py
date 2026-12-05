@@ -451,12 +451,13 @@ def _build_pptx_stdlib(deck, out_path: Path) -> None:
                         f'</a:p>'
                     )
 
+            vert_attr = ' vert="vert270"' if tx.get("rotated") else ""
             sp_parts.append(
                 f'<p:sp>'
                 f'<p:nvSpPr><p:cNvPr id="{shape_id}" name="TextBox {shape_id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
                 f'<p:spPr><a:xfrm><a:off x="{left}" y="{top}"/><a:ext cx="{wid}" cy="{hei}"/></a:xfrm>'
                 f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:effectLst/></p:spPr>'
-                f'<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="{anchor}"/>'
+                f'<p:txBody><a:bodyPr wrap="square"{vert_attr} lIns="0" tIns="0" rIns="0" bIns="0" anchor="{anchor}"/>'
                 f'<a:lstStyle/>{"".join(para_xmls)}</p:txBody>'
                 f'</p:sp>'
             )
@@ -732,6 +733,8 @@ def build_pptx(deck, out_path: Path):
             tf.word_wrap = bool(tx.get("wrap", False))
             tf.auto_size = None
             tf.vertical_anchor = anchor_map.get(tx.get("valign", "top"), MSO_ANCHOR.TOP)
+            if tx.get("rotated"):
+                tf._bodyPr.set("vert", "vert270")
             # PowerPoint text boxes have non-zero default internal margins. The
             # layout bbox already represents the visual text box measured on the
             # source image, so default margins create systematic placement drift.

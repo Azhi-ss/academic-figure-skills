@@ -740,6 +740,25 @@ def extract_spec_strings(spec_data: Any) -> list[str]:
     for key in ("title", "subtitle", "caption", "panel_title"):
         add(spec_data.get(key))
 
+    # Canonical FigureSpec@1 topology.* hierarchy
+    topology = spec_data.get("topology")
+    if isinstance(topology, dict):
+        for group in topology.get("groups", []) if isinstance(topology.get("groups"), list) else []:
+            if isinstance(group, dict):
+                for key in ("label", "title", "heading"):
+                    add(group.get(key))
+        for comp in topology.get("components", []) if isinstance(topology.get("components"), list) else []:
+            if isinstance(comp, dict):
+                for key in ("label", "title", "text", "sublabel"):
+                    add(comp.get(key))
+                comp_vt = comp.get("visible_text")
+                if isinstance(comp_vt, list):
+                    for item in comp_vt:
+                        add(item)
+        for conn in topology.get("connections", []) if isinstance(topology.get("connections"), list) else []:
+            if isinstance(conn, dict):
+                add(conn.get("label") or conn.get("text"))
+
     for zone in spec_data.get("zones", []) if isinstance(spec_data.get("zones"), list) else []:
         if not isinstance(zone, dict):
             continue
@@ -835,6 +854,66 @@ def align_boxes_with_spec(
         boxes[b_idx]["spec_match_ratio"] = round(ratio, 3)
         matched += 1
     return matched
+
+
+_CYRILLIC_RE = re.compile(r"[\u0400-\u04FF]")
+_LATIN_OR_MATH_RE = re.compile(r"[A-Za-z0-9()\[\]=+\-*/<>~]")
+_MATH_UNICODE_RE = re.compile(r"[\u0370-\u03FF\u2070-\u209F\u2200-\u22FF±×÷∑∏∫√∂∇]")
+_MATH_OP_RE = re.compile(r"(?:[~<>]|\barg\s*(?:max|min)\b|\bsoftmax\b)", re.IGNORECASE)
+_FLAT_SCRIPT_RE = re.compile(
+    r"(?:"
+    r"\b[A-Za-z][A-Za-z0-9]*[+-][0-9]+\b"
+    r"|\b[A-Za-z]{1,2}_[A-Za-z0-9{\\]"
+    r"|\^[A-Za-z0-9{\\]"
+    r"|\b[xXyYwWqQkKvVzZpP][0-9]{1,2}\b"
+    r"|\b(?:[xXyYzZcCkKdDhHqQ][tT]|[dD][nNhHcC]|[kK][rR]|[wW][oO])\b"
+    r"|\b[A-Za-z0-9]+\s*\(\s*[xXyYzZtT·.,\s*0-9]+\s*\)"
+    r")"
+)
+
+
+def assess_box_review(
+    box: dict[str, Any],
+    *,
+    review_conf_thresh: float = 0.85,
+) -> list[str]:
+    """Return review reason tags when a box likely contains math/scripts or noisy OCR."""
+
+    reasons: list[str] = []
+    text = str(box.get("text", "")).strip()
+    raw_text = str(box.get("ocr_raw", text)).strip()
+    conf = float(box.get("confidence", 1.0))
+
+    if conf < review_conf_thresh:
+        reasons.append("low_confidence")
+
+    match_ratio = box.get("spec_match_ratio")
+    if match_ratio is not None and float(match_ratio) < 0.92:
+        reasons.append("fuzzy_spec_match")
+
+    for sample in (text, raw_text):
+        if _CYRILLIC_RE.search(sample) and (_LATIN_OR_MATH_RE.search(sample) or len(sample) <= 3):
+            if "cyrillic_or_garbled_glyph" not in reasons:
+                reasons.append("cyrillic_or_garbled_glyph")
+
+    for open_ch, close_ch in (("(", ")"), ("[", "]"), ("{", "}")):
+        if text.count(open_ch) != text.count(close_ch):
+            reasons.append("unbalanced_brackets")
+            break
+
+    stripped = text.lstrip()
+    has_inline_eq = "=" in stripped[1:] if stripped.startswith("=") else ("=" in stripped)
+    has_leading_dollar_glyph = stripped.startswith("$") and len(stripped) > 1 and not stripped[1].isspace()
+    if (
+        _MATH_UNICODE_RE.search(text)
+        or _MATH_OP_RE.search(text)
+        or _FLAT_SCRIPT_RE.search(text)
+        or has_inline_eq
+        or has_leading_dollar_glyph
+    ):
+        reasons.append("math_or_script_notation")
+
+    return reasons
 
 
 def _erase_python(
@@ -1030,6 +1109,7 @@ def erase_and_build_layout(
     ring_width: int = 3,
     uniform_thresh: float = 18.0,
     min_confidence: float = 0.25,
+    review_conf_thresh: float = 0.85,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run OCR + deterministic local erasure and return ``(layout_dict, report_dict)``."""
 
@@ -1118,17 +1198,21 @@ def erase_and_build_layout(
     texts: list[dict[str, Any]] = []
     solid_count = 0
     inpaint_count = 0
+    needs_review_count = 0
     for box, meta in zip(boxes, metas):
         bx, by, bw, bh = [int(v) for v in box["bbox"]]
-        is_vertical = bh > bw * 1.4 and len(str(box["text"])) >= 3
+        text_str = str(box["text"])
+        line_count = max(1, text_str.count("\n") + 1)
+        is_vertical = bh > bw * 1.4 and len(text_str) >= 3 and line_count == 1
         if is_vertical:
             pad_x = max(1, min(4, bw // 6))
             pad_y = max(2, min(8, bw // 4))
             size_px = max(8, int(round(bw * 0.80)))
         else:
-            pad_x = max(2, min(8, bh // 4))
-            pad_y = max(1, min(4, bh // 6))
-            size_px = max(8, int(round(bh * 0.80)))
+            line_bh = bh / float(line_count)
+            pad_x = max(2, min(8, int(round(line_bh)) // 4))
+            pad_y = max(1, min(4, int(round(line_bh)) // 6))
+            size_px = max(8, int(round(line_bh * 0.80)))
         px0 = max(0, bx - pad_x)
         py0 = max(0, by - pad_y)
         pw = min(w - px0, bw + 2 * pad_x)
@@ -1138,7 +1222,7 @@ def erase_and_build_layout(
         else:
             inpaint_count += 1
         entry: dict[str, Any] = {
-            "text": str(box["text"]),
+            "text": text_str,
             "x": round(px0 / w, 6),
             "y": round(py0 / h, 6),
             "w": round(pw / w, 6),
@@ -1155,6 +1239,11 @@ def erase_and_build_layout(
             entry["rotated"] = True
         if min(size_px * 0.75, size_px * 540.0 / max(1, h)) < 6.2:
             entry["small_text_ok"] = True
+        review_reasons = assess_box_review(box, review_conf_thresh=review_conf_thresh)
+        if review_reasons:
+            entry["needs_review"] = True
+            entry["review_reasons"] = review_reasons
+            needs_review_count += 1
         texts.append(entry)
 
     texts.sort(key=lambda it: (it["source_bbox"][1] // 16, it["source_bbox"][0]))
@@ -1164,6 +1253,7 @@ def erase_and_build_layout(
         "ref_width": w,
         "ref_height": h,
         "background": out_clean_path.name,
+        "needs_review_count": needs_review_count,
         "texts": texts,
     }
     report = {
@@ -1174,6 +1264,7 @@ def erase_and_build_layout(
         "solid_erased": solid_count,
         "inpaint_erased": inpaint_count,
         "spec_matched": spec_matched,
+        "needs_review": needs_review_count,
         "complex_bg_ratio": round(inpaint_count / max(1, len(texts)), 4),
     }
     return layout, report
@@ -1209,6 +1300,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Max p90 Chebyshev deviation for flat median fill (else local stroke inpainting)",
     )
     parser.add_argument("--min-confidence", type=float, default=0.25, help="Minimum OCR confidence threshold")
+    parser.add_argument(
+        "--review-conf-thresh",
+        type=float,
+        default=0.85,
+        help="Confidence threshold below which a text box is flagged needs_review (default: 0.85)",
+    )
     parser.add_argument("--json-report", action="store_true", help="Print JSON summary report to stdout")
     args = parser.parse_args(argv)
 
@@ -1230,6 +1327,7 @@ def main(argv: list[str] | None = None) -> int:
             ring_width=args.ring_width,
             uniform_thresh=args.uniform_thresh,
             min_confidence=args.min_confidence,
+            review_conf_thresh=args.review_conf_thresh,
         )
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -1245,7 +1343,8 @@ def main(argv: list[str] | None = None) -> int:
             f"OCR ({report['backend']}, erase={report['erase_engine']}): "
             f"{report['boxes_detected']} box(es) "
             f"[solid={report['solid_erased']}, inpaint={report['inpaint_erased']}, "
-            f"spec_matched={report['spec_matched']}] -> {args.out_clean}, {args.out_layout}"
+            f"spec_matched={report['spec_matched']}, needs_review={report['needs_review']}] "
+            f"-> {args.out_clean}, {args.out_layout}"
         )
     return 0
 

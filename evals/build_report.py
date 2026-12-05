@@ -198,6 +198,7 @@ def build_report(
         {"id": "overall_pass", "label": "总通过率" if lang == "zh" else "Overall Pass", "kind": "binary", "better": "higher"}
     ]
     metric_labels = {str(m["id"]): str(m.get("label") or m["id"]) for m in metrics if isinstance(m, dict) and "id" in m}
+    metric_kinds = {str(m["id"]): str(m.get("kind") or "binary") for m in metrics if isinstance(m, dict) and "id" in m}
     primary_metric = next((m["id"] for m in metrics if m.get("kind") == "binary"), metrics[0]["id"])
     primary_label = metric_labels.get(primary_metric, primary_metric)
     splits = _resolve_splits(state)
@@ -248,6 +249,7 @@ def build_report(
             by_case.setdefault(cid, []).append(row)
 
         case_means: dict[str, dict[str, float]] = {}
+        case_checks: dict[str, dict[str, bool]] = {}
         case_expl: dict[str, dict[str, str]] = {}
         case_traces: dict[str, list[tuple[int, str]]] = {}
         latencies: list[float] = []
@@ -262,6 +264,12 @@ def build_report(
                 vals = [float(r["grade"][mid]) for r in reps if isinstance(r.get("grade"), dict) and mid in r["grade"]]
                 if vals:
                     case_means[cid][mid] = sum(vals) / len(vals)
+            chk_dicts = [r["checks"] for r in reps if isinstance(r.get("checks"), dict)]
+            if chk_dicts:
+                case_checks[cid] = {
+                    str(k): all(bool(cd.get(k)) for cd in chk_dicts if k in cd)
+                    for k in chk_dicts[-1]
+                }
             if isinstance(reps[-1].get("explanation"), dict):
                 case_expl[cid] = {str(k): str(v) for k, v in reps[-1]["explanation"].items()}
             rep_links: list[tuple[str, str]] = []
@@ -318,6 +326,7 @@ def build_report(
             "change_line": change_line,
             "change_patch": change_patch,
             "case_means": case_means,
+            "case_checks": case_checks,
             "case_expl": case_expl,
             "mean_primary": mean_primary,
             "ci_lo": ci_lo,
@@ -557,6 +566,7 @@ def build_report(
 
         for vn in vnames:
             cmeans = variant_data[vn]["case_means"].get(cid, {})
+            cchecks = variant_data[vn].get("case_checks", {}).get(cid, {})
             val = cmeans.get(primary_metric)
             if val is None:
                 scores_cols_md.append("—")
@@ -567,8 +577,17 @@ def build_report(
                     if sm not in cmeans:
                         continue
                     short = _metric_short(sm, metric_labels)
+                    mkind = metric_kinds.get(sm, "binary")
                     if sm == "judge_score":
                         parts.append(f"{short}:{cmeans[sm]:.1f}/10")
+                    elif sm in cchecks:
+                        mark = "✓" if cchecks[sm] else "✗"
+                        if mkind == "continuous":
+                            parts.append(f"{short}:{cmeans[sm]:.2f}{mark}")
+                        else:
+                            parts.append(f"{short}:{mark}")
+                    elif mkind == "continuous":
+                        parts.append(f"{short}:{cmeans[sm]:.2f}")
                     else:
                         mark = "✓" if cmeans[sm] >= 1.0 else "✗"
                         parts.append(f"{short}:{mark}")

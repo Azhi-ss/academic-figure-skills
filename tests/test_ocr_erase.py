@@ -231,6 +231,100 @@ class OcrEraseUnitTests(unittest.TestCase):
             self.assertIn('baseline-shift="sub"', svg_text)
             self.assertIn("rotate(-90", svg_text)
 
+    def test_extract_spec_strings_reads_figure_spec_v1_topology(self) -> None:
+        ocr = load("ocr_erase.py")
+        spec = {
+            "schema": "academic-figure/FigureSpec@1",
+            "visible_text": ["OdorLoom"],
+            "topology": {
+                "groups": [{"id": "g1", "label": "Frozen NOSE Assets"}],
+                "components": [
+                    {
+                        "id": "c1",
+                        "label": "Odor Semantic Head",
+                        "visible_text": ["Odor Semantic Head", "Text + 3D Mol Encoders"],
+                    }
+                ],
+                "connections": [
+                    {"id": "e1", "from": "c1", "to": "c1", "kind": "feedback", "direction": "backward", "label": "Trajectory Guidance"}
+                ],
+            },
+        }
+        strings = ocr.extract_spec_strings(spec)
+        self.assertIn("Frozen NOSE Assets", strings)
+        self.assertIn("Odor Semantic Head", strings)
+        self.assertIn("Text + 3D Mol Encoders", strings)
+        self.assertIn("Trajectory Guidance", strings)
+
+    def test_assess_box_review_flags_math_cyrillic_and_low_conf(self) -> None:
+        ocr = load("ocr_erase.py")
+        # Clean labels should NOT be flagged
+        for clean_txt in ("Agentic Reasoning", "Task & State", "experiment_results", "= executed by harness", "$ search_code_symbol (AST)"):
+            self.assertEqual([], ocr.assess_box_review({"text": clean_txt, "confidence": 0.96}), clean_txt)
+
+        # Cyrillic lookalikes for Greek symbols
+        self.assertIn("cyrillic_or_garbled_glyph", ocr.assess_box_review({"text": "fixed policy По", "confidence": 0.95}))
+        self.assertIn("cyrillic_or_garbled_glyph", ocr.assess_box_review({"text": "Ф11(X)", "confidence": 0.95}))
+
+        # Unbalanced brackets
+        self.assertIn("unbalanced_brackets", ocr.assess_box_review({"text": "[SoftmaxQ • kT/vd)]", "confidence": 0.95}))
+
+        # Flattened subscripts / math equations
+        self.assertIn("math_or_script_notation", ocr.assess_box_review({"text": "select xt+1 = arg maxx a", "confidence": 0.95}))
+        self.assertIn("math_or_script_notation", ocr.assess_box_review({"text": "Xt+1", "confidence": 0.95}))
+
+        # Low confidence & fuzzy spec match
+        self.assertIn("low_confidence", ocr.assess_box_review({"text": "Encoder", "confidence": 0.60}))
+        self.assertIn("fuzzy_spec_match", ocr.assess_box_review({"text": "fixed policy π₀", "confidence": 0.95, "spec_match_ratio": 0.81}))
+
+    def test_multiline_size_px_and_rotated_vert270_pptx(self) -> None:
+        ocr = load("ocr_erase.py")
+        compose = load("compose_pptx.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "source.png"
+            src.write_bytes(_make_minimal_png(320, 180, (255, 255, 255)))
+            boxes_json = root / "boxes.json"
+            boxes_json.write_text(
+                json.dumps(
+                    [
+                        {"text": "First Line\nSecond Line", "bbox": [20, 20, 120, 48], "confidence": 0.98},
+                        {"text": "observe", "bbox": [280, 40, 24, 96], "confidence": 0.98},
+                        {"text": "Xt+1", "bbox": [160, 80, 48, 24], "confidence": 0.95},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            clean_png = root / "clean.png"
+            layout, report = ocr.erase_and_build_layout(
+                src,
+                clean_png,
+                backend="boxes-json",
+                boxes_json=boxes_json,
+                font="Helvetica Neue",
+            )
+            by_text = {item["text"]: item for item in layout["texts"]}
+            # 48px two-line box -> per-line height 24px -> 24 * 0.80 = 19px (not 38px)
+            self.assertEqual(19, by_text["First Line\nSecond Line"]["size_px"])
+            self.assertFalse(by_text["First Line\nSecond Line"].get("needs_review", False))
+            # Vertical box marked rotated
+            self.assertTrue(by_text["observe"].get("rotated", False))
+            # Math subscript candidate flagged needs_review
+            self.assertTrue(by_text["Xt+1"].get("needs_review", False))
+            self.assertEqual(1, report["needs_review"])
+            self.assertEqual(1, layout["needs_review_count"])
+
+            layout_path = root / "layout.json"
+            layout["background"] = clean_png.name
+            layout_path.write_text(json.dumps(layout), encoding="utf-8")
+            out_pptx = root / "out.pptx"
+            deck = compose._load_deck(layout_path)
+            compose._build_pptx_stdlib(deck, out_pptx)
+            with zipfile.ZipFile(out_pptx) as zf:
+                slide_xml = zf.read("ppt/slides/slide1.xml").decode("utf-8")
+                self.assertIn('vert="vert270"', slide_xml)
+
 
 if __name__ == "__main__":
     unittest.main()
+
