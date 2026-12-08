@@ -202,9 +202,11 @@ func runErase(imagePath: String, boxesPath: String, outCleanPath: String, pad: I
         var ringR: [Int] = []
         var ringG: [Int] = []
         var ringB: [Int] = []
+        var ringA: [Int] = []
         var ringAllR: [Int] = []
         var ringAllG: [Int] = []
         var ringAllB: [Int] = []
+        var ringAllA: [Int] = []
 
         for y in ry0...ry1 {
             for x in rx0...rx1 {
@@ -212,56 +214,89 @@ func runErase(imagePath: String, boxesPath: String, outCleanPath: String, pad: I
                     continue
                 }
                 let off = (y * w + x) * 4
-                let r = Int(srcBuf[off])
-                let g = Int(srcBuf[off + 1])
-                let bl = Int(srcBuf[off + 2])
+                let a = Int(srcBuf[off + 3])
+                let r = a > 0 ? min(255, Int(srcBuf[off]) * 255 / a) : 0
+                let g = a > 0 ? min(255, Int(srcBuf[off + 1]) * 255 / a) : 0
+                let bl = a > 0 ? min(255, Int(srcBuf[off + 2]) * 255 / a) : 0
                 ringAllR.append(r)
                 ringAllG.append(g)
                 ringAllB.append(bl)
+                ringAllA.append(a)
                 if occ[y * w + x] == 0 {
                     ringR.append(r)
                     ringG.append(g)
                     ringB.append(bl)
+                    ringA.append(a)
                 }
             }
         }
-        if ringR.isEmpty {
+        if ringA.isEmpty {
             ringR = ringAllR
             ringG = ringAllG
             ringB = ringAllB
+            ringA = ringAllA
         }
-        var copyR = ringR
-        var copyG = ringG
-        var copyB = ringB
-        let mr = medianInt(&copyR)
-        let mg = medianInt(&copyG)
-        let mb = medianInt(&copyB)
+        var copyA = ringA
+        let ma = copyA.isEmpty ? 255 : medianInt(&copyA)
+        var sortedA = ringA.sorted()
+        let p90A: Int = sortedA.isEmpty ? 255 : sortedA[min(sortedA.count - 1, Int(0.90 * Double(sortedA.count)))]
+        var aDevs = ringA.map { abs($0 - ma) }.sorted()
+        let p95ADev: Double = aDevs.isEmpty ? 0.0 : Double(aDevs[min(aDevs.count - 1, Int(0.95 * Double(aDevs.count)))])
 
-        var devs: [Int] = []
-        devs.reserveCapacity(ringR.count)
-        for i in 0..<ringR.count {
-            let d = max(abs(ringR[i] - mr), max(abs(ringG[i] - mg), abs(ringB[i] - mb)))
-            devs.append(d)
+        var opaqueR: [Int] = []
+        var opaqueG: [Int] = []
+        var opaqueB: [Int] = []
+        for i in 0..<ringA.count {
+            if ringA[i] > 16 {
+                opaqueR.append(ringR[i])
+                opaqueG.append(ringG[i])
+                opaqueB.append(ringB[i])
+            }
         }
-        devs.sort()
+        var copyR = opaqueR.isEmpty ? ringR : opaqueR
+        var copyG = opaqueG.isEmpty ? ringG : opaqueG
+        var copyB = opaqueB.isEmpty ? ringB : opaqueB
+        let mr = copyR.isEmpty ? 255 : medianInt(&copyR)
+        let mg = copyG.isEmpty ? 255 : medianInt(&copyG)
+        let mb = copyB.isEmpty ? 255 : medianInt(&copyB)
+
+        let isTransparentBg = (ma <= 16 && p90A <= 48)
+        var devs: [Int] = []
+        if !isTransparentBg {
+            let refR = opaqueR.isEmpty ? ringR : opaqueR
+            let refG = opaqueG.isEmpty ? ringG : opaqueG
+            let refB = opaqueB.isEmpty ? ringB : opaqueB
+            devs.reserveCapacity(refR.count)
+            for i in 0..<refR.count {
+                let d = max(abs(refR[i] - mr), max(abs(refG[i] - mg), abs(refB[i] - mb)))
+                devs.append(d)
+            }
+            devs.sort()
+        }
         let p90Dev: Double = devs.isEmpty ? 0.0 : Double(devs[min(devs.count - 1, Int(0.90 * Double(devs.count)))])
         let p95Dev: Double = devs.isEmpty ? 0.0 : Double(devs[min(devs.count - 1, Int(0.95 * Double(devs.count)))])
         let maxDev: Double = devs.isEmpty ? 0.0 : Double(devs[devs.count - 1])
         let isVerticalBox = Double(bh) > Double(bw) * 1.4
 
-        // Sample foreground text color from high-contrast pixels inside original bbox.
+        // Sample foreground text color from visible high-contrast or high-alpha pixels inside original bbox.
         var fgPixels: [(Int, Int, Int, Int)] = []
         let bx1 = min(w - 1, bx + bw - 1)
         let by1 = min(h - 1, by + bh - 1)
         for y in by...by1 {
             for x in bx...bx1 {
                 let off = (y * w + x) * 4
-                let r = Int(srcBuf[off])
-                let g = Int(srcBuf[off + 1])
-                let bl = Int(srcBuf[off + 2])
-                let d = max(abs(r - mr), max(abs(g - mg), abs(bl - mb)))
-                if d >= 24 {
-                    fgPixels.append((d, r, g, bl))
+                let a = Int(srcBuf[off + 3])
+                if a < 48 { continue }
+                let r = min(255, Int(srcBuf[off]) * 255 / a)
+                let g = min(255, Int(srcBuf[off + 1]) * 255 / a)
+                let bl = min(255, Int(srcBuf[off + 2]) * 255 / a)
+                if isTransparentBg {
+                    fgPixels.append((a, r, g, bl))
+                } else {
+                    let d = max(abs(r - mr), max(abs(g - mg), abs(bl - mb)))
+                    if d >= 24 {
+                        fgPixels.append((d, r, g, bl))
+                    }
                 }
             }
         }
@@ -281,30 +316,47 @@ func runErase(imagePath: String, boxesPath: String, outCleanPath: String, pad: I
         }
 
         let mode: String
-        if p95Dev <= uniformThresh && maxDev <= 70.0 && !isVerticalBox {
+        let bgHexOut: String
+        if isTransparentBg {
+            mode = "transparent"
+            bgHexOut = "transparent"
+            for y in ey0...ey1 {
+                for x in ex0...ex1 {
+                    let off = (y * w + x) * 4
+                    outBuf[off] = 0
+                    outBuf[off + 1] = 0
+                    outBuf[off + 2] = 0
+                    outBuf[off + 3] = 0
+                }
+            }
+        } else if p95Dev <= uniformThresh && maxDev <= 70.0 && p95ADev <= 24.0 && !isVerticalBox {
             mode = "solid"
-            let ur = UInt8(mr)
-            let ug = UInt8(mg)
-            let ub = UInt8(mb)
+            bgHexOut = hexColor(mr, mg, mb)
+            let ua = UInt8(max(0, min(255, ma)))
+            let ur = UInt8(max(0, min(255, mr * Int(ua) / 255)))
+            let ug = UInt8(max(0, min(255, mg * Int(ua) / 255)))
+            let ub = UInt8(max(0, min(255, mb * Int(ua) / 255)))
             for y in ey0...ey1 {
                 for x in ex0...ex1 {
                     let off = (y * w + x) * 4
                     outBuf[off] = ur
                     outBuf[off + 1] = ug
                     outBuf[off + 2] = ub
-                    outBuf[off + 3] = 255
+                    outBuf[off + 3] = ua
                 }
             }
         } else {
             mode = "inpaint"
+            bgHexOut = hexColor(mr, mg, mb)
             let ew = ex1 - ex0 + 1
             let eh = ey1 - ey0 + 1
-            var interpR = [Double](repeating: Double(mr), count: ew * eh)
-            var interpG = [Double](repeating: Double(mg), count: ew * eh)
-            var interpB = [Double](repeating: Double(mb), count: ew * eh)
+            var interpR = [Double](repeating: Double(mr * ma) / 255.0, count: ew * eh)
+            var interpG = [Double](repeating: Double(mg * ma) / 255.0, count: ew * eh)
+            var interpB = [Double](repeating: Double(mb * ma) / 255.0, count: ew * eh)
+            var interpA = [Double](repeating: Double(ma), count: ew * eh)
             var stroke = [UInt8](repeating: 0, count: ew * eh)
 
-            // Inverse-distance boundary interpolation from the 4 edges just outside [ex0..ex1, ey0..ey1].
+            // Premultiplied RGBA inverse-distance boundary interpolation preserves transparent alpha edges cleanly.
             let lx = max(0, ex0 - 1)
             let rx = min(w - 1, ex1 + 1)
             let ty = max(0, ey0 - 1)
@@ -328,23 +380,24 @@ func runErase(imagePath: String, boxesPath: String, outCleanPath: String, pad: I
                     let ir = (wL * Double(srcBuf[offL]) + wR * Double(srcBuf[offR]) + wT * Double(srcBuf[offT]) + wB * Double(srcBuf[offB])) / wSum
                     let ig = (wL * Double(srcBuf[offL + 1]) + wR * Double(srcBuf[offR + 1]) + wT * Double(srcBuf[offT + 1]) + wB * Double(srcBuf[offB + 1])) / wSum
                     let ib = (wL * Double(srcBuf[offL + 2]) + wR * Double(srcBuf[offR + 2]) + wT * Double(srcBuf[offT + 2]) + wB * Double(srcBuf[offB + 2])) / wSum
+                    let ia = (wL * Double(srcBuf[offL + 3]) + wR * Double(srcBuf[offR + 3]) + wT * Double(srcBuf[offT + 3]) + wB * Double(srcBuf[offB + 3])) / wSum
 
                     let idx = ly * ew + lxIdx
                     interpR[idx] = ir
                     interpG[idx] = ig
                     interpB[idx] = ib
+                    interpA[idx] = ia
 
                     let off = (y * w + x) * 4
                     let d = max(
-                        abs(Double(srcBuf[off]) - ir),
-                        max(abs(Double(srcBuf[off + 1]) - ig), abs(Double(srcBuf[off + 2]) - ib))
+                        max(abs(Double(srcBuf[off]) - ir), abs(Double(srcBuf[off + 1]) - ig)),
+                        max(abs(Double(srcBuf[off + 2]) - ib), abs(Double(srcBuf[off + 3]) - ia))
                     )
                     if d >= 22.0 {
                         stroke[idx] = 1
                     }
                 }
             }
-            // Dilate stroke mask by 1px to catch anti-aliasing halos.
             var dilated = stroke
             for ly in 0..<eh {
                 for lxIdx in 0..<ew {
@@ -368,15 +421,16 @@ func runErase(imagePath: String, boxesPath: String, outCleanPath: String, pad: I
                     if dilated[idx] == 1 {
                         let x = ex0 + lxIdx
                         let off = (y * w + x) * 4
-                        outBuf[off] = UInt8(max(0, min(255, Int(round(interpR[idx])))))
-                        outBuf[off + 1] = UInt8(max(0, min(255, Int(round(interpG[idx])))))
-                        outBuf[off + 2] = UInt8(max(0, min(255, Int(round(interpB[idx])))))
-                        outBuf[off + 3] = 255
+                        let outA = max(0, min(255, Int(round(interpA[idx]))))
+                        outBuf[off] = UInt8(max(0, min(outA, Int(round(interpR[idx])))))
+                        outBuf[off + 1] = UInt8(max(0, min(outA, Int(round(interpG[idx])))))
+                        outBuf[off + 2] = UInt8(max(0, min(outA, Int(round(interpB[idx])))))
+                        outBuf[off + 3] = UInt8(outA)
                     }
                 }
             }
         }
-        metas.append(EraseBoxMeta(color: fgHex, bg_hex: hexColor(mr, mg, mb), ring_p90_dev: p90Dev, mode: mode))
+        metas.append(EraseBoxMeta(color: fgHex, bg_hex: bgHexOut, ring_p90_dev: p90Dev, mode: mode))
     }
 
     guard let outCtx = CGContext(
@@ -925,15 +979,16 @@ def _erase_python(
     ring_width: int = 3,
     uniform_thresh: float = 18.0,
 ) -> list[dict[str, Any]]:
-    """Deterministic border-ring median + stroke-mask interpolation in Python (Pillow+numpy)."""
+    """Deterministic RGBA alpha-preserving border-ring median + stroke-mask interpolation."""
 
     import numpy as np
     from PIL import Image
 
     with Image.open(source_path) as im:
-        src = np.asarray(im.convert("RGB"), dtype=np.uint8)
-    h, w = src.shape[:2]
-    out = src.copy()
+        src_rgba = np.asarray(im.convert("RGBA"), dtype=np.uint8)
+    has_alpha = bool(np.any(src_rgba[:, :, 3] < 255))
+    h, w = src_rgba.shape[:2]
+    out_rgba = src_rgba.copy()
 
     occ = np.zeros((h, w), dtype=bool)
     for b in boxes:
@@ -967,46 +1022,71 @@ def _erase_python(
         ring_mask[(ey0 - ry0) : (ey1 - ry0 + 1), (ex0 - rx0) : (ex1 - rx0 + 1)] = False
         ring_occ = occ[ry0 : ry1 + 1, rx0 : rx1 + 1]
         clean_ring = ring_mask & (~ring_occ)
-        ring_patch = src[ry0 : ry1 + 1, rx0 : rx1 + 1]
+        ring_patch = src_rgba[ry0 : ry1 + 1, rx0 : rx1 + 1]
         ring_px = ring_patch[clean_ring] if np.any(clean_ring) else ring_patch[ring_mask]
 
         if len(ring_px) == 0:
-            med = np.array([255, 255, 255], dtype=np.float32)
+            med_rgb = np.array([255.0, 255.0, 255.0], dtype=np.float32)
+            med_a = 255.0
+            p90_a = 255.0
+            p95_a_dev = 0.0
             p90_dev = 0.0
             p95_dev = 0.0
             max_dev = 0.0
         else:
-            med = np.median(ring_px.astype(np.float32), axis=0)
-            devs = np.max(np.abs(ring_px.astype(np.float32) - med), axis=1)
-            p90_dev = float(np.percentile(devs, 90))
-            p95_dev = float(np.percentile(devs, 95))
-            max_dev = float(np.max(devs))
+            ring_a = ring_px[:, 3].astype(np.float32)
+            med_a = float(np.median(ring_a))
+            p90_a = float(np.percentile(ring_a, 90))
+            p95_a_dev = float(np.percentile(np.abs(ring_a - med_a), 95))
+            opaque_px = ring_px[ring_px[:, 3] > 16, :3].astype(np.float32)
+            sample_rgb = opaque_px if len(opaque_px) > 0 else ring_px[:, :3].astype(np.float32)
+            med_rgb = np.median(sample_rgb, axis=0)
+            if med_a <= 16.0 and p90_a <= 48.0:
+                p90_dev, p95_dev, max_dev = 0.0, 0.0, 0.0
+            else:
+                devs = np.max(np.abs(sample_rgb - med_rgb), axis=1)
+                p90_dev = float(np.percentile(devs, 90))
+                p95_dev = float(np.percentile(devs, 95))
+                max_dev = float(np.max(devs))
+
+        is_transparent_bg = med_a <= 16.0 and p90_a <= 48.0
         is_vertical_box = float(bh) > float(bw) * 1.4
+        mr, mg, mb = int(round(med_rgb[0])), int(round(med_rgb[1])), int(round(med_rgb[2]))
+        ma = int(round(med_a))
 
-        mr, mg, mb = int(round(med[0])), int(round(med[1])), int(round(med[2]))
-        bg_hex = f"#{mr:02x}{mg:02x}{mb:02x}"
+        # Sample foreground color inside original bbox from visible pixels
+        sub_rgba = src_rgba[by : by + bh, bx : bx + bw]
+        vis_sub = sub_rgba[sub_rgba[:, :, 3] >= 48]
+        fg_hex = "#1e293b"
+        if len(vis_sub) > 0:
+            vis_rgb = vis_sub[:, :3].astype(np.float32)
+            if is_transparent_bg:
+                scores = vis_sub[:, 3].astype(np.float32)
+                fg_mask = scores >= 48.0
+            else:
+                scores = np.max(np.abs(vis_rgb - med_rgb), axis=1)
+                fg_mask = scores >= 24.0
+            if np.any(fg_mask):
+                fg_scores = scores[fg_mask]
+                fg_vals = vis_rgb[fg_mask]
+                cutoff = np.percentile(fg_scores, 65)
+                strong = fg_vals[fg_scores >= cutoff]
+                fg_med = np.median(strong if len(strong) > 0 else fg_vals, axis=0)
+                fg_hex = "#{:02x}{:02x}{:02x}".format(
+                    int(round(fg_med[0])), int(round(fg_med[1])), int(round(fg_med[2]))
+                )
 
-        # Sample foreground color inside original bbox
-        sub = src[by : by + bh, bx : bx + bw].astype(np.float32)
-        sub_dist = np.max(np.abs(sub - med), axis=2)
-        fg_mask = sub_dist >= 24.0
-        if np.any(fg_mask):
-            fg_dists = sub_dist[fg_mask]
-            fg_vals = sub[fg_mask]
-            cutoff = np.percentile(fg_dists, 65)
-            strong = fg_vals[fg_dists >= cutoff]
-            fg_med = np.median(strong if len(strong) > 0 else fg_vals, axis=0)
-            fg_hex = "#{:02x}{:02x}{:02x}".format(
-                int(round(fg_med[0])), int(round(fg_med[1])), int(round(fg_med[2]))
-            )
-        else:
-            fg_hex = "#1e293b"
-
-        if p95_dev <= uniform_thresh and max_dev <= 70.0 and not is_vertical_box:
+        if is_transparent_bg:
+            mode = "transparent"
+            bg_hex = "transparent"
+            out_rgba[ey0 : ey1 + 1, ex0 : ex1 + 1] = np.array([0, 0, 0, 0], dtype=np.uint8)
+        elif p95_dev <= uniform_thresh and max_dev <= 70.0 and p95_a_dev <= 24.0 and not is_vertical_box:
             mode = "solid"
-            out[ey0 : ey1 + 1, ex0 : ex1 + 1] = np.array([mr, mg, mb], dtype=np.uint8)
+            bg_hex = f"#{mr:02x}{mg:02x}{mb:02x}"
+            out_rgba[ey0 : ey1 + 1, ex0 : ex1 + 1] = np.array([mr, mg, mb, ma], dtype=np.uint8)
         else:
             mode = "inpaint"
+            bg_hex = f"#{mr:02x}{mg:02x}{mb:02x}"
             eh = ey1 - ey0 + 1
             ew = ex1 - ex0 + 1
             lx = max(0, ex0 - 1)
@@ -1014,10 +1094,16 @@ def _erase_python(
             ty = max(0, ey0 - 1)
             by_e = min(h - 1, ey1 + 1)
 
-            left_col = src[ey0 : ey1 + 1, lx].astype(np.float32)[:, None, :]
-            right_col = src[ey0 : ey1 + 1, rx].astype(np.float32)[:, None, :]
-            top_row = src[ty, ex0 : ex1 + 1].astype(np.float32)[None, :, :]
-            bot_row = src[by_e, ex0 : ex1 + 1].astype(np.float32)[None, :, :]
+            # Premultiply RGB by alpha/255 for clean alpha-aware edge interpolation
+            def _to_premul(arr: np.ndarray) -> np.ndarray:
+                f = arr.astype(np.float32)
+                a = f[..., 3:4] / 255.0
+                return np.concatenate([f[..., :3] * a, f[..., 3:4]], axis=-1)
+
+            left_col = _to_premul(src_rgba[ey0 : ey1 + 1, lx])[:, None, :]
+            right_col = _to_premul(src_rgba[ey0 : ey1 + 1, rx])[:, None, :]
+            top_row = _to_premul(src_rgba[ty, ex0 : ex1 + 1])[None, :, :]
+            bot_row = _to_premul(src_rgba[by_e, ex0 : ex1 + 1])[None, :, :]
 
             xs = np.arange(ew, dtype=np.float32)[None, :, None]
             ys = np.arange(eh, dtype=np.float32)[:, None, None]
@@ -1025,12 +1111,11 @@ def _erase_python(
             w_r = 1.0 / (ew - xs)
             w_t = 1.0 / (ys + 1.0)
             w_b = 1.0 / (eh - ys)
-            interp = (w_l * left_col + w_r * right_col + w_t * top_row + w_b * bot_row) / (w_l + w_r + w_t + w_b)
+            interp_pm = (w_l * left_col + w_r * right_col + w_t * top_row + w_b * bot_row) / (w_l + w_r + w_t + w_b)
 
-            patch = src[ey0 : ey1 + 1, ex0 : ex1 + 1].astype(np.float32)
-            diff = np.max(np.abs(patch - interp), axis=2)
+            patch_pm = _to_premul(src_rgba[ey0 : ey1 + 1, ex0 : ex1 + 1])
+            diff = np.max(np.abs(patch_pm - interp_pm), axis=2)
             stroke = diff >= 22.0
-            # 1px dilation
             dilated = stroke.copy()
             if eh > 1:
                 dilated[1:, :] |= stroke[:-1, :]
@@ -1039,8 +1124,13 @@ def _erase_python(
                 dilated[:, 1:] |= dilated[:, :-1]
                 dilated[:, :-1] |= dilated[:, 1:]
 
-            out_patch = out[ey0 : ey1 + 1, ex0 : ex1 + 1]
-            interp_u8 = np.clip(np.round(interp), 0, 255).astype(np.uint8)
+            ia = np.clip(interp_pm[..., 3:4], 0.0, 255.0)
+            safe_a = np.where(ia > 1.0, ia / 255.0, 1.0)
+            irgb = np.where(ia > 1.0, interp_pm[..., :3] / safe_a, 0.0)
+            interp_straight = np.concatenate([irgb, ia], axis=-1)
+            interp_u8 = np.clip(np.round(interp_straight), 0, 255).astype(np.uint8)
+
+            out_patch = out_rgba[ey0 : ey1 + 1, ex0 : ex1 + 1]
             out_patch[dilated] = interp_u8[dilated]
 
         metas.append(
@@ -1053,7 +1143,10 @@ def _erase_python(
         )
 
     out_clean_path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(out).save(out_clean_path)
+    if has_alpha or bool(np.any(out_rgba[:, :, 3] < 255)):
+        Image.fromarray(out_rgba, mode="RGBA").save(out_clean_path)
+    else:
+        Image.fromarray(out_rgba[:, :, :3], mode="RGB").save(out_clean_path)
     return metas
 
 
@@ -1197,6 +1290,7 @@ def erase_and_build_layout(
 
     texts: list[dict[str, Any]] = []
     solid_count = 0
+    transparent_count = 0
     inpaint_count = 0
     needs_review_count = 0
     for box, meta in zip(boxes, metas):
@@ -1219,6 +1313,8 @@ def erase_and_build_layout(
         ph = min(h - py0, bh + 2 * pad_y)
         if meta["mode"] == "solid":
             solid_count += 1
+        elif meta["mode"] == "transparent":
+            transparent_count += 1
         else:
             inpaint_count += 1
         entry: dict[str, Any] = {
@@ -1234,6 +1330,7 @@ def erase_and_build_layout(
             "align": "center",
             "valign": "middle",
             "font": font,
+            "erase_mode": meta["mode"],
         }
         if is_vertical:
             entry["rotated"] = True
@@ -1262,6 +1359,7 @@ def erase_and_build_layout(
         "image_size": [w, h],
         "boxes_detected": len(texts),
         "solid_erased": solid_count,
+        "transparent_erased": transparent_count,
         "inpaint_erased": inpaint_count,
         "spec_matched": spec_matched,
         "needs_review": needs_review_count,
@@ -1306,6 +1404,8 @@ def main(argv: list[str] | None = None) -> int:
         default=0.85,
         help="Confidence threshold below which a text box is flagged needs_review (default: 0.85)",
     )
+    parser.add_argument("--emit-mask", type=Path, default=None, help="Optional lossless PNG binary edit mask output for Nano Banana 3 masked_edit")
+    parser.add_argument("--mask-scope", choices=("review_or_complex", "needs_review", "all"), default="review_or_complex", help="Which text boxes to mark white in --emit-mask")
     parser.add_argument("--json-report", action="store_true", help="Print JSON summary report to stdout")
     args = parser.parse_args(argv)
 
@@ -1335,6 +1435,24 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out_layout.parent.mkdir(parents=True, exist_ok=True)
     args.out_layout.write_text(json.dumps(layout, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if args.emit_mask is not None:
+        nb_script = Path(__file__).resolve().parents[2] / "fig-draw" / "scripts" / "nano_banana.py"
+        import importlib.util
+        spec_nb = importlib.util.spec_from_file_location("_nb3_mask_helper", nb_script)
+        assert spec_nb and spec_nb.loader
+        nb_mod = importlib.util.module_from_spec(spec_nb)
+        spec_nb.loader.exec_module(nb_mod)
+        mboxes, mnorm = nb_mod.extract_boxes_from_layout(layout, scope=args.mask_scope)
+        mask_meta = nb_mod.build_lossless_mask_png(
+            int(layout["ref_width"]),
+            int(layout["ref_height"]),
+            mboxes,
+            args.emit_mask,
+            normalized=mnorm,
+            pad_px=max(2, args.pad),
+        )
+        report["emitted_mask"] = mask_meta
 
     if args.json_report:
         print(json.dumps(report, ensure_ascii=False))

@@ -127,7 +127,7 @@ def _load_deck(path: Path):
     data = json.loads(path.read_text(encoding="utf-8"))
     if "slides" not in data:
         # Treat the whole object as a single slide; lift deck-level keys out.
-        slide_keys = {"background", "frame", "shapes", "icons", "texts"}
+        slide_keys = {"background", "frame", "layers", "shapes", "icons", "texts"}
         slide = {k: data[k] for k in slide_keys if k in data}
         deck = {k: v for k, v in data.items() if k not in slide_keys}
         deck["slides"] = [slide]
@@ -359,27 +359,66 @@ def _build_pptx_stdlib(deck, out_path: Path) -> None:
         sp_parts: list[str] = []
         shape_id = 2
 
-        for layer_key in ("background", "frame"):
-            layer_file = sl.get(layer_key)
-            if not layer_file:
-                continue
-            lp = _resolve(assets_dir, layer_file)
-            if not lp.exists():
-                _die(f"slide {idx}: {layer_key} not found: {lp}")
+        def _emit_pic_xml(lp: Path, pic_name: str, lx: int, ly: int, lw: int, lh: int, opacity: float = 1.0) -> None:
+            nonlocal shape_id
             media_name = add_media(lp)
             rid = f"rId{len(rels) + 1}"
             rels.append(
                 f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/{media_name}"/>'
             )
+            esc_name = _xml_escape(pic_name, {'"': "&quot;"})
+            alpha_mod = (
+                f'<a:alphaModFix amt="{int(round(max(0.0, min(1.0, opacity)) * 100000))}"/>'
+                if opacity < 0.999
+                else ""
+            )
             sp_parts.append(
                 f'<p:pic>'
-                f'<p:nvPicPr><p:cNvPr id="{shape_id}" name="{layer_key}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
-                f'<p:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
-                f'<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{sw_emu}" cy="{sh_emu}"/></a:xfrm>'
+                f'<p:nvPicPr><p:cNvPr id="{shape_id}" name="{esc_name}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
+                f'<p:blipFill><a:blip r:embed="{rid}">{alpha_mod}</a:blip><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+                f'<p:spPr><a:xfrm><a:off x="{lx}" y="{ly}"/><a:ext cx="{lw}" cy="{lh}"/></a:xfrm>'
                 f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:effectLst/></p:spPr>'
                 f'</p:pic>'
             )
             shape_id += 1
+
+        if sl.get("background"):
+            bg_lp = _resolve(assets_dir, sl["background"])
+            if not bg_lp.exists():
+                _die(f"slide {idx}: background not found: {bg_lp}")
+            _emit_pic_xml(bg_lp, "background", 0, 0, sw_emu, sh_emu)
+
+        for l_idx, layer_item in enumerate(sl.get("layers", []) or [], 1):
+            l_file = layer_item.get("file") if isinstance(layer_item, dict) else str(layer_item)
+            if not l_file:
+                continue
+            l_lp = _resolve(assets_dir, str(l_file))
+            if not l_lp.exists():
+                _die(f"slide {idx}: layer[{l_idx}] not found: {l_lp}")
+            if isinstance(layer_item, dict) and all(k in layer_item for k in ("x", "y", "w", "h")):
+                lfx = _frac(deck, layer_item, "x", "x", ref_w)
+                lfy = _frac(deck, layer_item, "y", "y", ref_h)
+                lfw = _frac(deck, layer_item, "w", "w", ref_w)
+                lfh = _frac(deck, layer_item, "h", "h", ref_h)
+                lx = int(round(lfx * sw_emu))
+                ly = int(round(lfy * sh_emu))
+                lw = max(1, int(round(lfw * sw_emu)))
+                lh = max(1, int(round(lfh * sh_emu)))
+            else:
+                lx, ly, lw, lh = 0, 0, sw_emu, sh_emu
+            l_name = (
+                str(layer_item.get("name") or layer_item.get("id") or f"layer_{l_idx:02d}")
+                if isinstance(layer_item, dict)
+                else f"layer_{l_idx:02d}"
+            )
+            l_op = float(layer_item.get("opacity", 1.0)) if isinstance(layer_item, dict) else 1.0
+            _emit_pic_xml(l_lp, l_name, lx, ly, lw, lh, opacity=l_op)
+
+        if sl.get("frame"):
+            fr_lp = _resolve(assets_dir, sl["frame"])
+            if not fr_lp.exists():
+                _die(f"slide {idx}: frame not found: {fr_lp}")
+            _emit_pic_xml(fr_lp, "frame", 0, 0, sw_emu, sh_emu)
 
         for tx in sl.get("texts", []):
             fx = _frac(deck, tx, "x", "x", ref_w)
@@ -664,14 +703,39 @@ def build_pptx(deck, out_path: Path):
             bg_path = _resolve(assets_dir, bg)
             if not bg_path.exists():
                 _die(f"slide {idx}: background not found: {bg_path}")
-            slide.shapes.add_picture(str(bg_path), 0, 0, width=Emu(sw_emu), height=Emu(sh_emu))
+            pic_bg = slide.shapes.add_picture(str(bg_path), 0, 0, width=Emu(sw_emu), height=Emu(sh_emu))
+            pic_bg.name = "background"
+
+        for l_idx, layer_item in enumerate(sl.get("layers", []) or [], 1):
+            l_file = layer_item.get("file") if isinstance(layer_item, dict) else str(layer_item)
+            if not l_file:
+                continue
+            l_lp = _resolve(assets_dir, str(l_file))
+            if not l_lp.exists():
+                _die(f"slide {idx}: layer[{l_idx}] not found: {l_lp}")
+            if isinstance(layer_item, dict) and all(k in layer_item for k in ("x", "y", "w", "h")):
+                lfx = _frac(deck, layer_item, "x", "x", ref_w)
+                lfy = _frac(deck, layer_item, "y", "y", ref_h)
+                lfw = _frac(deck, layer_item, "w", "w", ref_w)
+                lfh = _frac(deck, layer_item, "h", "h", ref_h)
+                lx, ly = Emu(int(round(lfx * sw_emu))), Emu(int(round(lfy * sh_emu)))
+                lw, lh = Emu(max(1, int(round(lfw * sw_emu)))), Emu(max(1, int(round(lfh * sh_emu))))
+            else:
+                lx, ly, lw, lh = 0, 0, Emu(sw_emu), Emu(sh_emu)
+            pic_l = slide.shapes.add_picture(str(l_lp), lx, ly, width=lw, height=lh)
+            pic_l.name = (
+                str(layer_item.get("name") or layer_item.get("id") or f"layer_{l_idx:02d}")
+                if isinstance(layer_item, dict)
+                else f"layer_{l_idx:02d}"
+            )
 
         frame = sl.get("frame")
         if frame:
             fr_path = _resolve(assets_dir, frame)
             if not fr_path.exists():
                 _die(f"slide {idx}: frame not found: {fr_path}")
-            slide.shapes.add_picture(str(fr_path), 0, 0, width=Emu(sw_emu), height=Emu(sh_emu))
+            pic_fr = slide.shapes.add_picture(str(fr_path), 0, 0, width=Emu(sw_emu), height=Emu(sh_emu))
+            pic_fr.name = "frame"
 
         for shp in sl.get("shapes", []):
             fx = _frac(deck, shp, "x", "x", ref_w)
@@ -915,7 +979,24 @@ def render_previews(deck, preview_dir: Path):
             bp = _resolve(assets_dir, bg)
             if bp.exists():
                 with Image.open(bp) as im:
-                    canvas.paste(im.convert("RGBA").resize((CW, CH)), (0, 0))
+                    canvas.alpha_composite(im.convert("RGBA").resize((CW, CH)), (0, 0))
+
+        for layer_item in sl.get("layers", []) or []:
+            l_file = layer_item.get("file") if isinstance(layer_item, dict) else str(layer_item)
+            if not l_file:
+                continue
+            lp = _resolve(assets_dir, str(l_file))
+            if lp.exists():
+                with Image.open(lp) as im:
+                    rgba_im = im.convert("RGBA")
+                    if isinstance(layer_item, dict) and all(k in layer_item for k in ("x", "y", "w", "h")):
+                        lx = int(round(_frac(deck, layer_item, "x", "x", ref_w) * CW))
+                        ly = int(round(_frac(deck, layer_item, "y", "y", ref_h) * CH))
+                        lw = max(1, int(round(_frac(deck, layer_item, "w", "w", ref_w) * CW)))
+                        lh = max(1, int(round(_frac(deck, layer_item, "h", "h", ref_h) * CH)))
+                        canvas.alpha_composite(rgba_im.resize((lw, lh)), (lx, ly))
+                    else:
+                        canvas.alpha_composite(rgba_im.resize((CW, CH)), (0, 0))
 
         frame = sl.get("frame")
         if frame:

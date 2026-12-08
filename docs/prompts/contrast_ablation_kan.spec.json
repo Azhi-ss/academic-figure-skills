@@ -247,6 +247,21 @@
     "no dark or transparent background"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Inter",
+    "layer_targets": [
+      "pure white canvas and Purple-Green split comparison panel containers (#F8F5FC, #F1F8F4) with central VS badge",
+      "MLP circular sigma nodes and KAN summation nodes with miniature 1D B-spline edge plots",
+      "internal forward directed graph edges within left Baseline and right Ours panels",
+      "isolated Inter headers, subtitles, and printed italic mathematical labels"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/contrast_ablation_kan.jpg",
   "style_selection": "confirmed"

@@ -507,6 +507,21 @@
     "no dangling mid-air arrows or literal text-only line descriptions in legend"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Plus Jakarta Sans",
+    "layer_targets": [
+      "pure white outer canvas and three asymmetric pastel semantic zone washes (#E3F2FD, #FFF4E0, #E8F5E9)",
+      "open borderless scientific vignettes, policy robot anchor, and crisp white #1E2B58 offset-shadow gate cards",
+      "solid navy deterministic arrows, purple dashed advisory arrows, green dashed cross-round arrows, and bottom arrow-swatch legend",
+      "isolated Plus Jakarta Sans three-tier region headers, stage titles, and middle-dot captions"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/illustrated_modular_agentic_matribo.jpg",
   "caption_notes": [

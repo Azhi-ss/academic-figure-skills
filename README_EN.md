@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.md)
 
-![Version](https://img.shields.io/badge/version-4.7.0-blue)
+![Version](https://img.shields.io/badge/version-4.8.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
@@ -278,6 +278,7 @@ Palette selection follows: `User request → Reference style grammar → Print/a
 |---|---|
 | **[fig-draw/references/palettes.md](fig-draw/references/palettes.md)** | 12 classic presets, paired semantic tokens, and palette routing rules |
 | **[docs/styles.md](docs/styles.md)** | Style catalog overview (definitions in `fig-draw/references/styles/`) |
+| **[fig-draw/references/nano-banana-3.md](fig-draw/references/nano-banana-3.md)** | Nano Banana 3 (`v1beta`) RGBA transparency, layer decomposition, `SVG_LAYERING`, binary masks, and 8K upscale guide |
 | **[fig-draw/references/vector-backends.md](fig-draw/references/vector-backends.md)** | Deterministic vector backend rules (HTML/CSS+SVG and Typst) |
 | **[fig-draw/references/codex-image-workflow.md](fig-draw/references/codex-image-workflow.md)** | Native image tool parameters, reference edits, and safe invocation |
 | **[fig-draw/references/render-audit.md](fig-draw/references/render-audit.md)** | `RenderAudit v2`: image/spec hash binding, edge-by-edge checks, targeted edits |
@@ -302,6 +303,9 @@ A: No. You can run `fig-analyze` alone for evidence extraction, `fig-draw` alone
 ### Q: Can Codex render directly without showing me the prompt?
 A: Yes—say "render directly / don't show prompt" to waive prompt review. However, if you haven't named a style or supplied a reference image on the first render, `fig-draw` will still show the 6 style previews and pause for your choice before calling the image generator.
 
+### Q: What's new in 4.8.0?
+A: Full Nano Banana 3 (`gemini-nano-banana-3`, `google-genai >= 3.8.0` `v1beta`) integration: expanded `FigureSpec@1` to all 14 aspect ratios plus `render_config` with preflight guardrails against four HTTP 400 traps; added `fig-draw/scripts/nano_banana.py` (pure-stdlib lossless PNG binary edit-mask builder, 2K-draft-to-4K/8K print DPI & cost planner, and 5-mode `v1beta` compiler/executor); upgraded `ocr_erase.py` to 4-channel RGBA alpha-preserving erasure with `--emit-mask`; added native `layers[]` multi-layer compositing to `layout_guard.py`, `compose_pptx.py`, and `compose_svg.py`; added `fig-pptx/scripts/nb3_layers.py` bridging 3–6 decomposed RGBA PNG bundles and `SVG_LAYERING` vector output directly to multi-layer editable `.pptx`; updated all 7 gallery `.spec.json` files with `render_config`; and added the 16-case hillclimb benchmark `evals/run_nb3_eval.py`.
+
 ### Q: What's new in 4.7.0?
 A: Upgraded `fig-pptx` to a deterministic local-OCR default path (`ocr_erase.py`: zero-dep macOS Vision + cross-platform `rapidocr` ONNX, `FigureSpec` `topology.*` alignment, automatic `needs_review` flagging for math/scripts/low-confidence glyphs, and border-ring/stroke-mask erasure with 0% non-text pixel drift); added zero-dep stdlib OpenXML `.pptx` writing + vertical `vert270` support in `compose_pptx.py`, dual-target hybrid `.svg`/`.pdf` export in `compose_svg.py`, and `fc-list`-free font directory scanning in `pick_font.py`; refined `fig-draw` single-goal edit prompts and solid-gutter debris offload; and added the 15-figure A/B benchmark `evals/run_fig_pptx_eval.py`.
 
@@ -318,7 +322,7 @@ If this skill pack helps your research or workflow, you can cite it as:
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.7.0}
+  version = {4.8.0}
 }
 ```
 

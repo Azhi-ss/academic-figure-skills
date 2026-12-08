@@ -30,7 +30,7 @@ python3 <fig-draw>/scripts/validate_figure_spec.py --render-ready \
   --workspace-root <trusted-actual-root> <spec.json>
 ```
 
-Do not call the image tool when it fails. New image: build FigureSpec v1 (closed components, typed connections, exact visible text, style grammar, output path), compile the prompt internally, request an opaque white or specified background and the FigureSpec aspect ratio.
+Do not call the image tool when it fails. New image: build FigureSpec v1 (closed components, typed connections, exact visible text, style grammar, output path), compile the prompt internally, request the `FigureSpec` `aspect_ratio` (all 14 Nano Banana 3 ratios supported) and `render_config.background` (`opaque` white default, or native `transparent` RGBA `.png` when specified). For `gemini-nano-banana-3`, iterate `r0 -> r1/r2` at `1K` or `2K` and run `task="upscale"` to `4K` or `8K` only after `RenderAudit@2` passes.
 
 ## Audit and revision loop
 
@@ -47,6 +47,7 @@ r0 → inspect → RenderAudit@2
 
 - At most two semantic edit rounds after r0; one transient transport retry does not count.
 - **Keep localized edit prompts concise and single-goal**: edit the best current render via edit mode with that render first. Do **not** restate unchanged scene prose as if writing a fresh construction prompt (long restatements reinforce pixel-copying inertia), and do **not** mix structural/arrow rewiring with unrelated stray-artifact cleanup in one turn. Name only (1) the exact defect location, (2) the exact replacement/deletion, and (3) concise preservation anchors for critical endpoints/labels ("remove stray short arrow at top-right; preserve all cards, labels, positions and colors").
+- **Bounded binary-mask edit (`BASE_IMAGE` + `MASK` on Nano Banana 3)**: when the runtime supports mask-bounded editing and a defect has known coordinates, generate a pixel-exact lossless white-on-black `.png` mask via `scripts/nano_banana.py mask --base-image <best.png> --box x,y,w,h --out <mask.png>` so 100% of black-masked pixels remain frozen with zero multi-turn drift.
 - **Deterministic patch offload for solid-gutter debris**: isolated stray line segments, tiny residual glyphs, or smudges sitting strictly on a uniform solid-color gutter or flat card background (without touching icons or borders) may be cleaned via deterministic local background-color fill instead of spending an AI semantic edit round. Semantic, topology, layout, and illustration edits still use the native image edit tool; every patched file still requires visual inspection and a newly bound `RenderAudit@2`.
 - An arrow repair keeps the confirmed composition, hero, subcards and mechanism labels; never spend a round on equal icon lanes.
 - Save each result as a new revision, reset every ledger status, and re-check every required edge, including those outside the edited region.

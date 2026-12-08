@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.8.0] - 2026-12-09
+
+### Added
+- `fig-draw/scripts/nano_banana.py` 与 `fig-draw/references/nano-banana-3.md`：原生适配 **Nano Banana 3 (`gemini-nano-banana-3`, `google-genai >= 3.8.0`, `v1beta`)** 全套生产能力——支持透明背景 PNG（`background: transparent`）、提示词驱动的 3–6 层全画布 RGBA 拆图层（`decompose_layers`）、原生分层可编辑矢量导出（`task: svg_layering`）、零依赖纯标准库无损 PNG 二值编辑掩码生成（`nano_banana.py mask`，像素级对齐 `BASE_IMAGE + MASK` 零漂移局部返修）以及两阶段 `1K/2K` 审图草稿 → `4K/8K` 印刷超分（`plan-dpi` / `task: upscale`）请求编译与直连执行。
+- `fig-pptx/scripts/nb3_layers.py`：新增通道 N 原生分层与分层 SVG 合成流水线——`ingest-layers` 自动识别独立透明文字层并对含字前景层执行 Alpha 无损抹字，将 2–6 张 NB3 RGBA 图层合成为**背景分区/模块卡片/连线独立可拖动的多图层 `.pptx` 与语义 `<g>` `.svg`**；`ingest-svg` 解析并净化 NB3 `SVG_LAYERING` 矢量输出，结合 `FigureSpec@1` 校对 `<text>` 标签、拆分上下标 `runs`，并通过 macOS 原生 AppKit `NSImage`（跨平台兼容 `rsvg-convert`/`inkscape`/`cairosvg`）无损光栅化非文字 `<g>` 图层转出多图层可编辑 `.pptx`。
+- `evals/run_nb3_eval.py`：新增 Nano Banana 3 全链路 16 题爬山评测集（覆盖 14 种宽高比与 400 陷阱拦截、四通道 RGBA 透明抹字、多图层拆解合成、`SVG_LAYERING` 校对转 PPTX、二值无损掩码与 8K 印刷超分规划，区分 `train/test` 切分并兼容 `evals/build_report.py` 离线中文 HTML 报告）。
+
+### Changed
+- `fig-draw/figure-spec.schema.json` 与 `fig-draw/scripts/validate_figure_spec.py`：`aspect_ratio` 扩展至 Nano Banana 3 全部 14 种比例及 `"custom"` 像素尺寸模式；新增结构化 `render_config` 字段与静态门禁（拦截 `transparent` + JPEG `INVALID_ARGUMENT`、`transparent` 与白底约束冲突、`svg_layering` 非 `.svg` 输出、`WxH` 自定义像素与 `aspect_ratio` 互斥、`v1` 接口 400 错误及掩码无损 PNG 尺寸失配，并对直出 `4K/8K` 初稿给出成本告警）。
+- `fig-pptx/scripts/ocr_erase.py`、`layout_guard.py`、`compose_pptx.py` 与 `compose_svg.py`：`ocr_erase.py` 升级为四通道 RGBA 透明感知抹字（纯透明背景上的标签直接抹回 `(0,0,0,0)`，彻底消除白块/黑块伪影）并支持 `--emit-mask`；`layout_guard.py`、`compose_pptx.py`（含零依赖标准库 OpenXML 写出器）与 `compose_svg.py` 全面原生支持 `layers[]` 多图层 RGBA 栈。
+- 版本：包 4.8.0，`fig-draw` 2.6.0，`fig-analyze` 1.1.0，`fig-pptx` 2.3.0。
+
 ## [4.7.0] - 2026-12-05
 
 ### Added

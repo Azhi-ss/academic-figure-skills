@@ -25,3 +25,10 @@ Best for publication PDF figures with heavy LaTeX-grade mathematics, multi-line 
 - Map `semantic_color_roles` directly to Typst `#let` color tokens.
 - Use native Typst math (`$F_theta$`, `$x_(t+1)$`)—unlike raster prompt prose, Typst compiles math typesetting deterministically.
 - Export both `.pdf` (for LaTeX `\includegraphics`) and `.png` (for `RenderAudit@2` visual inspection).
+
+## Option C: Nano Banana 3 Native Layered SVG (`task="svg_layering"`)
+
+When running against `gemini-nano-banana-3` (`google-genai >= 3.8.0`, `api_version="v1beta"`), set `render_config.task = "svg_layering"` and an `.svg` `output_path` (`scripts/nano_banana.py compile <spec.json> --mode svg_layering`).
+
+- Best for graphic/editorial/technical architectures (`pastel-airy-ui`, `classic-technical`, `illustrated-modular`) where separate `<g>` layers and live `<text>` nodes are desired directly from the model.
+- Always sanitize, align `<text>` against `FigureSpec.visible_text`, and optionally bridge to multi-layer `.pptx` via `fig-pptx/scripts/nb3_layers.py ingest-svg`.

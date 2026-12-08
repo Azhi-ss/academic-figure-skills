@@ -2,7 +2,7 @@
 name: fig-draw
 description: Design evidence-grounded academic paper figures and architecture diagrams; construct, diagnose, or revise prompts, compile FigureSpec v1, and run native or vector rendering with RenderAudit v2. Routes repo/paper/reference inputs to fig-analyze first and editable PowerPoint requests to fig-pptx. 学术论文配图、架构图设计与生图审计。
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
   stages: [writing, research, review]
 ---
 
@@ -34,6 +34,7 @@ metadata:
 - 首次出图风格预览菜单 → `references/style-catalog.md` 与 `references/previews/`
 - 色板与风格库 → `references/palettes.md`、`references/styles/`
 - 会话原生生图与参考图参数契约 → `references/codex-image-workflow.md`
+- Nano Banana 3（透明底、拆图层、分层 SVG、无损掩码精修与 8K 超分） → `references/nano-banana-3.md` 与 `scripts/nano_banana.py`
 - 确定性矢量后端（HTML/SVG、Typst） → `references/vector-backends.md`
 - 成图验收协议（每次生图或改图必读） → `references/render-audit.md`
 
@@ -88,7 +89,7 @@ python3 <fig-draw>/scripts/validate_figure_spec.py --render-ready \
 
 按运行时能力依次选择渲染后端：
 1. **原生图像工具**：调用当前会话暴露的生图/编辑接口（如 Codex `image_gen.imagegen` / `image_gen__imagegen`、Antigravity `image-generator` 或兼容 MCP）。输入参数规范见 `references/codex-image-workflow.md`。
-2. **本地脚本或 API CLI**：通过结构化参数、标准输入或 prompt 文件传参，禁止把 `prompt` 或用户标签拼接进 shell 字符串。
+2. **Nano Banana 3 适配器或本地 API CLI**：当目标环境为 `gemini-nano-banana-3`（或用户要求透明底 `background: transparent`、`task: svg_layering`、3–6 层 RGBA 拆图层、局部二值掩码精修、两阶段 `1K/2K -> 4K/8K` 超分）时，使用 `scripts/nano_banana.py` 编译 `v1beta` 请求包、生成无损 PNG 掩码或规划印刷 DPI（详见 `references/nano-banana-3.md`）；禁止把 `prompt` 拼接进 shell 字符串。
 3. **确定性矢量后端**：当用户授权或要求针对公式密集、精确张量框线或实测图表切换矢量渲染时，按 `references/vector-backends.md` 使用 HTML/CSS+SVG 或 Typst 导出高分 PNG 与矢量稿，再走相同审图闭环。
 
 当前环境无可用渲染器时，将已通过校验的 `FigureSpec@1` 留在工作区并如实说明不可渲染（`waived` 时隐去 `prompt`）。将所有产物保存至工作区内绝对路径 `output_path` 并保留 `r0/r1/r2` 修订。

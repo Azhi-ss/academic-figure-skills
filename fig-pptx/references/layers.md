@@ -37,6 +37,32 @@ python3 "$S/ocr_erase.py" \
 - **确定性抹字策略**：对每个文字框外扩采样周边环像素：底色均匀（`p95 <= 18` 且无穿框暗线）直接用中值底色抹平；跨线条/渐变区自动切换字形笔画掩码局部边界插值修补（保住穿框箭线与边框）。
 - **零重绘漂移**：所有非文字区域（卡片圆角、阴影、箭头、手绘图标）保持 100% 原图像素。
 
+## 2.5 通道 N（Nano Banana 3 原生拆图层与分层 SVG）：`nb3_layers.py`
+
+当源图由 **Nano Banana 3 (`gemini-nano-banana-3`)** 产出多图层 RGBA PNG 包（3–6 张全画布对齐并已自动补全被遮挡背景的透明图层）或 `task="svg_layering"` 分层矢量 `.svg` 时，直接走原生多图层合成通道，使导出的 `.pptx` 中**背景分区、模块卡片、箭头连线各自成为独立可移动/可设动画的图层**，且顶层文字全部转为原生可编辑文本框：
+
+```bash
+# N1. 消费 Nano Banana 3 的 3-6 张 RGBA 拆图层 PNG -> 多图层 PPTX + 分组 SVG
+python3 "$S/nb3_layers.py" ingest-layers \
+  --layers-dir "$RUN/nb3_layers" \
+  --out-dir "$RUN" \
+  --spec "$RUN/spec.json" \
+  --font "<pick_font 输出>"
+
+# N2. 消费 Nano Banana 3 的 SVG_LAYERING 分层矢量 SVG -> 校对后纯净 SVG + 多图层可编辑 PPTX
+python3 "$S/nb3_layers.py" ingest-svg \
+  --svg "$RUN/raw_nb3.svg" \
+  --out-svg "$RUN/figure_clean.svg" \
+  --out-pptx "$RUN/figure.pptx" \
+  --out-layout "$RUN/layout.json" \
+  --spec "$RUN/spec.json" \
+  --font "Plus Jakarta Sans"
+```
+
+- **独立文字层智能识别**：若顶层为纯透明底文字层（文字框外不透明像素占比 `< 2.5%` 或文件名含 `typography`），自动提取 `texts[]` 并丢弃原始光栅文字层，底层已补全背景的视觉层保持 100% 原始像素。
+- **四通道 RGBA 透明保真抹字**：`ocr_erase.py` 现已原生支持四通道 RGBA 透明底（文字悬在 `alpha=0` 透明区时直接抹回 `(0,0,0,0)` 纯透明，绝不打出白块或黑块），并支持 `--emit-mask "$RUN/edit_mask.png"` 导出等尺寸无损二值掩码供 Nano Banana 3 `masked_edit` 零漂移修补复杂底纹文字。
+- **`layers[]` 多图层协议**：`layout.json`、`layout_guard.py --strict`、`compose_pptx.py`（含零依赖标准库 OpenXML 写出器）与 `compose_svg.py` 均原生支持 `layers: [{"id": "zones", "file": "layer_00.png", "role": "zones"}, ...]`（全画布对齐或带 `{x, y, w, h, source_bbox}` 的对象分割图层；仍严禁 `icons[]` 碎块切图）。
+
 ## 3. 通道 B（兜底）：AI 擦字 / 三层色度抠图 + 像素差分（`detect_text_boxes.py`）
 
 仅当画面存在大面积复杂渐变/照片纹理背景（`probe_palette.py` 报 `solid_canvas: false`）或 `ocr_erase.py` 报告 `complex_bg_ratio` 偏高且目检擦除不净时使用：

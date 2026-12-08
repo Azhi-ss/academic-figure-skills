@@ -316,6 +316,21 @@
     "no dark or transparent background"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Inter",
+    "layer_targets": [
+      "pure white canvas and two stacked dashed slate stage macro-containers (#9CA3AF)",
+      "interior initialization cards, 3D GP surrogate surface, acquisition plot, decision diamond, and experiment cards",
+      "solid slate forward arrows, solid coral-red Real-Fidelity Loop arrows, and dashed slate-blue LLM-Fidelity Loop arrow",
+      "isolated Inter stage titles and printed italic mathematical equations"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/dual_fidelity_loop_labo.jpg"
 }

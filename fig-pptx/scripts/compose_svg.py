@@ -27,7 +27,7 @@ from typing import Any
 from xml.sax.saxutils import escape as _xml_escape
 
 EXTRA_BIN_DIRS = ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
-SLIDE_KEYS = {"background", "frame", "shapes", "icons", "texts"}
+SLIDE_KEYS = {"background", "frame", "layers", "shapes", "icons", "texts"}
 
 
 def _die(msg: str, code: int = 2) -> None:
@@ -149,22 +149,58 @@ def build_slide_svg(
         "  <g id=\"raster-layers\">",
     ]
 
-    for layer_key in ("background", "frame"):
-        layer_file = slide.get(layer_key)
-        if not layer_file:
-            continue
-        lp = _resolve(assets_dir, str(layer_file))
-        if not lp.is_file():
-            _die(f"{layer_key} not found: {lp}")
+    def _emit_svg_img(lp: Path, raw_ref: str, el_id: str, ix: float, iy: float, iw: float, ih: float, opacity: float = 1.0, role: str = "") -> None:
         if embed_images:
             b64 = base64.b64encode(lp.read_bytes()).decode("ascii")
             href = f"data:{_image_mime(lp)};base64,{b64}"
         else:
-            href = _xml_escape(str(layer_file), {'"': "&quot;"})
+            href = _xml_escape(raw_ref, {'"': "&quot;"})
+        safe_id = _xml_escape(el_id, {'"': "&quot;"})
+        op_attr = f' opacity="{max(0.0, min(1.0, opacity)):.3f}"' if opacity < 0.999 else ""
+        role_attr = f' data-role="{_xml_escape(role, {chr(34): "&quot;"})}"' if role else ""
+        parts.append(f'    <g id="group-{safe_id}"{role_attr}>')
         parts.append(
-            f'    <image id="{layer_key}" x="0" y="0" width="{w}" height="{h}" '
-            f'preserveAspectRatio="none" href="{href}"/>'
+            f'      <image id="{safe_id}" x="{ix:.2f}" y="{iy:.2f}" width="{iw:.2f}" height="{ih:.2f}"'
+            f'{op_attr} preserveAspectRatio="none" href="{href}"/>'
         )
+        parts.append("    </g>")
+
+    if slide.get("background"):
+        bg_ref = str(slide["background"])
+        bg_lp = _resolve(assets_dir, bg_ref)
+        if not bg_lp.is_file():
+            _die(f"background not found: {bg_lp}")
+        _emit_svg_img(bg_lp, bg_ref, "background", 0.0, 0.0, float(w), float(h), role="background")
+
+    for l_idx, layer_item in enumerate(slide.get("layers", []) or [], 1):
+        l_ref = str(layer_item.get("file")) if isinstance(layer_item, dict) else str(layer_item)
+        if not l_ref:
+            continue
+        l_lp = _resolve(assets_dir, l_ref)
+        if not l_lp.is_file():
+            _die(f"layers[{l_idx}] not found: {l_lp}")
+        if isinstance(layer_item, dict) and all(k in layer_item for k in ("x", "y", "w", "h")):
+            ix = _px_coord(deck, layer_item, "x", float(w))
+            iy = _px_coord(deck, layer_item, "y", float(h))
+            iw = _px_coord(deck, layer_item, "w", float(w))
+            ih = _px_coord(deck, layer_item, "h", float(h))
+        else:
+            ix, iy, iw, ih = 0.0, 0.0, float(w), float(h)
+        lid = (
+            str(layer_item.get("id") or layer_item.get("name") or f"layer-{l_idx:02d}")
+            if isinstance(layer_item, dict)
+            else f"layer-{l_idx:02d}"
+        )
+        lop = float(layer_item.get("opacity", 1.0)) if isinstance(layer_item, dict) else 1.0
+        lrole = str(layer_item.get("role", "foreground")) if isinstance(layer_item, dict) else "foreground"
+        _emit_svg_img(l_lp, l_ref, lid, ix, iy, iw, ih, opacity=lop, role=lrole)
+
+    if slide.get("frame"):
+        fr_ref = str(slide["frame"])
+        fr_lp = _resolve(assets_dir, fr_ref)
+        if not fr_lp.is_file():
+            _die(f"frame not found: {fr_lp}")
+        _emit_svg_img(fr_lp, fr_ref, "frame", 0.0, 0.0, float(w), float(h), role="frame")
     parts.append("  </g>")
     parts.append("  <g id=\"text-layers\">")
 

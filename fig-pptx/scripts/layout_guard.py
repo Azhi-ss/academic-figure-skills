@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 
-SLIDE_KEYS = {"background", "frame", "shapes", "icons", "texts"}
+SLIDE_KEYS = {"background", "frame", "layers", "shapes", "icons", "texts"}
 
 
 def _die(msg: str, code: int = 2) -> None:
@@ -313,8 +313,35 @@ def main() -> None:
         else:
             errors.append(msg + ("; use --fix-ref-to-source if this was a same-aspect measurement scale" if same_aspect else "; aspect ratio also differs"))
 
+    assets_dir = Path(deck.get("assets_dir") or layout.parent)
     for slide_idx, slide in enumerate(deck.get("slides", []), 1):
         errors.extend(_tiled_icon_errors(slide_idx, slide))
+        for l_idx, layer in enumerate(slide.get("layers", []) or [], 1):
+            l_label = f"slide {slide_idx} layers[{l_idx}]"
+            if not isinstance(layer, dict) or not layer.get("file"):
+                errors.append(f"{l_label}: layer entry must be an object with non-empty 'file'")
+                continue
+            lp = Path(str(layer["file"]))
+            if not lp.is_absolute():
+                lp = assets_dir / lp
+            if not lp.is_file():
+                errors.append(f"{l_label}: layer file not found: {lp}")
+            has_pos = any(k in layer for k in ("x", "y", "w", "h"))
+            if has_pos:
+                if not _required_box_fields(layer):
+                    errors.append(f"{l_label}: positioned layer must define all of x, y, w, h")
+                else:
+                    lbbox = _as_float_list(layer.get("source_bbox"), "source_bbox")
+                    if lbbox is not None:
+                        ok_l, delta_l = _check_box_match(layer, lbbox, units, ref_w, ref_h, args.fraction_tol, args.px_tol)
+                        if not ok_l:
+                            msg_l = f"{l_label}: x/y/w/h do not match source_bbox/ref (max delta {delta_l:.5g})"
+                            if args.fix_fractions:
+                                _set_box_from_bbox(layer, lbbox, units, ref_w, ref_h)
+                                changed = True
+                                warnings.append(msg_l + "; rewrote layer x/y/w/h from source_bbox")
+                            else:
+                                errors.append(msg_l)
         for kind, idx, item in _iter_positioned(slide):
             label = f"slide {slide_idx} {_item_label(kind, idx, item)}"
             if not _required_box_fields(item):

@@ -296,6 +296,21 @@
     "no heavy dark background, 3D chrome, or photorealism"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Inter",
+    "layer_targets": [
+      "pure white canvas and three floating white macro-cards (#E2E8F0 border) with pastel header pills",
+      "interior stage blocks, pastel status pills, and dark-slate Interactive Terminal Shell CLI window (#1E293B)",
+      "sleek orthogonal solid execution arrows and dashed Observation Feedback loop arrow",
+      "isolated Inter stage labels, pill badges, and monospace CLI tokens"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/pastel_airy_ui_swe_agent.jpg",
   "style_selection": "confirmed"

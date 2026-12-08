@@ -305,6 +305,21 @@
     "no dark background or 3D glossy chrome"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Plus Jakarta Sans",
+    "layer_targets": [
+      "pure white canvas and dashed gray fixed-policy scope enclosure (#94A3B8)",
+      "floating pastel apricot surrogate cards (#FAE8DC), periwinkle agent card (#DBE7FB), charcoal evaluate pills (#4B5563), and stacked context card",
+      "crisp 1.2px orthogonal solid execution arrows and dashed metrics/observe/context arrows",
+      "isolated Plus Jakarta Sans labels and printed italic mathematical glyphs"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/pastel_airy_ui_agentic_bo.jpg"
 }

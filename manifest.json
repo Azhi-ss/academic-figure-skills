@@ -1,6 +1,6 @@
 {
   "name": "academic-figure-skills",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "description": "Three academic figure skills: fig-draw designs style, palette, and prompts, compiles FigureSpec, and handles native rendering, visual audit, and targeted revision; fig-analyze turns repositories, papers, drafts, and reference figures into SemanticArchitecture, FigurePlan, and ReferenceAnalysis; fig-pptx rebuilds an accepted schematic into an editable PPTX (and hybrid vector-text SVG/PDF) via deterministic OCR erasure and real text boxes, without slicing the figure into tiles.",
   "author": "Azhi-ss",
   "repository": "https://github.com/Azhi-ss/academic-figure-skills",
@@ -9,30 +9,81 @@
     {
       "id": "fig-draw",
       "name": "fig-draw",
-      "version": "2.5.0",
+      "version": "2.6.0",
       "description": "Design evidence-grounded academic figures and construct, diagnose, or revise scientific prompts, compile FigureSpec v1, and execute native or vector rendering with RenderAudit v2. Routes repo, paper, draft, or reference-figure inputs through fig-analyze first; hands accepted figures to fig-pptx when asked for editable PowerPoint.",
       "path": "./fig-draw",
       "trigger_phrases": [
-        "帮我从仓库到配图走一遍", "完整论文配图工作流", "academic figure workflow",
-        "end-to-end figure pipeline", "from paper to figure prompt",
-        "直接生成论文配图", "使用 Codex 生图", "不用返回 prompt",
+        "帮我从仓库到配图走一遍",
+        "完整论文配图工作流",
+        "academic figure workflow",
+        "end-to-end figure pipeline",
+        "from paper to figure prompt",
+        "直接生成论文配图",
+        "使用 Codex 生图",
+        "不用返回 prompt",
         "draw this academic figure",
         "which skill should I use first",
-        "设计论文配图", "论文配图", "生成论文配图", "学术论文生图",
-        "构造画图提示词", "诊断画图prompt", "修改绘图提示词",
-        "construct figure prompt", "diagnose figure prompt", "revise figure prompt",
-        "架构图", "框架图", "顶会风格配图", "学术配图配色",
-        "论文配色方案", "色盲友好配色", "配图风格选择",
-        "CVPR 风格图", "NeurIPS 风格图", "ICLR 风格图",
-        "pastel风格论文配图", "现代ML论文配图", "编辑手绘模块风",
-        "有色语义分区图示风", "illustrated modular figure",
-        "reference-led academic figure", "airy figure prompt",
-        "paper figure", "academic figure", "academic diagram",
-        "学术配图JSON", "Visual Brief"
+        "设计论文配图",
+        "论文配图",
+        "生成论文配图",
+        "学术论文生图",
+        "构造画图提示词",
+        "诊断画图prompt",
+        "修改绘图提示词",
+        "construct figure prompt",
+        "diagnose figure prompt",
+        "revise figure prompt",
+        "架构图",
+        "框架图",
+        "顶会风格配图",
+        "学术配图配色",
+        "论文配色方案",
+        "色盲友好配色",
+        "配图风格选择",
+        "CVPR 风格图",
+        "NeurIPS 风格图",
+        "ICLR 风格图",
+        "pastel风格论文配图",
+        "现代ML论文配图",
+        "编辑手绘模块风",
+        "有色语义分区图示风",
+        "illustrated modular figure",
+        "reference-led academic figure",
+        "airy figure prompt",
+        "paper figure",
+        "academic figure",
+        "academic diagram",
+        "学术配图JSON",
+        "Visual Brief"
       ],
-      "stages": ["research", "writing", "review"],
-      "tools": ["bash", "image_gen", "view_image"],
-      "tags": ["academic", "workflow", "orchestration", "figure", "prompt", "planning", "style-library", "designer", "spec", "color", "palette", "figure-spec", "technical-vector", "pastel", "illustrated-modular", "reference-aware"]
+      "stages": [
+        "research",
+        "writing",
+        "review"
+      ],
+      "tools": [
+        "bash",
+        "image_gen",
+        "view_image"
+      ],
+      "tags": [
+        "academic",
+        "workflow",
+        "orchestration",
+        "figure",
+        "prompt",
+        "planning",
+        "style-library",
+        "designer",
+        "spec",
+        "color",
+        "palette",
+        "figure-spec",
+        "technical-vector",
+        "pastel",
+        "illustrated-modular",
+        "reference-aware"
+      ]
     },
     {
       "id": "fig-analyze",
@@ -41,24 +92,60 @@
       "description": "Evidence-backed analysis of repositories, paper drafts, and reference figures into SemanticArchitecture@1, FigurePlan@1, and ReferenceAnalysis@1, without writing prompts or generating images.",
       "path": "./fig-analyze",
       "trigger_phrases": [
-        "分析代码仓库", "仓库分析", "repo analyzer",
-        "analyze this repo", "理解这个代码库",
-        "what does this repo do", "code repository analysis",
-        "分析草稿配图", "草稿画图", "Markdown画架构图", "分析论文配图需求",
-        "论文需要哪些图", "论文配图规划", "paper figure planning",
-        "draft to figure", "analyze draft for figures",
-        "提取论文架构图", "架构图分析", "从PDF提取图表",
-        "自动分析架构图", "architecture diagram extraction",
-        "extract figures from pdf", "analyze architecture diagram"
+        "分析代码仓库",
+        "仓库分析",
+        "repo analyzer",
+        "analyze this repo",
+        "理解这个代码库",
+        "what does this repo do",
+        "code repository analysis",
+        "分析草稿配图",
+        "草稿画图",
+        "Markdown画架构图",
+        "分析论文配图需求",
+        "论文需要哪些图",
+        "论文配图规划",
+        "paper figure planning",
+        "draft to figure",
+        "analyze draft for figures",
+        "提取论文架构图",
+        "架构图分析",
+        "从PDF提取图表",
+        "自动分析架构图",
+        "architecture diagram extraction",
+        "extract figures from pdf",
+        "analyze architecture diagram"
       ],
-      "stages": ["research", "writing", "review"],
-      "tools": ["bash"],
-      "tags": ["academic", "repository", "analysis", "deep-learning", "machine-learning", "code", "draft", "paper", "planning", "figure", "markdown", "architecture", "diagram", "extraction", "pdf"]
+      "stages": [
+        "research",
+        "writing",
+        "review"
+      ],
+      "tools": [
+        "bash"
+      ],
+      "tags": [
+        "academic",
+        "repository",
+        "analysis",
+        "deep-learning",
+        "machine-learning",
+        "code",
+        "draft",
+        "paper",
+        "planning",
+        "figure",
+        "markdown",
+        "architecture",
+        "diagram",
+        "extraction",
+        "pdf"
+      ]
     },
     {
       "id": "fig-pptx",
       "name": "fig-pptx",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "description": "Rebuild an accepted academic schematic into an editable PPTX (and optional hybrid vector-text SVG/PDF) via local OCR detection, FigureSpec string alignment, needs_review math flagging, deterministic background erasure, and zero-dependency OpenXML/SVG export without slicing the figure into tiles.",
       "path": "./fig-pptx",
       "trigger_phrases": [
@@ -67,9 +154,20 @@
         "fig-pptx",
         "editable text on an AI figure"
       ],
-      "stages": ["review"],
-      "tools": ["bash"],
-      "tags": ["academic", "figure", "pptx", "svg", "ocr", "text"]
+      "stages": [
+        "review"
+      ],
+      "tools": [
+        "bash"
+      ],
+      "tags": [
+        "academic",
+        "figure",
+        "pptx",
+        "svg",
+        "ocr",
+        "text"
+      ]
     }
   ]
 }

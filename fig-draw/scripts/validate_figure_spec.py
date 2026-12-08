@@ -675,6 +675,185 @@ def _validate_prose_and_glyph_hygiene(report: ValidationReport, spec: dict[str, 
                 )
 
 
+_CUSTOM_PX_RE = re.compile(r"^([1-9][0-9]{2,4})x([1-9][0-9]{2,4})$")
+_OPAQUE_WHITE_CANVAS_RE = re.compile(
+    r"\b(?:opaque\s+white\s+canvas|pure\s+(?:opaque\s+)?white\s+canvas)\b",
+    re.IGNORECASE,
+)
+
+
+def _read_image_dims_stdlib(path: Path) -> tuple[int, int, str] | None:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return (
+            int.from_bytes(data[16:20], "big"),
+            int.from_bytes(data[20:24], "big"),
+            "png",
+        )
+    if data[:2] == b"\xff\xd8":
+        idx, n = 2, len(data)
+        while idx + 4 < n:
+            if data[idx] != 0xFF:
+                idx += 1
+                continue
+            while idx < n and data[idx] == 0xFF:
+                idx += 1
+            if idx >= n:
+                break
+            marker = data[idx]
+            idx += 1
+            if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
+                continue
+            if idx + 2 > n:
+                break
+            seg_len = int.from_bytes(data[idx : idx + 2], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if idx + 7 <= n:
+                    h = int.from_bytes(data[idx + 3 : idx + 5], "big")
+                    w = int.from_bytes(data[idx + 5 : idx + 7], "big")
+                    return w, h, "jpeg"
+            idx += seg_len
+    return None
+
+
+def _validate_render_config(
+    report: ValidationReport,
+    spec: dict[str, Any],
+    *,
+    render_ready: bool,
+    trusted_workspace_root: str | Path | None = None,
+) -> None:
+    """Validate Nano Banana 3 / backend render_config invariants and API-400 traps."""
+
+    aspect = spec.get("aspect_ratio")
+    rc = spec.get("render_config")
+    if aspect == "custom":
+        img_sz = rc.get("image_size") if isinstance(rc, dict) else None
+        if not (isinstance(img_sz, str) and _CUSTOM_PX_RE.match(img_sz)):
+            report.error(
+                "render_config.custom_aspect_requires_pixel_size",
+                "$.aspect_ratio",
+                "aspect_ratio='custom' requires render_config.image_size in 'WxH' pixel format (e.g. '2048x1024')",
+            )
+
+    if not isinstance(rc, dict):
+        return
+
+    bg = str(rc.get("background") or "opaque").lower()
+    task = str(rc.get("task") or "generate").lower()
+    api_ver = str(rc.get("api_version") or "v1beta").lower()
+    img_sz = rc.get("image_size")
+    output_path = str(spec.get("output_path") or "")
+    out_ext = Path(output_path).suffix.lower() if output_path else ""
+
+    if api_ver == "v1" and (
+        bg == "transparent" or task in {"svg_layering", "decompose_layers", "upscale", "masked_edit"}
+    ):
+        report.error(
+            "render_config.v1_api_unsupported_feature",
+            "$.render_config.api_version",
+            f"Nano Banana 3 feature (background={bg!r}, task={task!r}) requires api_version='v1beta'; v1 rejects ImageConfig.background/task with HTTP 400",
+        )
+
+    if bg == "transparent":
+        if out_ext in {".jpg", ".jpeg"}:
+            report.error(
+                "render_config.transparent_requires_png_or_svg",
+                "$.output_path",
+                "render_config.background='transparent' requires a .png or .svg output_path (JPEG rejects transparency with INVALID_ARGUMENT)",
+            )
+        prompt = str(spec.get("prompt") or "")
+        neg_list = [str(x).lower() for x in (spec.get("negative_constraints") or [])]
+        if _OPAQUE_WHITE_CANVAS_RE.search(prompt) or any(
+            "no transparent background" in n or "opaque white canvas" in n for n in neg_list
+        ):
+            report.error(
+                "render_config.transparent_canvas_contradiction",
+                "$.render_config.background",
+                "render_config.background='transparent' contradicts 'opaque white canvas' in prompt or 'no transparent background' in negative_constraints",
+            )
+
+    if task == "svg_layering" and out_ext and out_ext != ".svg":
+        report.error(
+            "render_config.svg_layering_requires_svg_output",
+            "$.output_path",
+            "render_config.task='svg_layering' requires an .svg output_path",
+        )
+
+    if isinstance(img_sz, str) and _CUSTOM_PX_RE.match(img_sz) and aspect != "custom":
+        report.error(
+            "render_config.custom_size_aspect_conflict",
+            "$.render_config.image_size",
+            f"custom pixel image_size={img_sz!r} cannot be combined with aspect_ratio={aspect!r}; set aspect_ratio='custom'",
+        )
+
+    if task == "generate" and img_sz in {"4K", "8K"}:
+        report.warning(
+            "render_config.direct_highres_draft_cost",
+            "$.render_config.image_size",
+            f"initial draft generation at {img_sz} increases iteration cost/latency; prefer image_size='1K' or '2K' for RenderAudit drafts with upscale_target={img_sz!r}",
+        )
+
+    mask_path_val = rc.get("mask_path")
+    if task == "masked_edit" and not mask_path_val and render_ready:
+        report.error(
+            "render_config.mask_required",
+            "$.render_config",
+            "render-ready masked_edit requires render_config.mask_path pointing to a lossless .png mask",
+        )
+    if isinstance(mask_path_val, str) and mask_path_val.strip():
+        if not _is_absolute_path(mask_path_val):
+            report.error(
+                "render_config.mask_not_absolute",
+                "$.render_config.mask_path",
+                "render_config.mask_path must be an absolute path",
+            )
+        else:
+            ws_root = spec.get("workspace_root")
+            if isinstance(ws_root, str) and _is_absolute_path(ws_root) and not _is_within_path(mask_path_val, ws_root):
+                report.error(
+                    "render_config.mask_outside_workspace",
+                    "$.render_config.mask_path",
+                    "render_config.mask_path must stay inside workspace_root",
+                )
+            elif render_ready:
+                mp = Path(mask_path_val)
+                if _has_symlink_component(mp, trusted_root=trusted_workspace_root) or not mp.is_file():
+                    report.error(
+                        "render_config.mask_missing",
+                        "$.render_config.mask_path",
+                        "render-ready mask_path must exist as a regular non-symlink PNG file",
+                    )
+                else:
+                    mdims = _read_image_dims_stdlib(mp)
+                    if mdims is None or mdims[2] != "png":
+                        report.error(
+                            "render_config.mask_not_lossless_png",
+                            "$.render_config.mask_path",
+                            "Nano Banana 3 mask must be a lossless PNG file",
+                        )
+                    else:
+                        refs = spec.get("reference_images") or []
+                        base_ref = None
+                        if refs:
+                            first = refs[0]
+                            if isinstance(first, str):
+                                base_ref = first
+                            elif isinstance(first, dict) and first.get("kind") == "local_path":
+                                base_ref = first.get("path")
+                        if isinstance(base_ref, str) and Path(base_ref).is_file():
+                            bdims = _read_image_dims_stdlib(Path(base_ref))
+                            if bdims and (mdims[0], mdims[1]) != (bdims[0], bdims[1]):
+                                report.error(
+                                    "render_config.mask_dimension_mismatch",
+                                    "$.render_config.mask_path",
+                                    f"mask dimensions ({mdims[0]}x{mdims[1]}) must match base reference image ({bdims[0]}x{bdims[1]})",
+                                )
+
+
 def validate_spec(
     spec: Any,
     *,
@@ -692,6 +871,12 @@ def validate_spec(
     _validate_topology_references(report, spec)
     _validate_prose_and_glyph_hygiene(report, spec)
     _validate_artifacts(
+        report,
+        spec,
+        render_ready=render_ready,
+        trusted_workspace_root=trusted_workspace_root,
+    )
+    _validate_render_config(
         report,
         spec,
         render_ready=render_ready,

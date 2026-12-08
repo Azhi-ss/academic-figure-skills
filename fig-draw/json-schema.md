@@ -198,10 +198,21 @@ the image rather than a prompt handoff.
 {
   "aspect_ratio": "16:9",
   "final_width_mm": 183,
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Plus Jakarta Sans"
+  },
   "workspace_root": "/absolute/workspace",
   "output_path": "/absolute/workspace/path/fig1.png"
 }
 ```
+
+`aspect_ratio` supports all 14 Nano Banana 3 aspect ratios (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9`, `4:5`, `5:4`, `4:1`, `1:4`, `8:1`, `1:8`) plus `"custom"` (which requires `render_config.image_size` in `"WxH"` pixel format). Optional `render_config` validates Nano Banana 3 constraints upfront: `background: "transparent"` requires a `.png`/`.svg` `output_path` and forbids `"opaque white canvas"` contradictions; `task: "svg_layering"` requires `.svg`; `api_version` must be `"v1beta"` for transparency/SVG/upscale; and `masked_edit` verifies lossless PNG mask dimensions against the base image.
 
 Physical width is export and audit metadata. `workspace_root` and `output_path`
 must both be absolute, and the output must remain inside that root. The declared

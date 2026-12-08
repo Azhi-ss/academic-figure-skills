@@ -266,6 +266,21 @@
     "no 3D chrome, dark background, or transparent background"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Plus Jakarta Sans",
+    "layer_targets": [
+      "pure white canvas and three I1 paired pastel semantic zone containers (#FBE3D6, #F3FBF0, #F5ECF5)",
+      "interior module subcards, geometric data icons, GP curve with confidence ribbon, and knowledge graph nodes",
+      "solid dark forward execution arrows and purple dashed Episodic Replay Buffer feedback arrow",
+      "isolated Plus Jakarta Sans zone headings and #24323D module labels"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/paired_semantic_zones_dash.jpg",
   "style_selection": "confirmed"

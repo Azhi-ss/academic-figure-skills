@@ -373,6 +373,21 @@
     "no dark or transparent canvas background"
   ],
   "prompt_review": "waived",
+  "render_config": {
+    "model": "gemini-nano-banana-3",
+    "api_version": "v1beta",
+    "task": "generate",
+    "background": "opaque",
+    "image_size": "2K",
+    "upscale_target": "8K",
+    "named_font": "Inter",
+    "layer_targets": [
+      "pure white canvas and three aligned Okabe-Ito grouping panels (#F0F9FF, #F8FAFC, #FFFBEB)",
+      "2D tensor bars, Softmax attention weight grid, Top-8 Gated Scores bars, Routed/Shared Expert blocks, and Sum glyph",
+      "90-degree orthogonal solid tensor bus arrows and Residual Bypass line",
+      "isolated Inter panel headers and tensor dimension/subscript labels"
+    ]
+  },
   "workspace_root": "/Users/dp/Projects/academic-figure-skills",
   "output_path": "/Users/dp/Projects/academic-figure-skills/docs/gallery/modern_technical_vector_deepseek_mla.jpg",
   "style_selection": "confirmed"

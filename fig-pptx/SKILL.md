@@ -1,9 +1,9 @@
 ---
 name: fig-pptx
 description: >
-  Convert an accepted academic diagram into an editable PowerPoint (.pptx) or hybrid vector-text SVG/PDF with a clean background or intact transparent frame plus native editable text boxes, without slicing icons into tiles or modifying the source PNG. Skip for quantitative plots whose data points must stay pixel-exact. 把学术示意图转为真文本框可编辑 PPTX 与混合矢量 SVG。
+  Convert an accepted academic diagram (or Nano Banana 3 multi-layer RGBA bundle / SVG_LAYERING output) into an editable multi-layer PowerPoint (.pptx) or layered vector-text SVG/PDF with native editable text boxes and preserved RGBA alpha transparency, without slicing icons into tiles or modifying the source PNG. Skip for quantitative plots whose data points must stay pixel-exact. 把学术示意图转为真文本框可编辑 PPTX 与混合矢量 SVG。
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # fig-pptx
@@ -19,7 +19,7 @@ metadata:
 
 ## 步骤
 
-1. 读 `references/layers.md`，掌握**本地 OCR + 确定性抹字通道（默认优先）**与**三层色度抠图 / AI 擦字兜底通道**（复杂渐变/照片纹理背景）。
+1. 读 `references/layers.md`，按输入类型选择：**通道 A（默认单图）** 本地 OCR + 四通道 RGBA 无损抹字（`ocr_erase.py`，完整保留透明底 Alpha，支持 `--emit-mask` 导出无损二值掩码）；**通道 N（Nano Banana 3 原生分层 / SVG）** 通过 `scripts/nb3_layers.py` 直接消费 NB3 的 3–6 层 RGBA 拆图层包（`ingest-layers`）或 `task="svg_layering"` 分层矢量 SVG（`ingest-svg`），产出**背景/模块/连线独立可拖动的多图层 `.pptx` 与语义分组 `.svg`**；**通道 B（兜底）** 复杂纹理背景下的无损二值掩码局部抹字或色度抠图。
 2. 在**用户工作区**建运行目录 `<workspace>/.fig-pptx/<run-id>/`（不要写进全局安装后的 skill 目录），复制 `source.png` 进去。完成条件：源图未被改写。
 3. 运行 `python3 <fig-pptx>/scripts/pick_font.py --style <comic|hand|technical|serif>`（含中文必加 `--cjk`）选定字体家族（脚本已支持无 `fc-list` 时直扫系统字体目录）。
 4. 优先运行 `python3 <fig-pptx>/scripts/ocr_erase.py --source "$RUN/source.png" --out-clean "$RUN/clean.png" --out-layout "$RUN/layout.json" --font "<字体家族>"`（若有 `FigureSpec` 文件则追加 `--spec "$RUN/spec.json"` 自动校对 OCR 文本，macOS 零依赖走原生 Vision，Linux/Windows 可用 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx python3 ...`）：

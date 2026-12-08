@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README_EN.md)
 
-![Version](https://img.shields.io/badge/version-4.7.0-blue)
+![Version](https://img.shields.io/badge/version-4.8.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Stars](https://img.shields.io/github/stars/Azhi-ss/academic-figure-skills?style=social)
 
@@ -297,6 +297,7 @@ AI:  [view_image(original) → RenderAudit v2 → 当前最佳图作第一引用
 |-----|------|
 | **[fig-draw/references/palettes.md](fig-draw/references/palettes.md)** | 12 套经典 preset、I1 paired semantic tokens 与四种路由模式 |
 | **[docs/styles.md](docs/styles.md)** | 风格总览；定义文件在 `fig-draw/references/styles/` |
+| **[fig-draw/references/nano-banana-3.md](fig-draw/references/nano-banana-3.md)** | Nano Banana 3（`v1beta`）透明底 RGBA、拆图层、分层 SVG、二值掩码与 8K 超分工作流 |
 | **[fig-draw/references/vector-backends.md](fig-draw/references/vector-backends.md)** | 确定性矢量后端（HTML/CSS+SVG 与 Typst）执行规范 |
 | **[fig-draw/references/codex-image-workflow.md](fig-draw/references/codex-image-workflow.md)** | 会话原生图像工具参数、参考图编辑与安全调用 |
 | **[fig-draw/references/render-audit.md](fig-draw/references/render-audit.md)** | RenderAudit v2：图片/spec 绑定、逐边检查与定向修订 |
@@ -326,6 +327,9 @@ A: 可以跳过 prompt 展示。明确说“直接生成 / 不展示 prompt / �
 
 ### Q: 必须按顺序跑完整流水线吗？
 A: 不需要。不必跑完整流水线，可只做分析（`fig-analyze`）或只做设计、prompt 和生图（`fig-draw`）。
+
+### Q: 4.8.0 有什么变化？
+A: 全面适配 Nano Banana 3（`gemini-nano-banana-3`，`google-genai >= 3.8.0` `v1beta`）：`FigureSpec@1` 扩充全部 14 种画幅比例与 `render_config` 字段，`validate_figure_spec.py` 新增四大 HTTP 400 陷阱静态门禁与高分草稿成本提醒，新增 `fig-draw/scripts/nano_banana.py`（纯标准库无损 PNG 二值掩码生成、2K 草稿 → 4K/8K 印刷 DPI 规划与五模式 `v1beta` 请求编译/执行）；`fig-pptx` 的 `ocr_erase.py` 升级四通道 RGBA 保透明抹字与 `--emit-mask`，`layout_guard.py` / `compose_pptx.py` / `compose_svg.py` 原生支持 `layers[]` 多图层合成，新增 `fig-pptx/scripts/nb3_layers.py` 打通 3–6 层 RGBA 拆解包与 `SVG_LAYERING` 分层矢量直转多图层可编辑 `.pptx`，并附带 16 题三阶段爬山基准 `evals/run_nb3_eval.py` 及 7 份画廊示例 `render_config` 升级。
 
 ### Q: 4.7.0 有什么变化？
 A: `fig-pptx` 默认主通道升级为 `ocr_erase.py` 本地 OCR（macOS 零依赖 Apple Vision，跨平台轻量 `rapidocr` ONNX）+ 确定性外环中值/笔画掩码抹字（非文字区 0% 像素漂移），支持对齐 `FigureSpec`（含 `topology.*`）并自动标记疑似数学公式与低置信度框 `needs_review`；`compose_pptx.py` 内置纯标准库 OpenXML 写出器与竖排 `vert270` 支持，新增 `compose_svg.py` 同源导出混合矢量 `.svg`/`.pdf`，`pick_font.py` 解除对 `fc-list` 的硬依赖；`fig-draw` 优化了单目标极简局部编辑规范与纯色杂物确定性清理分流，并新增 15 图三变体基准评测 `evals/run_fig_pptx_eval.py`。
@@ -361,7 +365,7 @@ A: 4.0.0 是结构合并、行为不变：原先 5 个 skill 并入现在的 `fi
   title = {Academic Figure Skills: AI-powered academic figure generation skill pack},
   year = {2026},
   url = {https://github.com/Azhi-ss/academic-figure-skills},
-  version = {4.7.0}
+  version = {4.8.0}
 }
 ```
 
