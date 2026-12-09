@@ -18,6 +18,7 @@ Task packet
 - reference images: <checked absolute paths or transient conversation-image note>
 - declared FigureSpec workspace root: <absolute declaration>
 - trusted workspace root: <absolute runtime/developer-provided path>
+- render config: <optional Nano Banana 3 settings: model, api_version=v1beta, task, background=opaque|transparent, image_size=1K|2K draft -> upscale_target=4K|8K, named_font>
 - prompt review: requested | confirmed | waived
 - prompt reviewed SHA-256: <64 lowercase hex only when confirmed>
 - semantic edit budget remaining: 0 | 1 | 2
@@ -32,11 +33,11 @@ Execution contract
 6. Before rendering, run:
    python3 <fig-draw>/scripts/validate_figure_spec.py --render-ready --workspace-root <trusted-actual-root> <spec.json>
    Stop if validation fails. Never mix local paths and conversation-only references in one call.
-7. Render via the active session's image backend (or authorized vector backend in references/vector-backends.md). Save r0/r1/r2 revisions inside owned output paths.
+7. Render via the active session's image backend, the Nano Banana 3 adapter (references/nano-banana-3.md + scripts/nano_banana.py; draft & audit at 1K/2K before running 4K/8K upscale), or an authorized vector backend (references/vector-backends.md). Save r0/r1/r2 revisions inside owned output paths.
 8. After every render or edit, run:
-   python3 <fig-draw>/scripts/init_render_audit.py --spec <spec.json> --image <image.png> --out <audit.json> --revision <rN> --edits-used <k> --clean-metadata --workspace-root <trusted-actual-root>
+   python3 <fig-draw>/scripts/init_render_audit.py --spec <spec.json> --image <image-path> --out <audit.json> --revision <rN> --edits-used <k> --clean-metadata --workspace-root <trusted-actual-root>
    Then inspect the image at original detail, complete every node/edge/check observation in <audit.json>, and verify with validate_render_audit.py.
-9. If audit fails and edit budget remains, perform a targeted edit on the best current render listing observed defects, exact replacements, and all preserved edges/labels/composition. Use at most one surgical text-only edit for unstable text; keep the best raster if text remains imperfect.
+9. If audit fails and edit budget remains, perform a concise single-goal targeted edit on the best current render (or lossless binary-mask edit via scripts/nano_banana.py mask when coordinates are known), naming only the defect location, exact fix, and concise preservation anchors. Use at most one surgical text-only edit for unstable text; keep the best raster if text remains imperfect.
 10. Run only figure-local validators and inspections required by this packet.
 
 Return contract

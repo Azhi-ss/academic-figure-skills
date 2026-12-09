@@ -93,16 +93,16 @@ Use one nesting level only when it communicates real hierarchy. `hero` may name 
 ```json
 {
   "style_profile": "illustrated-modular",
-  "style_preset": "editorial-hand-drawn",
+  "style_preset": "编辑手绘模块风",
   "style_source": "reference",
   "reference_images": ["/absolute/path/to/reference.png"],
   "style_grammar": {
-    "marks": "rounded editorial line art",
-    "fills": "low-saturation tinted regions",
-    "strokes": "dark same-hue 3px-equivalent outlines",
-    "typography": "rounded hand-lettered headings, readable dark labels",
-    "shadow": "none",
-    "density": "balanced"
+    "marks": "over 60% open borderless scientific vignettes paired with crisp white deterministic gate subcards",
+    "fills": "low-saturation pastel semantic regions on pure white canvas",
+    "strokes": "deep navy-indigo (#1E2B58) 2px-equivalent structural linework",
+    "typography": "upright geometric-rounded sans-serif (Plus Jakarta Sans) with 3-tier weight contrast",
+    "shadow": "3px zero-blur solid #1E2B58 offset shadow strictly on deterministic gate white cards; zero blurred gray shadows",
+    "density": "open"
   },
   "semantic_color_roles": {
     "reasoning": {

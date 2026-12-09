@@ -85,11 +85,11 @@
 
 适合叙事型总体框架、多智能体系统、科学工作流和带手绘信息图语法的参考图。
 
-- 白画布上使用低饱和语义色区
-- 色区采用 1.5–2.5px 的同色系深描边，通常不加阴影
+- 默认白画布（或按 `render_config.background: "transparent"` 使用外围纯透明 RGBA 画布）配低饱和柔彩语义色区
+- 色区与结构线优先锚定深靛蓝 `#1E2B58`（或同色系深描边），严禁高斯模糊灰阴影；仅确定性关卡/外部存储的一层白底子卡可带 `2–3px` 零模糊 `#1E2B58` 硬边偏移阴影
 - 一个 hero 区承担核心机制，约占画面 35–55%；辅助区按重要性分配面积
-- 区内默认是开放线稿和有来源的短机制行。子卡只表达真实的一层分组，不为每个站加框，也不做多层套盒
-- 标题可有受控的手绘感，正文保持高可读无衬线
+- 区内不少于 60% 节点为无边框开放悬浮微场景（open vignettes），白底子卡不超过 40% 且不做多层套盒
+- 笔触在插画不在字体：全图采用端正现代圆润无衬线体（如 Plus Jakarta Sans / Nunito / Inter）三级字重反差，默认严禁摇晃手写体或卡通字体
 - 线稿插图可以使用色区 accent，不必全部灰色
 - 避免等宽泳道和一排完全相同的企业卡片
 
@@ -214,7 +214,7 @@ legend 只解释无法从标签和形状直接理解的编码。避免箭头穿�
 |---|---|---|
 | Classic technical | Helvetica/Arial/Inter 或 venue 字体 | 同一无衬线家族 |
 | Pastel airy UI | Nunito/Poppins/Quicksand 等圆润几何字体 | 清晰无衬线 |
-| Illustrated modular | 受控的圆润手绘式 display heading | Inter/Arial/Nunito 等高可读正文 |
+| Illustrated modular | Plus Jakarta Sans / Nunito / Inter 特粗（ExtraBold）端正标题 | 同家族半粗节点名 + 常规说明字（禁默认手写卡通体） |
 
 在目标单栏或双栏宽度检查最终字号。字体规范应按导出尺寸统一，不要在同一 prompt 中混用互相矛盾的 pt/px 层级。
 
@@ -253,7 +253,7 @@ Zone [name] occupies [position and relative size], using paired colors (soft fil
 
 ### 4. 风格规格
 
-说明画布、描边、阴影、字体层级、paired tokens、图标风格、目标版面宽度和宽高比。对 illustrated modular 明确 `strong outline, no drop shadow`；对 airy UI 才使用克制卡片阴影。
+说明画布、描边、阴影、字体层级、paired tokens、图标风格、目标版面宽度和宽高比。对 illustrated modular 明确 `deep navy-indigo (#1E2B58) outlines, >=60% open borderless vignettes, zero blurred gray drop shadows`；对 airy UI 使用克制浅层卡片投影。
 
 ### 5. 有针对性的负面约束
 
@@ -280,7 +280,7 @@ Zone [name] occupies [position and relative size], using paired colors (soft fil
 2. 仍不稳就保留最好的栅格。图被接受并得到同意之后，用 `fig-pptx` 的真文本框替换。图片层是一张完整示意图（背景加整张框架，图标留在框架里），不要切成格子再拼回去。
 3. SVG、Typst、draw.io 只在用户授权改用矢量后端时使用，通常针对密集公式、表格或实测曲线。
 
-图交给用户之后询问要不要做成可编辑 PPT，并停下等回答。同意后才交给 `fig-pptx`，按 `fig-pptx/references/layers.md` 重画背景和一张完整框架，文字写成文本框。同一轮里不组装。用户要改图就先改，改完再问。结果图的数据点要保持原样时不要交给它。
+图交给用户之后询问要不要做成可编辑 PPT，并停下等回答。同意后才交给 `fig-pptx`，按 `fig-pptx/references/layers.md` 默认走本地 `ocr_erase.py` 四通道确定性无损抹字（或 `nb3_layers.py` 消费 Nano Banana 3 拆图层包 / 分层 SVG），把文字替换为原生文本框而无需调生图模型重画底图。同一轮里不组装。用户要改图就先改，改完再问。结果图的数据点要保持原样时不要交给它。
 
 ---
 
@@ -298,7 +298,7 @@ Zone [name] occupies [position and relative size], using paired colors (soft fil
 - [ ] profile 与参考图分析一致
 - [ ] hero 区确实承担核心机制，而不是仅仅更大
 - [ ] airy UI 与 illustrated modular 没有被误混为同一种白卡片风格
-- [ ] illustrated modular 使用柔彩色区、强同色描边、无阴影；区内是开放线稿，子卡只框真实的一层分组
+- [ ] illustrated modular 使用柔彩色区、深靛蓝 `#1E2B58`（或深同色）描边、零高斯模糊灰阴影；区内 ≥60% 为开放无框微场景，端正无衬线三级字重无卡通手写体
 - [ ] 色区使用成对 fill/outline/title/icon token
 
 ### 可读性与可访问性

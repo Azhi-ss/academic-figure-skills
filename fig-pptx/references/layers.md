@@ -1,6 +1,6 @@
 # 图层重建、自动定位与合成参考
 
-支持两条主通道，均保持整张示意图为一整张图（不切格子、不另做图标表、不改源 PNG）。所有运行产物写在 `<workspace>/.fig-pptx/<run-id>/`（设 `RUN=<workspace>/.fig-pptx/<run-id>`，`S=<fig-pptx>/scripts`）。
+支持三条互补通道（默认单图无损抹字通道 A、Nano Banana 3 原生多图层/分层 SVG 通道 N、复杂底纹兜底通道 B），均严禁把图标切成碎块格子（禁止 `icons[]`）且绝不原地修改源输入文件。所有运行产物写在 `<workspace>/.fig-pptx/<run-id>/`（设 `RUN=<workspace>/.fig-pptx/<run-id>`，`S=<fig-pptx>/scripts`）。
 
 > **运行环境提示**：`pick_font.py`、`ocr_erase.py`（macOS 原生 Vision）、`layout_guard.py`、`compose_pptx.py`（单图+文本框模式）与 `compose_svg.py` 均支持**零第三方依赖**直接用系统 `python3` 运行，且自动探测 `/opt/homebrew/bin` 或直扫系统字体目录（不再被缺失 `fc-list` 阻塞）。在 Linux / Windows 跨平台环境（或需生成 PNG 预览图、复杂 `shapes[]`）时，推荐直接用 `uv run --with rapidocr,onnxruntime,pillow,numpy,python-pptx python3 ...` 一键拉起轻量 ONNX OCR 与图像依赖。
 

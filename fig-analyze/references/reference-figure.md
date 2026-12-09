@@ -96,8 +96,8 @@ carries the reference's absolute local path whenever it can be materialized. If
 the asset exists only in the current conversation, it may use the workflow's
 transient recent-conversation descriptor for the immediate render, but should be
 materialized before a reproducible rerun. A capable backend conditions on the
-image itself. A later RenderAudit v1 compares observable style fidelity without
-requiring content imitation.
+image itself. A later RenderAudit v2 (`RenderAudit@2`) compares observable style
+fidelity without requiring content imitation.
 
 Stop after the inventory if that is all the user requested. Otherwise stop when
 ReferenceAnalysis v1 is complete or when a missing source image blocks honest

@@ -100,7 +100,7 @@ Represent [actual proposing role] as a small hand-drawn character beside [its de
 Use this scaffold only when the current render is actually available and passed as the first reference image. A spec revision without an attached render (for example a corrected `FigureSpec` written before any image exists) gets a complete standalone construct brief: describe the whole corrected figure, then state the correction and the full preserved inventory inside it, so any renderer can draw it from text alone.
 
 ```text
-Edit the supplied baseline image [revision]. The observed defect is [specific visible defect]. Remove [incorrect item] and replace it with [exact corrected item and route]. If repairing text, state the printed glyph appearance (for example: italic F with subscript θ below the baseline) and keep every other required string unchanged. Preserve these critical connections: [full endpoint, kind, direction and line list], these labels [full visible-text inventory], and these authority boundaries [list]. Keep [unaffected composition and style] unchanged. Save a new revision.
+Edit the supplied baseline image [revision] with a single bounded repair: at [exact defect location], replace or remove [specific visible defect] with [exact corrected item and route] while preserving [concise adjacent endpoint/region anchors] and all other existing modules, labels, colors, and background unchanged. (Include the full visible-text lock inventory only on a dedicated surgical text-only repair pass; when pixel coordinates are known on Nano Banana 3, pair with a lossless PNG binary mask so unmasked pixels remain frozen.)
 ```
 
 ## Revisions

@@ -135,9 +135,10 @@ it damages interpretation and minor only when the FigureSpec marks it optional.
 ## 3. Background and artifact integrity
 
 - Canvas dimensions match the requested aspect ratio within raster rounding.
-- The background is the specified solid color; when white is required, corner and
-  inter-panel pixels are opaque `#FFFFFF`, not transparent, gray, or black.
-- No accidental alpha channel, crop, border, compression damage, checkerboard,
+- Background matches `FigureSpec` / `render_config.background`: when `opaque` white is
+  required, corner and inter-panel pixels are opaque `#FFFFFF`; when `transparent` RGBA
+  is requested, outer canvas pixels have `alpha = 0` with crisp anti-aliased silhouettes.
+- No unintended alpha channel on opaque outputs, baked-in checkerboard fake transparency, crop, border, compression damage,
   watermark, or model signature is present.
 - Metadata and provenance cleanliness: sanitize and strip all C2PA manifests, JUMBF markers, EXIF, and AI generation metadata using `clean_image_metadata.py` before final delivery.
 - The file extension matches the encoded media type and the image opens normally.
